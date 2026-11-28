@@ -34,9 +34,7 @@ async def async_get_config_entry_diagnostics(
     # Gather information how this device is represented in Home Assistant
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
-    hass_device = device_registry.async_get_device(
-        identifiers=router.device_info["identifiers"]
-    )
+    hass_device = device_registry.async_get(router.device_id)
     if not hass_device:
         return data
 

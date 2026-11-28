@@ -169,11 +169,15 @@ class ClientInternetSwitch(SwitchEntity):
     def _compile_device_info(self) -> DeviceInfo:
         """Compile device info."""
 
-        return DeviceInfo(
+        device_info = DeviceInfo(
             connections={(dr.CONNECTION_NETWORK_MAC, self._mac)},
-            default_name=self._rule.name,
-            via_device=(DOMAIN, self._router.mac),
+            via_device_id=self._router.device_id,
         )
+        # An empty name would overwrite the existing device name
+        if self._rule.name:
+            device_info["name"] = self._rule.name
+
+        return device_info
 
     @property
     def is_on(self) -> bool | None:
