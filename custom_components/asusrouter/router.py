@@ -291,6 +291,7 @@ class ARDevice:
         )
         self._identity: AsusDevice = AsusDevice()
         self._mac: str = ""
+        self._device_id: str = ""
 
         # Device sensors
         self._sensor_handler: ARSensorHandler | None = None
@@ -395,6 +396,14 @@ class ARDevice:
                     device_entry.name,
                 )
                 device_registry.async_remove_device(device_entry.id)
+
+        # Register the router device before the platforms, so that other
+        # devices can link to it via `via_device_id`. After the cleanup above,
+        # which would remove it while it has no entities on the first setup
+        self._device_id = device_registry.async_get_or_create(
+            config_entry_id=self._config_entry.entry_id,
+            **self.device_info,
+        ).id
 
         for entry in tracked_entries:
             # Clients already tracked
@@ -1072,6 +1081,12 @@ class ARDevice:
         """Return AiMesh nodes."""
 
         return self._aimesh
+
+    @property
+    def device_id(self) -> str:
+        """Router device registry ID."""
+
+        return self._device_id
 
     @property
     def devices(self) -> dict[str, Any]:
