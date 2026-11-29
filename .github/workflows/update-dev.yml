@@ -5,7 +5,7 @@ on:
     types: [ar_dev_push]
 
 env:
-  DEFAULT_PYTHON_VERSION: 3.13
+  DEFAULT_PYTHON_VERSION: 3.14
 
 permissions:
   contents: write
