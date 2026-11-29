@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - dev
+      - rc
     paths:
       - "**/*.py"
       - ".github/workflows/**"
