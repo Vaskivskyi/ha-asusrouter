@@ -5,6 +5,7 @@ on:
     branches:
       - dev
       - main
+      - rc
   pull_request:
     types: [edited, opened, reopened, synchronize]
   schedule:

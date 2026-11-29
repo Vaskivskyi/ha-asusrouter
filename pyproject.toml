@@ -106,6 +106,7 @@ split-on-trailing-comma = false
 # standalone maintenance CLIs, not an importable package
 "scripts/*" = [
     "INP001", # File {filename} is part of an implicit namespace package
+    "S603",   # `subprocess` call: check for execution of untrusted input
     "T201",   # `print` found
 ]
 "tests/*" = [
