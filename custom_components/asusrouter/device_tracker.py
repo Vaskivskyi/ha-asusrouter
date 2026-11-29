@@ -5,8 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.device_tracker import SourceType
-from homeassistant.components.device_tracker.config_entry import ScannerEntity
+from homeassistant.components.device_tracker import ScannerEntity, SourceType
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
@@ -96,7 +95,9 @@ class ARDeviceEntity(ScannerEntity):
         self._client = client
         self._attr_unique_id = f"{router.mac}_{client.mac_address}"
         self._attr_name = client.name or DEFAULT_DEVICE_NAME
+        # Extend the defaults to keep `tracking_type`
         self._attr_capability_attributes = {
+            **(self._attr_capability_attributes or {}),
             "mac": client.mac_address,
             "name": self._attr_name,
         }
@@ -106,17 +107,24 @@ class ARDeviceEntity(ScannerEntity):
             self._attr_device_info = self._compile_device_info(
                 client.mac_address, client.name
             )
+        else:
+            # An empty device info marks a tracker without a device
+            self._attr_device_info = DeviceInfo()
 
     def _compile_device_info(
         self, mac_address: str, name: str | None
     ) -> DeviceInfo:
         """Compile device info."""
 
-        return DeviceInfo(
+        device_info = DeviceInfo(
             connections={(dr.CONNECTION_NETWORK_MAC, mac_address)},
-            default_name=name,
-            via_device=(DOMAIN, self._router.mac),
+            via_device_id=self._router.device_id,
         )
+        # An empty name would overwrite the existing device name
+        if name:
+            device_info["name"] = name
+
+        return device_info
 
     @property
     def device_info(self) -> DeviceInfo:

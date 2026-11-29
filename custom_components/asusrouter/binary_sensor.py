@@ -164,7 +164,7 @@ class AMBinarySensor(BinarySensorEntity):
                 model=self._node.native.model,
                 manufacturer=MANUFACTURER,
                 sw_version=self._node.native.fw,
-                via_device=(DOMAIN, self._router.mac),
+                via_device_id=self._router.device_id,
             )
 
         return device_info

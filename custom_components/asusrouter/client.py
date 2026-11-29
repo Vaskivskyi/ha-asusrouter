@@ -115,6 +115,10 @@ class ARClient:
                     self.identity,
                 )
 
+        # Not reported since the start, so it is not connected
+        elif self._state is ConnectionState.UNKNOWN:
+            self._state = ConnectionState.DISCONNECTED
+
     def generate_identity(
         self, state: ConnectionState | None
     ) -> dict[str, Any]:
