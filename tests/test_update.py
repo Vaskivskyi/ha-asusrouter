@@ -7,15 +7,12 @@ from unittest.mock import Mock
 
 from asusrouter.modules.firmware import ARFirmwareSourceUniversal
 from homeassistant.components.update import UpdateEntityFeature
-import pytest
 
 from custom_components.asusrouter import update
 from custom_components.asusrouter.entity import ARUpdateDescription
 from custom_components.asusrouter.modules import UPDATES
 from custom_components.asusrouter.update import ARUpdate
 from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 
 async def test_setup_entry() -> None:

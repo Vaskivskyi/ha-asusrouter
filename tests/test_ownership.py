@@ -23,8 +23,6 @@ from custom_components.asusrouter.ownership import (
 )
 from tests.helpers import ENTRY_ID
 
-pytestmark = pytest.mark.asyncio
-
 OTHER_ENTRY_ID = "other_entry"
 FOREIGN_ENTRY_ID = "foreign_entry"
 
@@ -94,7 +92,7 @@ def registries() -> Iterator[tuple[Mock, Mock]]:
         ("removed_entry", False),
     ],
 )
-async def test_is_foreign(config_entry_id: str, expected: bool) -> None:
+def test_is_foreign(config_entry_id: str, expected: bool) -> None:
     """Test that only devices of other entries of ours are foreign."""
 
     device = _get_device(config_entry_id)
@@ -113,7 +111,7 @@ async def test_is_foreign(config_entry_id: str, expected: bool) -> None:
         ([_get_device(ENTRY_ID)], {}),
     ],
 )
-async def test_get_owned_devices(
+def test_get_owned_devices(
     registries: tuple[Mock, Mock],
     devices: list[Mock],
     expected: dict[MacAddress, str],
@@ -132,7 +130,7 @@ async def test_get_owned_devices(
     assert {mac: device.id for mac, device in owned.items()} == expected
 
 
-async def test_find_mesh_node() -> None:
+def test_find_mesh_node() -> None:
     """Test that the device is found in the topology of another entry."""
 
     hass = _get_hass()
@@ -177,7 +175,7 @@ def _get_bridge(own: Any, mode: AROperationMode) -> Mock:
         (None, None, None),
     ],
 )
-async def test_get_device_info_mesh_node(
+def test_get_device_info_mesh_node(
     registries: tuple[Mock, Mock],
     own: str | None,
     found: str | None,
@@ -206,7 +204,7 @@ async def test_get_device_info_mesh_node(
         (None, AROperationMode.ROUTER, [_get_device(ENTRY_ID)], False),
     ],
 )
-async def test_get_device_info_keeps_name(
+def test_get_device_info_keeps_name(
     registries: tuple[Mock, Mock],
     own: str | None,
     mode: AROperationMode,
@@ -274,7 +272,7 @@ async def test_take_over_nothing(registries: tuple[Mock, Mock]) -> None:
     hass.config_entries.async_reload.assert_not_awaited()
 
 
-async def test_hand_back(registries: tuple[Mock, Mock]) -> None:
+def test_hand_back(registries: tuple[Mock, Mock]) -> None:
     """Test that the routers serving the removed node reload."""
 
     dr, _ = registries

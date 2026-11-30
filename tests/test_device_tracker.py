@@ -9,14 +9,11 @@ from unittest.mock import Mock, patch
 from asusrouter.modules.clients import ARClient, ARClientConnection
 from asusrouter.tools.identifiers import IpAddress, MacAddress
 from homeassistant.helpers.device_registry import DeviceInfo
-import pytest
 
 from custom_components.asusrouter import device_tracker
 from custom_components.asusrouter.device_tracker import ARTracker
 from custom_components.asusrouter.modules import TRACKERS
 from tests.helpers import COMPONENT, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 ROUTER = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
@@ -46,7 +43,7 @@ def _get_tracker(data: Any, success: bool = True) -> ARTracker:
         return ARTracker(coordinator, TRACKERS[0], ROUTER, CLIENT_MAC)
 
 
-async def test_tracker() -> None:
+def test_tracker() -> None:
     """Test that a tracker reports its client."""
 
     tracker = _get_tracker({CLIENT_MAC: CLIENT})
@@ -63,7 +60,7 @@ async def test_tracker() -> None:
     assert tracker.device_info.via_device_id == "router"
 
 
-async def test_tracker_offline() -> None:
+def test_tracker_offline() -> None:
     """Test that an offline client is away without an IP address."""
 
     tracker = _get_tracker(
@@ -75,7 +72,7 @@ async def test_tracker_offline() -> None:
     assert tracker.hostname is None
 
 
-async def test_tracker_forgotten() -> None:
+def test_tracker_forgotten() -> None:
     """Test that a client the device no longer reports is away."""
 
     tracker = _get_tracker({})
@@ -86,13 +83,13 @@ async def test_tracker_forgotten() -> None:
     assert tracker.hostname is None
 
 
-async def test_tracker_unread() -> None:
+def test_tracker_unread() -> None:
     """Test that a failed read makes the tracker unavailable."""
 
     assert _get_tracker({CLIENT_MAC: CLIENT}, success=False).available is False
 
 
-async def test_tracker_icons() -> None:
+def test_tracker_icons() -> None:
     """Test that a tracker has an icon for its state."""
 
     icons = json.loads((COMPONENT / "icons.json").read_text("utf-8"))

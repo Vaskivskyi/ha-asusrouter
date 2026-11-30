@@ -34,8 +34,6 @@ from custom_components.asusrouter.coordinator import (
 )
 from tests.helpers import DEVICE_DATA, access_error
 
-pytestmark = pytest.mark.asyncio
-
 INTERVAL = timedelta(seconds=30)
 SHORT_INTERVAL = timedelta(seconds=10)
 SOURCE = ARSystemStatusSourceUniversal
@@ -82,7 +80,7 @@ def _get_topology(*macs: MacAddress) -> ARAiMeshTopology:
 # ---------------------------
 
 
-async def test_coordinator_init() -> None:
+def test_coordinator_init() -> None:
     """Test that the coordinator is named after and polls its source."""
 
     coordinator = _get_coordinator(_get_entry())
@@ -139,7 +137,7 @@ def _get_topology_coordinator() -> ARTopologyCoordinator:
     )
 
 
-async def test_topology_content() -> None:
+def test_topology_content() -> None:
     """Test that a fetched topology becomes the data."""
 
     topology = _get_topology(NODE_MAC)
@@ -148,14 +146,14 @@ async def test_topology_content() -> None:
 
 
 @pytest.mark.parametrize("content", [_get_topology(), None, {}])
-async def test_topology_content_failed(content: Any) -> None:
+def test_topology_content_failed(content: Any) -> None:
     """Test that a read with no topology fails the update."""
 
     with pytest.raises(UpdateFailed):
         _get_topology_coordinator()._get_content(content)
 
 
-async def test_state_get_device() -> None:
+def test_state_get_device() -> None:
     """Test that the state of a device is read by its MAC."""
 
     coordinator = _get_coordinator(_get_entry())
@@ -165,7 +163,7 @@ async def test_state_get_device() -> None:
     assert coordinator.get_device(OTHER_MAC) is None
 
 
-async def test_topology_get_device() -> None:
+def test_topology_get_device() -> None:
     """Test that the AiMesh node of a device is read by its MAC."""
 
     coordinator = _get_topology_coordinator()
@@ -277,7 +275,7 @@ async def test_setup_coordinators_present() -> None:
 @pytest.mark.parametrize(
     ("present", "expected"), [(None, True), (True, True), (False, False)]
 )
-async def test_is_present(present: bool | None, expected: bool) -> None:
+def test_is_present(present: bool | None, expected: bool) -> None:
     """Test that an entity is present unless its check says otherwise."""
 
     description = Mock(
@@ -316,7 +314,7 @@ async def test_is_present(present: bool | None, expected: bool) -> None:
         ),
     ],
 )
-async def test_get_sources(
+def test_get_sources(
     on_device: bool, node_source: Any, present_fn: Any, expected: list[Any]
 ) -> None:
     """Test that the device and its nodes are read from their sources."""

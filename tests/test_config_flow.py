@@ -49,8 +49,6 @@ from custom_components.asusrouter.const import (
 )
 from tests.helpers import ENTRY_DATA, HOST, SERIAL, access_error
 
-pytestmark = pytest.mark.asyncio
-
 HOST_DATA: dict[str, Any] = {CONF_HOST: HOST}
 CREDENTIALS_DATA: dict[str, Any] = {
     key: value for key, value in ENTRY_DATA.items() if key != CONF_HOST
@@ -83,7 +81,7 @@ def _mock_bridge(
         ({"side_effect": socket.gaierror}, False),
     ],
 )
-async def test_check_host(resolve: dict[str, Any], expected: bool) -> None:
+def test_check_host(resolve: dict[str, Any], expected: bool) -> None:
     """Test that only a resolvable host is accepted."""
 
     with patch.object(socket, "gethostbyname", **resolve):
@@ -166,7 +164,7 @@ async def test_check_connection_errors(
         ),
     ],
 )
-async def test_create_forms(creator: Any, expected: list[str]) -> None:
+def test_create_forms(creator: Any, expected: list[str]) -> None:
     """Test that each form offers the expected keys."""
 
     assert [str(key) for key in creator().schema] == expected
@@ -181,7 +179,7 @@ async def test_create_forms(creator: Any, expected: list[str]) -> None:
         (_create_form_reconfigure, ENTRY_DATA, CONF_HOST),
     ],
 )
-async def test_create_forms_prefilled(
+def test_create_forms_prefilled(
     creator: Any, user_input: dict[str, Any], key: str
 ) -> None:
     """Test that a form is prefilled with the known values."""

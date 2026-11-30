@@ -5,14 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from unittest.mock import Mock
 
-import pytest
-
 from custom_components.asusrouter import sensor
 from custom_components.asusrouter.modules import SENSORS
 from custom_components.asusrouter.sensor import ARSensor
 from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 VALUE = 42
 
@@ -23,7 +19,7 @@ async def test_setup_entry() -> None:
     await assert_setup_entry(sensor, SENSORS, ARSensor)
 
 
-async def test_native_value() -> None:
+def test_native_value() -> None:
     """Test that the value is read from the device data."""
 
     value_fn = Mock(return_value=VALUE)

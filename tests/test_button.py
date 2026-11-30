@@ -5,14 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from unittest.mock import AsyncMock, Mock, patch
 
-import pytest
-
 from custom_components.asusrouter import button
 from custom_components.asusrouter.button import ARButton
 from custom_components.asusrouter.modules import BUTTONS
 from tests.helpers import MAC, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 
 async def test_setup_entry() -> None:
@@ -63,7 +59,7 @@ async def test_press_nothing() -> None:
     run.assert_not_awaited()
 
 
-async def test_no_value() -> None:
+def test_no_value() -> None:
     """Test that a button reads no value from its source."""
 
     assert BUTTONS[0].value_fn({"key": "value"}) is None

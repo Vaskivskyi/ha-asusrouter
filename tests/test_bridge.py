@@ -42,8 +42,6 @@ from tests.helpers import HOST, SERIAL
 SOURCE = ARTrafficInterfaceSource()
 OTHER_SOURCE = ARFirmwareSourceUniversal
 
-pytestmark = pytest.mark.asyncio
-
 CONFIGS: dict[str, Any] = {
     CONF_HOST: HOST,
     CONF_USERNAME: "user",
@@ -110,6 +108,7 @@ def _get_bridge(
             "custom_components.asusrouter.bridge.async_create_clientsession",
             Mock(),
         ),
+        patch("custom_components.asusrouter.bridge.aiohttp.CookieJar"),
         patch.object(ARBridge, "_get_api", Mock(spec=AsusRouter)),
     ):
         bridge = ARBridge(Mock(), configs if configs else CONFIGS)
@@ -136,7 +135,7 @@ def _get_bridge(
         ({**CONFIGS, CONF_PORT: 8443}, 8443),
     ],
 )
-async def test_get_api(configs: dict[str, Any], expected_port: int) -> None:
+def test_get_api(configs: dict[str, Any], expected_port: int) -> None:
     """Test that the library API is created with the HA configs."""
 
     session = Mock()
@@ -173,7 +172,7 @@ async def test_init_creates_unsafe_cookie_jar() -> None:
     assert cookie_jar._quote_cookie is False
 
 
-async def test_api_property() -> None:
+def test_api_property() -> None:
     """Test that the API is served as it is."""
 
     bridge = _get_bridge()
@@ -181,7 +180,7 @@ async def test_api_property() -> None:
     assert bridge.api is bridge._api
 
 
-async def test_identity_property() -> None:
+def test_identity_property() -> None:
     """Test that the identity is the library device description."""
 
     identity = _get_identity()
@@ -212,9 +211,7 @@ def _get_topology() -> ARAiMeshTopology:
         (AROperationMode.AIMESH_NODE, []),
     ],
 )
-async def test_get_nodes(
-    mode: AROperationMode, expected: list[MacAddress]
-) -> None:
+def test_get_nodes(mode: AROperationMode, expected: list[MacAddress]) -> None:
     """Test that every node but the device itself is served through it."""
 
     bridge = _get_bridge(_get_identity(mode=mode))
@@ -238,7 +235,7 @@ async def test_get_nodes(
         ("serves_itself", AROperationMode.ROUTER, True),
     ],
 )
-async def test_role(role: str, mode: AROperationMode, expected: bool) -> None:
+def test_role(role: str, mode: AROperationMode, expected: bool) -> None:
     """Test that the role of the device follows its operation mode."""
 
     bridge = _get_bridge(_get_identity(mode=mode))
@@ -257,7 +254,7 @@ async def test_role(role: str, mode: AROperationMode, expected: bool) -> None:
         (AROperationMode.ROUTER, None, False),
     ],
 )
-async def test_serves_mesh(
+def test_serves_mesh(
     mode: AROperationMode, support: bool | None, expected: bool
 ) -> None:
     """Test that only a router supporting AiMesh serves it."""
@@ -281,7 +278,7 @@ async def test_serves_mesh(
 # ---------------------------
 
 
-async def test_device_info_without_identity() -> None:
+def test_device_info_without_identity() -> None:
     """Test the device information available before connecting."""
 
     bridge = _get_bridge()
@@ -299,7 +296,7 @@ async def test_device_info_without_identity() -> None:
     )
 
 
-async def test_device_info() -> None:
+def test_device_info() -> None:
     """Test that the device information is built from the identity."""
 
     bridge = _get_bridge(_get_identity(firmware=FIRMWARE))
@@ -316,7 +313,7 @@ async def test_device_info() -> None:
     )
 
 
-async def test_device_info_mesh_node() -> None:
+def test_device_info_mesh_node() -> None:
     """Test that the device takes its name from its AiMesh node."""
 
     mesh_node = _get_node(MAC, alias="Office")
@@ -330,7 +327,7 @@ async def test_device_info_mesh_node() -> None:
     assert device_info["name"] == "Model Display (Office)"
 
 
-async def test_device_info_without_model() -> None:
+def test_device_info_without_model() -> None:
     """Test the fallback name when the device reports no model."""
 
     identity = _get_identity(model=None)
@@ -341,7 +338,7 @@ async def test_device_info_without_model() -> None:
     assert bridge.get_device_info(None)["name"] == DEFAULT_IDENTITY_NAME
 
 
-async def test_device_info_unknown_firmware() -> None:
+def test_device_info_unknown_firmware() -> None:
     """Test that an unknown firmware is reported as no version."""
 
     bridge = _get_bridge(_get_identity())
@@ -358,7 +355,7 @@ async def test_device_info_unknown_firmware() -> None:
         (None, None, set()),
     ],
 )
-async def test_get_identifiers(
+def test_get_identifiers(
     mac: MacAddress | None,
     serial: str | None,
     expected: set[tuple[str, str]],
@@ -380,7 +377,7 @@ async def test_get_identifiers(
         ((), None),
     ],
 )
-async def test_get_model(
+def test_get_model(
     models: tuple[str | None, ...], expected: str | None
 ) -> None:
     """Test that the first reported model is used."""
@@ -399,7 +396,7 @@ async def test_get_model(
         ("Living room", None, f"{DEFAULT_IDENTITY_NAME} (Living room)"),
     ],
 )
-async def test_get_name(
+def test_get_name(
     alias: str | MacAddress | None, model: str | None, expected: str
 ) -> None:
     """Test that the name keeps the model and adds a real alias."""
@@ -414,7 +411,7 @@ async def test_get_name(
         (ARFirmware(), None),
     ],
 )
-async def test_get_node_device_info(
+def test_get_node_device_info(
     firmware: ARFirmware, sw_version: str | None
 ) -> None:
     """Test that a node is a device linked to its router."""

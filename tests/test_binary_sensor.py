@@ -5,14 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from unittest.mock import Mock
 
-import pytest
-
 from custom_components.asusrouter import binary_sensor
 from custom_components.asusrouter.binary_sensor import ARBinarySensor
 from custom_components.asusrouter.modules import BINARY_SENSORS
 from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 VALUE = True
 
@@ -23,7 +19,7 @@ async def test_setup_entry() -> None:
     await assert_setup_entry(binary_sensor, BINARY_SENSORS, ARBinarySensor)
 
 
-async def test_is_on() -> None:
+def test_is_on() -> None:
     """Test that the state is read from the device data."""
 
     value_fn = Mock(return_value=VALUE)

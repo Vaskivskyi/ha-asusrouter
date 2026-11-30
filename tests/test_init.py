@@ -40,8 +40,6 @@ from custom_components.asusrouter.modules import (
 )
 from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, access_error
 
-pytestmark = pytest.mark.asyncio
-
 COORDINATORS: dict[ARDataSource, Any] = {ARSystemStatusSourceUniversal: Mock()}
 # Every band, so every radio is supported
 BANDS = [band for band in ARWiFiBand if band is not ARWiFiBand.UNKNOWN]
@@ -454,9 +452,7 @@ async def test_remove_entry() -> None:
     ("covers_mesh", "expected"),
     [(True, {NODE_MAC, OWNED_NODE_MAC}), (False, {NODE_MAC})],
 )
-async def test_get_node_macs(
-    covers_mesh: bool, expected: set[MacAddress]
-) -> None:
+def test_get_node_macs(covers_mesh: bool, expected: set[MacAddress]) -> None:
     """Test that only a source of the whole mesh serves every node."""
 
     runtime_data = ARRuntimeData(

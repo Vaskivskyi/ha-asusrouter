@@ -20,9 +20,6 @@ from custom_components.asusrouter.topology import (
 )
 from tests.helpers import ENTRY_ID
 
-pytestmark = pytest.mark.asyncio
-
-
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 NODE_IDENTIFIER = (DOMAIN, str(NODE_MAC))
@@ -74,7 +71,7 @@ def _get_coordinator(*macs: MacAddress) -> Mock:
 # ---------------------------
 
 
-async def test_register_devices(registry: Mock) -> None:
+def test_register_devices(registry: Mock) -> None:
     """Test that the device and the nodes no other entry owns are created."""
 
     hass = Mock()
@@ -105,7 +102,7 @@ async def test_register_devices(registry: Mock) -> None:
     )
 
 
-async def test_remove_stale_devices(registry: Mock) -> None:
+def test_remove_stale_devices(registry: Mock) -> None:
     """Test that only the nodes that left the AiMesh are removed."""
 
     device = Mock(id="device")
@@ -138,7 +135,7 @@ async def test_remove_stale_devices(registry: Mock) -> None:
 # ---------------------------
 
 
-async def test_sync_topology_nothing_new() -> None:
+def test_sync_topology_nothing_new() -> None:
     """Test that a failed read changes nothing."""
 
     hass = Mock()
@@ -163,7 +160,7 @@ async def test_sync_topology_nothing_new() -> None:
         [OWNED_NODE_MAC],
     ],
 )
-async def test_sync_topology_mesh_changed(macs: list[MacAddress]) -> None:
+def test_sync_topology_mesh_changed(macs: list[MacAddress]) -> None:
     """Test that a changed mesh sets every node up again."""
 
     hass = Mock()
@@ -177,7 +174,7 @@ async def test_sync_topology_mesh_changed(macs: list[MacAddress]) -> None:
     register.assert_not_called()
 
 
-async def test_sync_topology_updates_devices() -> None:
+def test_sync_topology_updates_devices() -> None:
     """Test that a known mesh only refreshes the node devices."""
 
     hass = Mock()
@@ -207,7 +204,7 @@ async def test_sync_topology_updates_devices() -> None:
         (None, {(DOMAIN, "device")}, False),
     ],
 )
-async def test_can_remove_device(
+def test_can_remove_device(
     via_device_id: str | None,
     identifiers: set[tuple[str, str]],
     expected: bool,

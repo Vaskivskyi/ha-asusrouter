@@ -7,7 +7,6 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter.modules.led import ARLedSourceUniversal
 from homeassistant.components.light import ColorMode, LightEntityFeature
-import pytest
 
 from custom_components.asusrouter import light
 from custom_components.asusrouter.entity import (
@@ -17,8 +16,6 @@ from custom_components.asusrouter.entity import (
 from custom_components.asusrouter.light import ARLight
 from custom_components.asusrouter.modules import LIGHTS
 from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
-
-pytestmark = pytest.mark.asyncio
 
 BRIGHTNESS = 128
 
@@ -44,7 +41,7 @@ def _get_light(key: Any = None, **kwargs: Any) -> ARLight:
     return ARLight(coordinator, description, MAC, key)
 
 
-async def test_light_key() -> None:
+def test_light_key() -> None:
     """Test that a light of a key reads the data of its key."""
 
     entity = _get_light(
@@ -57,7 +54,7 @@ async def test_light_key() -> None:
     assert entity._device_data == (2, DEVICE_DATA)
 
 
-async def test_light_onoff() -> None:
+def test_light_onoff() -> None:
     """Test that a light without colors or effects is only on or off."""
 
     entity = _get_light()
@@ -71,7 +68,7 @@ async def test_light_onoff() -> None:
     assert entity.rgb_color is None
 
 
-async def test_light_color() -> None:
+def test_light_color() -> None:
     """Test that a light with colors and effects reads them from its data."""
 
     brightness_fn = Mock(return_value=BRIGHTNESS)
