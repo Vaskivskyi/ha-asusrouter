@@ -4,21 +4,17 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from asusrouter.tools.identifiers import MacAddress
 import pytest
 
 from custom_components.asusrouter import button
 from custom_components.asusrouter.button import ARButton, async_setup_entry
 from custom_components.asusrouter.entity import ARButtonDescription
 from custom_components.asusrouter.modules import BUTTONS
+from tests.helpers import COMPONENT, MAC
 
 pytestmark = pytest.mark.asyncio
-
-COMPONENT = Path("custom_components/asusrouter")
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 
 
 async def test_setup_entry() -> None:

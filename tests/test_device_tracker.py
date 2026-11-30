@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
@@ -18,10 +17,10 @@ from custom_components.asusrouter.device_tracker import (
     async_setup_entry,
 )
 from custom_components.asusrouter.modules import TRACKERS
+from tests.helpers import COMPONENT
 
 pytestmark = pytest.mark.asyncio
 
-COMPONENT = Path("custom_components/asusrouter")
 ROUTER = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
 CLIENT = ARClient(

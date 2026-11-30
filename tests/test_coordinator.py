@@ -33,6 +33,7 @@ from custom_components.asusrouter.coordinator import (
     get_sources,
     is_present,
 )
+from tests.helpers import DEVICE_DATA
 
 pytestmark = pytest.mark.asyncio
 
@@ -42,7 +43,6 @@ SOURCE = ARSystemStatusSourceUniversal
 OTHER_SOURCE = ARSystemStatusSource(target="aa:bb:cc:dd:ee:02")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:03")
 OTHER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:04")
-DEVICE_DATA = {"key": "value"}
 
 
 def _get_entry(

@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-COMPONENT = Path("custom_components/asusrouter")
+from tests.helpers import COMPONENT
+
 CONST = COMPONENT / "const.py"
 STRINGS = COMPONENT / "strings.json"
 LOCALES = sorted((COMPONENT / "translations").iterdir())

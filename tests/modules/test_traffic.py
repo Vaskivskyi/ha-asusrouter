@@ -21,12 +21,12 @@ import pytest
 from custom_components.asusrouter import ARRuntimeData
 from custom_components.asusrouter.entity import ARSensorDescription
 from custom_components.asusrouter.modules.traffic import SENSORS
+from tests.helpers import MAC
 
 DESCRIPTIONS: dict[str, ARSensorDescription] = {
     description.key: description for description in SENSORS
 }
 
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 
 

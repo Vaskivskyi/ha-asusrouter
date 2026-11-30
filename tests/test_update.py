@@ -4,12 +4,10 @@ from __future__ import annotations
 
 from datetime import timedelta
 import json
-from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
 from asusrouter.modules.firmware import ARFirmwareSourceUniversal
-from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.update import UpdateEntityFeature
 import pytest
 
@@ -17,12 +15,9 @@ from custom_components.asusrouter import update
 from custom_components.asusrouter.entity import ARUpdateDescription
 from custom_components.asusrouter.modules import UPDATES
 from custom_components.asusrouter.update import ARUpdate, async_setup_entry
+from tests.helpers import COMPONENT, DEVICE_DATA, MAC
 
 pytestmark = pytest.mark.asyncio
-
-COMPONENT = Path("custom_components/asusrouter")
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
-DEVICE_DATA = {"key": "value"}
 
 
 async def test_setup_entry() -> None:

@@ -28,14 +28,13 @@ from custom_components.asusrouter.entity import (
     async_setup_entities,
     get_supported,
 )
+from tests.helpers import DEVICE_DATA, MAC
 
 pytestmark = pytest.mark.asyncio
 
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OTHER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:03")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:04")
-DEVICE_DATA = {"key": "value"}
 
 SOURCE = ARSystemStatusSourceUniversal
 

@@ -4,22 +4,18 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-from pathlib import Path
 from unittest.mock import Mock, patch
 
-from asusrouter.tools.identifiers import MacAddress
 import pytest
 
 from custom_components.asusrouter import sensor
 from custom_components.asusrouter.entity import ARSensorDescription
 from custom_components.asusrouter.modules import SENSORS
 from custom_components.asusrouter.sensor import ARSensor, async_setup_entry
+from tests.helpers import COMPONENT, DEVICE_DATA, MAC
 
 pytestmark = pytest.mark.asyncio
 
-COMPONENT = Path("custom_components/asusrouter")
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
-DEVICE_DATA = {"key": "value"}
 VALUE = 42
 
 

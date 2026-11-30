@@ -4,12 +4,10 @@ from __future__ import annotations
 
 from datetime import timedelta
 import json
-from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter.modules.led import ARLedSourceUniversal
-from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.light import ColorMode, LightEntityFeature
 import pytest
 
@@ -20,12 +18,10 @@ from custom_components.asusrouter.entity import (
 )
 from custom_components.asusrouter.light import ARLight, async_setup_entry
 from custom_components.asusrouter.modules import LIGHTS
+from tests.helpers import COMPONENT, DEVICE_DATA, MAC
 
 pytestmark = pytest.mark.asyncio
 
-COMPONENT = Path("custom_components/asusrouter")
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
-DEVICE_DATA = {"key": "value"}
 BRIGHTNESS = 128
 
 

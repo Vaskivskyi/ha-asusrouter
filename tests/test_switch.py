@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
@@ -12,10 +11,9 @@ from custom_components.asusrouter import switch
 from custom_components.asusrouter.entity import ARSwitchDescription
 from custom_components.asusrouter.modules import SWITCHES
 from custom_components.asusrouter.switch import ARSwitch, async_setup_entry
+from tests.helpers import COMPONENT
 
 pytestmark = pytest.mark.asyncio
-
-COMPONENT = Path("custom_components/asusrouter")
 
 
 async def test_setup_entry() -> None:

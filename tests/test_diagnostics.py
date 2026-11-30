@@ -20,10 +20,9 @@ from custom_components.asusrouter.diagnostics import (
     _to_plain,
     async_get_config_entry_diagnostics,
 )
+from tests.helpers import MAC
 
 pytestmark = pytest.mark.asyncio
-
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 
 
 @dataclass

@@ -13,13 +13,11 @@ from asusrouter.modules.ports import (
     ARPortType,
 )
 from asusrouter.modules.usb import ARUSBSpeed
-from asusrouter.tools.identifiers import MacAddress
 import pytest
 
 from custom_components.asusrouter.entity import ARSensorDescription
 from custom_components.asusrouter.modules.ports import SENSORS
-
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
+from tests.helpers import MAC
 
 
 def _get_port(
