@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from homeassistant.components.device_tracker import ScannerEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
 
 from . import ARConfigEntry
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
+from .helpers import to_mac
 from .modules import TRACKERS
 
 
@@ -64,7 +64,7 @@ class ARTracker(AREntity, ScannerEntity):
     def mac_address(self) -> str:
         """Return the MAC address of the client."""
 
-        return format_mac(str(self._key))
+        return to_mac(self._key)
 
     @property
     def hostname(self) -> str | None:

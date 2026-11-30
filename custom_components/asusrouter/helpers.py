@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from enum import Enum, StrEnum
 import re
 from typing import Any
 
@@ -24,10 +24,50 @@ BAND_LABELS: dict[ARWiFiBand, str] = {
 }
 
 
+def get_filled(data: Any) -> Any:
+    """Get the data of a source, None when nothing was read."""
+
+    return data if isinstance(data, dict) and data else None
+
+
+def get_item(data: Any, key: Any) -> Any:
+    """Get an item of the data, None when not reported."""
+
+    return data.get(key) if isinstance(data, dict) else None
+
+
+def get_whole(data: Any) -> Any:
+    """Get the whole data of a source not keyed by the device MAC."""
+
+    return data
+
+
 def to_identifier(mac: MacAddress) -> tuple[str, str]:
     """Convert a MAC to a device identifier."""
 
-    return (DOMAIN, format_mac(str(mac)))
+    return (DOMAIN, to_mac(mac))
+
+
+def to_mac(mac: MacAddress) -> str:
+    """Convert a MAC to its Home Assistant format."""
+
+    return format_mac(str(mac))
+
+
+def to_option(value: Any, enum: type[Enum]) -> str | None:
+    """Convert an enum member to its option, None when missing or unknown."""
+
+    return (
+        value.name.lower()
+        if isinstance(value, enum) and value.name != "UNKNOWN"
+        else None
+    )
+
+
+def to_options(enum: type[Enum]) -> list[str]:
+    """Get the options of every known member of an enum."""
+
+    return [member.name.lower() for member in enum if member.name != "UNKNOWN"]
 
 
 def to_str(value: Any) -> str | None:

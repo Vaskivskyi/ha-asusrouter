@@ -156,6 +156,7 @@ def _get_bridge(
         # A node is not a router
         is_router=serves_mesh,
         is_node=not serves_mesh,
+        serves_itself=serves_mesh,
     )
     # A device not serving the mesh is a node, which is not a router
     bridge.identity.operation_mode = (

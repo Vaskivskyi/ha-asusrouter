@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Any
 from unittest.mock import Mock
 
@@ -12,13 +13,64 @@ import pytest
 
 from custom_components.asusrouter.const import DOMAIN
 from custom_components.asusrouter.helpers import (
+    get_filled,
+    get_item,
+    get_whole,
     is_client_device,
     to_identifier,
+    to_mac,
+    to_option,
+    to_options,
     to_str,
     to_unique_id,
     to_value,
     to_version,
 )
+
+
+class _State(Enum):
+    """Test enum with an unknown member."""
+
+    UNKNOWN = -999
+    ON = 1
+    OFF_LINE = 2
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (None, None),
+        ({}, None),
+        ([1], None),
+        ({"key": 1}, {"key": 1}),
+    ],
+)
+def test_get_filled(data: Any, expected: Any) -> None:
+    """Test that only filled data is returned."""
+
+    assert get_filled(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (None, None),
+        ([1], None),
+        ({}, None),
+        ({"key": 1}, 1),
+    ],
+)
+def test_get_item(data: Any, expected: Any) -> None:
+    """Test that an item is read only from a dict."""
+
+    assert get_item(data, "key") == expected
+
+
+@pytest.mark.parametrize("data", [None, {}, {"key": 1}, False])
+def test_get_whole(data: Any) -> None:
+    """Test that the whole data is returned as read."""
+
+    assert get_whole(data) is data
 
 
 def test_to_identifier() -> None:
@@ -27,6 +79,36 @@ def test_to_identifier() -> None:
     mac = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 
     assert to_identifier(mac) == (DOMAIN, "aa:bb:cc:dd:ee:01")
+
+
+def test_to_mac() -> None:
+    """Test that a MAC is converted to its Home Assistant format."""
+
+    mac = MacAddress.from_value("AA:BB:CC:DD:EE:01")
+
+    assert to_mac(mac) == "aa:bb:cc:dd:ee:01"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, None),
+        ("on", None),
+        (_State.UNKNOWN, None),
+        (_State.ON, "on"),
+        (_State.OFF_LINE, "off_line"),
+    ],
+)
+def test_to_option(value: Any, expected: str | None) -> None:
+    """Test that an enum member is converted to its option."""
+
+    assert to_option(value, _State) == expected
+
+
+def test_to_options() -> None:
+    """Test that every known member is an option."""
+
+    assert to_options(_State) == ["on", "off_line"]
 
 
 @pytest.mark.parametrize(

@@ -34,7 +34,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _has_link_rate,
     _has_rssi,
     _is_online,
-    _serves_mesh,
 )
 
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -84,10 +83,17 @@ def _get_backhaul_node(
 
 
 @pytest.mark.parametrize("serves_mesh", [True, False])
-def test_serves_mesh(serves_mesh: bool) -> None:
+@pytest.mark.parametrize(
+    "description",
+    [*BINARY_SENSORS, *SENSORS, *UPDATES],
+    ids=lambda description: description.key,
+)
+def test_supported(description: Any, serves_mesh: bool) -> None:
     """Test that the AiMesh entities follow the bridge."""
 
-    assert _serves_mesh(Mock(serves_mesh=serves_mesh)) is serves_mesh
+    bridge = Mock(serves_mesh=serves_mesh)
+
+    assert description.supported_fn(bridge) is serves_mesh
 
 
 def test_get_aimesh_attributes() -> None:
@@ -332,7 +338,6 @@ def test_node_entities(
     assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
     # The router reports the nodes other entries serve as well
     assert description.covers_mesh is True
-    assert description.supported_fn is _serves_mesh
 
 
 CURRENT = ARFirmware.from_string("3.0.0.4.388.24000_0")
@@ -382,4 +387,3 @@ def test_firmware_update() -> None:
     assert description.covers_mesh is False
     assert description.node_source is not None
     assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
-    assert description.supported_fn is _serves_mesh

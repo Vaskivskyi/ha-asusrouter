@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from operator import attrgetter
 from typing import Any
 
 from asusrouter.modules.ddns import (
@@ -14,21 +15,7 @@ from asusrouter.modules.ddns import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARBinarySensorDescription
-from ..helpers import to_str
-
-
-def _get_ddns(data: Any) -> dict[ARDdnsField, Any] | None:
-    """Get the DDNS state, None when nothing was read."""
-
-    return data if isinstance(data, dict) and data else None
-
-
-def _get_server(server: ARDdnsServer | None) -> str | None:
-    """Get the device string of the DDNS server."""
-
-    if server is None or server is ARDdnsServer.UNKNOWN:
-        return None
-    return server.value
+from ..helpers import get_filled, to_str, to_value
 
 
 def _get_status(status: ARDdnsStatus | None) -> str | None:
@@ -48,7 +35,7 @@ def _get_attributes(ddns: dict[ARDdnsField, Any]) -> dict[str, Any]:
         "ip_address": to_str(ddns.get(ARDdnsField.IP_ADDRESS)),
         "old_name": to_str(ddns.get(ARDdnsField.HOSTNAME_OLD)),
         "replace_status": ddns.get(ARDdnsField.REPLACE_STATUS),
-        "server": _get_server(ddns.get(ARDdnsField.SERVER)),
+        "server": to_value(ddns.get(ARDdnsField.SERVER), ARDdnsServer),
         "status": _get_status(ddns.get(ARDdnsField.STATUS)),
         "updated": ddns.get(ARDdnsField.UPDATED),
     }
@@ -60,14 +47,13 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         translation_key="ddns",
         source=ARDdnsSourceUniversal,
         unique_id_name="DDNS",
-        # The device reports its DDNS, not keyed by its MAC
-        data_fn=_get_ddns,
+        data_fn=get_filled,
         value_fn=lambda ddns: bool(
             ddns.get(ARDdnsField.STATE)
             and ddns.get(ARDdnsField.STATUS) in ACTIVE_STATUSES
         ),
         attributes_fn=_get_attributes,
-        supported_fn=lambda bridge: bridge.is_router,
+        supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),

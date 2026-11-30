@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from operator import attrgetter
 
 from asusrouter.modules.parental_control import (
     ARBlockAllAction,
@@ -15,15 +15,7 @@ from asusrouter.modules.parental_control import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-
-
-def _get_parental_control(
-    data: Any,
-) -> dict[ARParentalControlField, Any] | None:
-    """Get the parental control state, None when nothing was read."""
-
-    return data if isinstance(data, dict) and data else None
-
+from ..helpers import get_filled, get_whole
 
 SWITCHES: tuple[ARSwitchDescription, ...] = (
     ARSwitchDescription(
@@ -31,11 +23,10 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         translation_key="block_internet",
         source=ARBlockAllSourceUniversal,
         unique_id_name="Block Internet",
-        # The device reports its block, not keyed by its MAC
-        data_fn=lambda data: data,
+        data_fn=get_whole,
         value_fn=lambda data: data,
         action_fn=lambda state, _: ARBlockAllAction(state=state),
-        supported_fn=lambda bridge: bridge.is_router,
+        supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.CONFIG,
     ),
     ARSwitchDescription(
@@ -43,13 +34,12 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         translation_key="parental_control",
         source=ARParentalControlSourceUniversal,
         unique_id_name="Parental control",
-        # The device reports its parental control, not keyed by its MAC
-        data_fn=_get_parental_control,
+        data_fn=get_filled,
         value_fn=lambda data: data.get(ARParentalControlField.STATE),
         action_fn=lambda state, _: ARParentalControlAction(
             command=ARParentalControlCommand.STATE, state=state
         ),
-        supported_fn=lambda bridge: bridge.is_router,
+        supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),

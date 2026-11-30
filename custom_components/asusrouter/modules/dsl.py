@@ -8,6 +8,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfDataRate
 
 from ..entity import ARSensorDescription
+from ..helpers import get_whole
 
 
 def _get_rate_sensor(
@@ -20,8 +21,7 @@ def _get_rate_sensor(
         translation_key=key,
         source=ARDSLSourceUniversal,
         unique_id_name=unique_id_name,
-        # The device reports its DSL, not keyed by its MAC
-        data_fn=lambda data: data,
+        data_fn=get_whole,
         value_fn=lambda data: data.get(metric),
         # Only a DSL device reports its rates
         exists_fn=lambda data: metric in data,

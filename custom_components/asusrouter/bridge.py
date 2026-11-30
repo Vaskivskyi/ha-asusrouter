@@ -12,7 +12,6 @@ from asusrouter.config import ARConfigKey
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
-from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.support import ARSupportType, support_available
 from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
@@ -28,7 +27,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import CONF_DEFAULT_PORT, DEFAULT_IDENTITY_NAME, DOMAIN
-from .helpers import to_identifier
+from .helpers import to_identifier, to_version
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,6 +85,13 @@ class ARBridge:
         """Return whether the device works as an AiMesh node."""
 
         return self.identity.operation_mode is AROperationMode.AIMESH_NODE
+
+    @property
+    def serves_itself(self) -> bool:
+        """Return whether the device serves its own clients and networks."""
+
+        # A node is served through its router
+        return not self.is_node
 
     @property
     def serves_mesh(self) -> bool:
@@ -202,7 +208,7 @@ class ARBridge:
             model_id=identity.model,
             name=self._get_name(model, mesh_node.alias if mesh_node else None),
             serial_number=identity.serial,
-            sw_version=self._get_sw_version(identity.firmware),
+            sw_version=to_version(identity.firmware),
         )
 
     @staticmethod
@@ -221,13 +227,6 @@ class ARBridge:
             return f"{model} ({alias})"
 
         return model
-
-    @staticmethod
-    def _get_sw_version(firmware: ARFirmware) -> str | None:
-        """Get the firmware version, None when unknown."""
-
-        # Safelock against placeholders-filled string
-        return str(firmware) if firmware.major is not None else None
 
     @classmethod
     def get_node_naming(cls, node: ARAiMeshNode) -> tuple[str | None, str]:
@@ -252,7 +251,7 @@ class ARBridge:
             model=model,
             model_id=node.model,
             name=name,
-            sw_version=self._get_sw_version(node.firmware),
+            sw_version=to_version(node.firmware),
             via_device_id=via_device_id,
         )
 

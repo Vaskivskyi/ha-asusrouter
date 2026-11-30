@@ -9,11 +9,11 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfTime
 
 from ..entity import ARSensorDescription
+from ..helpers import get_whole
 
-# The device reports its clock, not keyed by its MAC
 _CLOCK: dict[str, Any] = {
     "source": ARClockSourceUniversal,
-    "data_fn": lambda data: data,
+    "data_fn": get_whole,
     "entity_category": EntityCategory.DIAGNOSTIC,
     "entity_registry_enabled_default": False,
 }

@@ -19,7 +19,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 
 from ..entity import ARBinarySensorDescription, ARSensorDescription
-from ..helpers import to_str
+from ..helpers import to_option, to_str, to_value
 
 # Index of the unit, its key and its unique_id label
 _UNITS = ((0, "", ""), (1, "_secondary", " (Secondary)"))
@@ -65,14 +65,10 @@ def _get_internet_attributes(wan: ARWan) -> dict[str, Any]:
 def _get_unit_attributes(unit: ARWanUnit) -> dict[str, Any]:
     """Get the attributes of a WAN unit."""
 
-    protocol = unit.protocol
-
     return {
         "link": unit.link,
         "primary": unit.primary,
-        "protocol": (
-            None if protocol is ARConnectionMethod.UNKNOWN else protocol.value
-        ),
+        "protocol": to_value(unit.protocol, ARConnectionMethod),
     }
 
 
@@ -143,11 +139,7 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         unique_id_name="Dual WAN",
         value_fn=lambda wan: wan.dualwan.state,
         attributes_fn=lambda wan: {
-            "mode": (
-                None
-                if wan.dualwan.mode is ARDualWanMode.UNKNOWN
-                else wan.dualwan.mode.name.lower()
-            ),
+            "mode": to_option(wan.dualwan.mode, ARDualWanMode),
             "priority": wan.dualwan.priority,
         },
         available_fn=_has_dual_wan,

@@ -12,10 +12,10 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
     DeviceInfo,
-    format_mac,
 )
 
 from .const import DOMAIN
+from .helpers import to_mac
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
@@ -26,7 +26,7 @@ def get_client_device_info(
 ) -> DeviceInfo:
     """Get the device of a client, linked to the device reporting it."""
 
-    client_mac = format_mac(str(key))
+    client_mac = to_mac(key)
     return DeviceInfo(
         connections={(CONNECTION_NETWORK_MAC, client_mac)},
         name=(client.name if client is not None else None) or client_mac,
@@ -48,7 +48,7 @@ def _get_reported(config_entry: ARConfigEntry) -> set[str] | None:
     ):
         return None
 
-    return {format_mac(str(mac)) for mac in coordinator.data}
+    return {to_mac(mac) for mac in coordinator.data}
 
 
 def _get_client_mac(unique_id: str, prefix: str) -> str | None:
@@ -60,7 +60,7 @@ def _get_client_mac(unique_id: str, prefix: str) -> str | None:
     # The client MAC follows the device MAC, a suffix names the entity
     candidate = unique_id[len(prefix) :].partition("_")[0]
     mac = MacAddress.from_value_safe(candidate)
-    return None if mac is None else format_mac(str(mac))
+    return None if mac is None else to_mac(mac)
 
 
 def _get_client_entries(
@@ -72,7 +72,7 @@ def _get_client_entries(
     if mac is None:
         return {}
 
-    prefix = f"{format_mac(str(mac))}_"
+    prefix = f"{to_mac(mac)}_"
     clients: dict[str, list[er.RegistryEntry]] = {}
     for entry in er.async_entries_for_config_entry(
         er.async_get(hass), config_entry.entry_id

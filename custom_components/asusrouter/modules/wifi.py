@@ -14,7 +14,7 @@ from asusrouter.modules.wifi import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-from ..helpers import BAND_LABELS
+from ..helpers import BAND_LABELS, get_item
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
@@ -55,9 +55,7 @@ def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
         source=ARWiFiSourceUniversal,
         unique_id_name=f"Wireless {label}",
         # The device reports its radios by band, not keyed by its MAC
-        data_fn=lambda data: (
-            data.get(band) if isinstance(data, dict) else None
-        ),
+        data_fn=lambda data: get_item(data, band),
         value_fn=lambda radio: radio.get(ARWiFiField.STATE),
         attributes_fn=_get_attributes,
         action_fn=lambda state, _: ARWiFiAction(band, state),

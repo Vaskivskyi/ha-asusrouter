@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from operator import attrgetter
 
 from asusrouter.modules.clients import (
     ARClient,
@@ -11,7 +11,6 @@ from asusrouter.modules.clients import (
 )
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
-from homeassistant.helpers.device_registry import format_mac
 
 from ..clients import async_clean_up_clients, get_client_device_info
 from ..entity import (
@@ -19,16 +18,7 @@ from ..entity import (
     ARSensorDescription,
     ARTrackerDescription,
 )
-from ..helpers import to_str
-
-if TYPE_CHECKING:
-    from ..bridge import ARBridge
-
-
-def _is_served(bridge: ARBridge) -> bool:
-    """Check whether the device serves its own clients."""
-
-    return not bridge.is_node
+from ..helpers import get_filled, get_whole, to_mac, to_str
 
 
 def _get_ip(client: ARClient) -> str | None:
@@ -44,10 +34,9 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         translation_key="clean_up_clients",
         source=ARClientsSourceUniversal,
         unique_id_name="Clean up clients",
-        # The device reports its clients, not keyed by its MAC
-        data_fn=lambda data: data or None,
+        data_fn=get_filled,
         press_fn=async_clean_up_clients,
-        supported_fn=_is_served,
+        supported_fn=attrgetter("serves_itself"),
         entity_category=EntityCategory.CONFIG,
     ),
 )
@@ -59,9 +48,9 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         source=ARClientsCountSourceUniversal,
         unique_id_name="Connected Devices",
         # The device reports the clients of every node it serves
-        data_fn=lambda data: data or None,
+        data_fn=get_filled,
         value_fn=lambda counts: sum(counts.values()),
-        supported_fn=_is_served,
+        supported_fn=attrgetter("serves_itself"),
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
@@ -72,16 +61,15 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         key="client",
         translation_key="client",
         source=ARClientsSourceUniversal,
-        # The device reports its clients, not keyed by its MAC
-        data_fn=lambda data: data,
+        data_fn=get_whole,
         keys_fn=lambda clients: clients,
         item_fn=lambda clients, mac: clients.get(mac),
-        unique_id_fn=lambda mac: format_mac(str(mac)),
+        unique_id_fn=to_mac,
         device_info_fn=get_client_device_info,
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,
         hostname_fn=lambda client: client.name,
-        supported_fn=_is_served,
+        supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
     ),
 )

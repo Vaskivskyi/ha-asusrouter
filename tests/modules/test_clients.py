@@ -23,7 +23,6 @@ from custom_components.asusrouter.modules.clients import (
     BUTTONS,
     SENSORS,
     TRACKERS,
-    _is_served,
 )
 
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
@@ -33,18 +32,14 @@ NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 (TRACKER,) = TRACKERS
 
 
-@pytest.mark.parametrize("is_node", [True, False])
-def test_is_served(is_node: bool) -> None:
-    """Test that a node does not serve the clients of its router."""
-
-    assert _is_served(Mock(is_node=is_node)) is not is_node
-
-
+@pytest.mark.parametrize("serves_itself", [True, False])
 @pytest.mark.parametrize("description", [CLEAN_UP, CONNECTED, TRACKER])
-def test_supported(description: Any) -> None:
+def test_supported(description: Any, serves_itself: bool) -> None:
     """Test that every client entity is served by its device only."""
 
-    assert description.supported_fn is _is_served
+    bridge = Mock(serves_itself=serves_itself)
+
+    assert description.supported_fn(bridge) is serves_itself
 
 
 def test_clean_up() -> None:

@@ -23,7 +23,7 @@ from homeassistant.components.update import UpdateEntityDescription
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo, format_mac
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
@@ -32,7 +32,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, UPDATE_INTERVAL
 from .coordinator import ARCoordinator, is_present
-from .helpers import to_unique_id
+from .helpers import to_identifier, to_mac, to_unique_id
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -234,13 +234,13 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
             if unique_id_fn is None
             else unique_id_fn(key)
         )
-        device_mac = format_mac(str(mac))
-        self._attr_unique_id = to_unique_id(f"{device_mac}_{unique_id_name}")
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, device_mac)})
+        identifier = to_identifier(mac)
+        self._attr_unique_id = to_unique_id(f"{to_mac(mac)}_{unique_id_name}")
+        self._attr_device_info = DeviceInfo(identifiers={identifier})
         if (device_info_fn := description.device_info_fn) is not None:
             via_device_id = dr.async_get_device_id_by_identifier(
                 coordinator.hass,
-                (DOMAIN, device_mac),
+                identifier,
                 config_entry_id=coordinator.config_entry.entry_id,
             )
             self._attr_device_info = device_info_fn(

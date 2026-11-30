@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.traffic import (
@@ -15,7 +15,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfDataRate, UnitOfInformation
 
 from ..entity import ARSensorDescription
-from ..helpers import BAND_LABELS
+from ..helpers import BAND_LABELS, get_item
 
 if TYPE_CHECKING:
     from .. import ARRuntimeData
@@ -101,12 +101,6 @@ def _get_metrics(
     return metrics
 
 
-def _get_value(metrics: Any, metric: ARMetricType) -> Any:
-    """Get a metric of a link, None when not reported."""
-
-    return metrics.get(metric) if isinstance(metrics, dict) else None
-
-
 def _get_sensor(
     link: ARTrafficLink, label: str, metric: ARMetricType
 ) -> ARSensorDescription:
@@ -128,10 +122,8 @@ def _get_sensor(
             metric in _get_metrics(runtime_data, mac, link)
         ),
         unique_id_name=f"{label} {_NAMES[metric]}",
-        data_fn=lambda data: (
-            data.get(link) if isinstance(data, dict) else None
-        ),
-        value_fn=lambda metrics: _get_value(metrics, metric),
+        data_fn=lambda data: get_item(data, link),
+        value_fn=lambda metrics: get_item(metrics, metric),
         device_class=(
             SensorDeviceClass.DATA_SIZE
             if counter

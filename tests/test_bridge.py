@@ -259,6 +259,25 @@ async def test_is_node(mode: AROperationMode, expected: bool) -> None:
 
 
 @pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        (AROperationMode.ACCESS_POINT, True),
+        (AROperationMode.AIMESH_NODE, False),
+        (AROperationMode.ROUTER, True),
+    ],
+)
+async def test_serves_itself(mode: AROperationMode, expected: bool) -> None:
+    """Test that a node does not serve its own clients and networks."""
+
+    identity = _get_identity()
+    identity._operation_mode = mode
+
+    bridge = await _get_bridge(identity)
+
+    assert bridge.serves_itself is expected
+
+
+@pytest.mark.parametrize(
     ("mode", "support", "expected"),
     [
         (AROperationMode.ROUTER, True, True),
@@ -423,22 +442,6 @@ async def test_get_name(
     """Test that the name keeps the model and adds a real alias."""
 
     assert ARBridge._get_name(model, alias) == expected
-
-
-@pytest.mark.parametrize(
-    ("firmware", "expected"),
-    [
-        (FIRMWARE, FIRMWARE_STRING),
-        # Placeholders of an unknown firmware
-        (ARFirmware(), None),
-    ],
-)
-async def test_get_sw_version(
-    firmware: ARFirmware, expected: str | None
-) -> None:
-    """Test that only a known firmware is reported as the version."""
-
-    assert ARBridge._get_sw_version(firmware) == expected
 
 
 @pytest.mark.parametrize(
