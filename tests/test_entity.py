@@ -38,15 +38,28 @@ OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:04")
 SOURCE = ARSystemStatusSourceUniversal
 
 
-def _get_description(**kwargs: Any) -> AREntityDescription:
-    """Create an entity description."""
+def _get_description(
+    description_type: Any = AREntityDescription, **kwargs: Any
+) -> Any:
+    """Create an entity description of the given type."""
 
-    return AREntityDescription(
+    return description_type(
         key="test",
         translation_key="test",
         source=SOURCE,
-        value_fn=Mock(),
-        **{"unique_id_name": "Test Name", **kwargs},
+        **{"unique_id_name": "Test Name", "value_fn": Mock(), **kwargs},
+    )
+
+
+def _get_keyed_description(**kwargs: Any) -> Any:
+    """Create a description of an entity for each key of the device data."""
+
+    return _get_description(
+        unique_id_name="",
+        keys_fn=lambda data: data,
+        item_fn=lambda data, key: data.get(key),
+        unique_id_fn=lambda key: f"Test {key}",
+        **kwargs,
     )
 
 
@@ -150,13 +163,8 @@ def _get_keyed_entity(
 ) -> AREntity:
     """Create the entity of the key "a" of the test device."""
 
-    description = _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        placeholders_fn=lambda key: {"key": key},
-        **kwargs,
+    description = _get_keyed_description(
+        placeholders_fn=lambda key: {"key": key}, **kwargs
     )
 
     return AREntity(_get_coordinator(data), description, MAC, "a")
@@ -168,13 +176,7 @@ async def test_device_info_fn() -> None:
     device_info = DeviceInfo(name="Client")
     device_info_fn = Mock(return_value=device_info)
     coordinator = _get_coordinator({MAC: {"a": "item"}})
-    description = _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        device_info_fn=device_info_fn,
-    )
+    description = _get_keyed_description(device_info_fn=device_info_fn)
 
     with patch.object(
         entity_module.dr,
@@ -264,28 +266,28 @@ async def test_extra_state_attributes() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "expected"),
-    [("Example", {"unit": "1", "name": "Example"}), (None, {"unit": "1"})],
+    ("placeholders", "name", "expected"),
+    [
+        ({"unit": "1"}, "Example", {"unit": "1", "name": "Example"}),
+        ({"unit": "1"}, None, {"unit": "1"}),
+        (None, "Example", {"name": "Example"}),
+    ],
 )
-async def test_name(name: str | None, expected: dict[str, str]) -> None:
+async def test_name(
+    placeholders: dict[str, str] | None,
+    name: str | None,
+    expected: dict[str, str],
+) -> None:
     """Test that the name placeholder is filled from the data."""
 
     name_fn = Mock(return_value=name)
     entity = _get_entity(
-        name_fn=name_fn, translation_placeholders={"unit": "1"}
+        name_fn=name_fn, translation_placeholders=placeholders
     )
 
     name_fn.assert_called_once_with(DEVICE_DATA)
     assert not hasattr(entity, "_attr_name")
     assert entity.translation_placeholders == expected
-
-
-async def test_name_without_placeholders() -> None:
-    """Test that a description without placeholders gets only the name."""
-
-    entity = _get_entity(name_fn=Mock(return_value="Example"))
-
-    assert entity.translation_placeholders == {"name": "Example"}
 
 
 async def test_name_unread() -> None:
@@ -374,12 +376,8 @@ async def test_run_action_failed(
 def _get_toggle_entity(**kwargs: Any) -> ARToggleEntity:
     """Create an entity of the test device turned on and off."""
 
-    description = ARToggleDescription(
-        key="test",
-        translation_key="test",
-        source=SOURCE,
-        unique_id_name="Test Name",
-        **{"value_fn": Mock(), "action_fn": Mock(), **kwargs},
+    description = _get_description(
+        ARToggleDescription, **{"action_fn": Mock(), **kwargs}
     )
 
     return ARToggleEntity(_get_coordinator(), description, MAC)
@@ -673,18 +671,6 @@ async def test_setup_entities_without_mac() -> None:
     """Test that no entity is created for a device without a MAC."""
 
     assert _setup_entities(_get_entry(None), [_get_description()]) == []
-
-
-def _get_keyed_description(**kwargs: Any) -> AREntityDescription:
-    """Create a description of an entity for each key of the device data."""
-
-    return _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        **kwargs,
-    )
 
 
 def _setup_keyed(

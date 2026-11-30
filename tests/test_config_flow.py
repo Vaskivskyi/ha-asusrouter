@@ -76,18 +76,18 @@ def _mock_bridge(
 # ---------------------------
 
 
-async def test_check_host_resolves() -> None:
-    """Test that a resolvable host is accepted."""
+@pytest.mark.parametrize(
+    ("resolve", "expected"),
+    [
+        ({"return_value": HOST}, True),
+        ({"side_effect": socket.gaierror}, False),
+    ],
+)
+async def test_check_host(resolve: dict[str, Any], expected: bool) -> None:
+    """Test that only a resolvable host is accepted."""
 
-    with patch.object(socket, "gethostbyname", return_value=HOST):
-        assert _check_host("router.local") is True
-
-
-async def test_check_host_cannot_resolve() -> None:
-    """Test that an unresolvable host is rejected."""
-
-    with patch.object(socket, "gethostbyname", side_effect=socket.gaierror):
-        assert _check_host("router.local") is False
+    with patch.object(socket, "gethostbyname", **resolve):
+        assert _check_host("router.local") is expected
 
 
 # ---------------------------
@@ -201,6 +201,16 @@ async def test_create_forms_prefilled(
 # ---------------------------
 
 
+def _patch_check(serial: str | None = SERIAL, error: str | None = None) -> Any:
+    """Replace the connection check with the given result."""
+
+    return patch.object(
+        config_flow,
+        "_async_check_connection",
+        AsyncMock(return_value=(serial, error)),
+    )
+
+
 @dataclass
 class FlowMocks:
     """The Home Assistant flow methods replaced for a test."""
@@ -308,11 +318,7 @@ async def test_flow_step_credentials_error(
     handler, mocks = flow
     handler._configs = HOST_DATA.copy()
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(None, RESULT_WRONG_CREDENTIALS)),
-    ):
+    with _patch_check(None, RESULT_WRONG_CREDENTIALS):
         await handler.async_step_credentials(CREDENTIALS_DATA)
 
     assert mocks.form.call_args.kwargs["errors"] == {
@@ -329,11 +335,7 @@ async def test_flow_step_credentials_success(
     handler, mocks = flow
     handler._configs = HOST_DATA.copy()
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(SERIAL, None)),
-    ):
+    with _patch_check():
         await handler.async_step_credentials(CREDENTIALS_DATA)
 
     mocks.unique_id.assert_awaited_once_with(SERIAL)
@@ -403,11 +405,7 @@ async def test_flow_step_reauth_confirm_error(
 
     handler, mocks, _ = reauth_flow
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(None, RESULT_WRONG_CREDENTIALS)),
-    ):
+    with _patch_check(None, RESULT_WRONG_CREDENTIALS):
         await handler.async_step_reauth_confirm(CREDENTIALS_DATA)
 
     assert mocks.form.call_args.kwargs["errors"] == {
@@ -424,11 +422,7 @@ async def test_flow_step_reauth_confirm_success(
     handler, mocks, entry = reauth_flow
     user_input = {CONF_USERNAME: "user", CONF_PASSWORD: "new"}
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(SERIAL, None)),
-    ) as check_connection:
+    with _patch_check() as check_connection:
         await handler.async_step_reauth_confirm(user_input)
 
     # The new credentials are checked against the stored connection settings
@@ -491,11 +485,7 @@ async def test_flow_step_reconfigure_error(
 
     handler, mocks, _ = reconfigure_flow
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(None, RESULT_TIMEOUT)),
-    ):
+    with _patch_check(None, RESULT_TIMEOUT):
         await handler.async_step_reconfigure(ENTRY_DATA)
 
     assert mocks.form.call_args.kwargs["errors"] == {BASE: RESULT_TIMEOUT}
@@ -510,11 +500,7 @@ async def test_flow_step_reconfigure_success(
     handler, mocks, entry = reconfigure_flow
     user_input = {**ENTRY_DATA, CONF_PASSWORD: "new"}
 
-    with patch.object(
-        config_flow,
-        "_async_check_connection",
-        AsyncMock(return_value=(SERIAL, None)),
-    ):
+    with _patch_check():
         await handler.async_step_reconfigure(user_input)
 
     mocks.unique_id.assert_awaited_once_with(SERIAL)

@@ -29,8 +29,8 @@ async def test_setup_entry() -> None:
     await assert_setup_entry(light, LIGHTS, ARLight)
 
 
-def _get_light(**kwargs: Any) -> ARLight:
-    """Create a light of the test device."""
+def _get_light(key: Any = None, **kwargs: Any) -> ARLight:
+    """Create a light of the test device, of the key when given."""
 
     description = ARLightDescription(
         key="test",
@@ -41,24 +41,17 @@ def _get_light(**kwargs: Any) -> ARLight:
     )
     coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
 
-    return ARLight(coordinator, description, MAC)
+    return ARLight(coordinator, description, MAC, key)
 
 
 async def test_light_key() -> None:
     """Test that a light of a key reads the data of its key."""
 
-    description = ARLightDescription(
-        key="test",
-        translation_key="test",
-        source=ARLedSourceUniversal,
-        value_fn=Mock(),
-        action_fn=Mock(),
+    entity = _get_light(
+        2,
         item_fn=lambda data, key: (key, data),
         unique_id_fn=lambda key: f"Test {key}",
     )
-    coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
-
-    entity = ARLight(coordinator, description, MAC, 2)
 
     assert entity.unique_id == "aa:bb:cc:dd:ee:01_test_2"
     assert entity._device_data == (2, DEVICE_DATA)

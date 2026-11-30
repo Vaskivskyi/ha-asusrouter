@@ -81,6 +81,7 @@ def _get_identity(
     serial: str | None = SERIAL,
     model: str | None = "Model",
     firmware: ARFirmware | None = None,
+    mode: AROperationMode | None = None,
 ) -> ARDeviceIdentity:
     """Create a device identity as the library reports it."""
 
@@ -92,11 +93,13 @@ def _get_identity(
     identity._model_original = "MODEL_ORIGINAL"
     identity._serial = serial
     identity._support = {ARSupportType.AIMESH: True}
+    if mode is not None:
+        identity._operation_mode = mode
 
     return identity
 
 
-async def _get_bridge(
+def _get_bridge(
     identity: ARDeviceIdentity | None = None,
     configs: dict[str, Any] | None = None,
 ) -> ARBridge:
@@ -173,7 +176,7 @@ async def test_init_creates_unsafe_cookie_jar() -> None:
 async def test_api_property() -> None:
     """Test that the API is served as it is."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
 
     assert bridge.api is bridge._api
 
@@ -182,7 +185,7 @@ async def test_identity_property() -> None:
     """Test that the identity is the library device description."""
 
     identity = _get_identity()
-    bridge = await _get_bridge(identity)
+    bridge = _get_bridge(identity)
 
     assert bridge.identity is identity
 
@@ -214,71 +217,33 @@ async def test_get_nodes(
 ) -> None:
     """Test that every node but the device itself is served through it."""
 
-    identity = _get_identity()
-    identity._operation_mode = mode
-
-    bridge = await _get_bridge(identity)
+    bridge = _get_bridge(_get_identity(mode=mode))
 
     nodes = bridge.get_nodes(_get_topology())
     assert [node.mac for node in nodes] == expected
 
 
 @pytest.mark.parametrize(
-    ("mode", "expected"),
+    ("role", "mode", "expected"),
     [
-        (AROperationMode.ACCESS_POINT, False),
-        (AROperationMode.AIMESH_NODE, False),
-        (AROperationMode.ROUTER, True),
-        (AROperationMode.UNKNOWN, False),
+        ("is_router", AROperationMode.ACCESS_POINT, False),
+        ("is_router", AROperationMode.AIMESH_NODE, False),
+        ("is_router", AROperationMode.ROUTER, True),
+        ("is_router", AROperationMode.UNKNOWN, False),
+        ("is_node", AROperationMode.AIMESH_NODE, True),
+        ("is_node", AROperationMode.ACCESS_POINT, False),
+        ("is_node", AROperationMode.ROUTER, False),
+        ("serves_itself", AROperationMode.ACCESS_POINT, True),
+        ("serves_itself", AROperationMode.AIMESH_NODE, False),
+        ("serves_itself", AROperationMode.ROUTER, True),
     ],
 )
-async def test_is_router(mode: AROperationMode, expected: bool) -> None:
-    """Test that only a device in router mode works as a router."""
+async def test_role(role: str, mode: AROperationMode, expected: bool) -> None:
+    """Test that the role of the device follows its operation mode."""
 
-    identity = _get_identity()
-    identity._operation_mode = mode
+    bridge = _get_bridge(_get_identity(mode=mode))
 
-    bridge = await _get_bridge(identity)
-
-    assert bridge.is_router is expected
-
-
-@pytest.mark.parametrize(
-    ("mode", "expected"),
-    [
-        (AROperationMode.AIMESH_NODE, True),
-        (AROperationMode.ACCESS_POINT, False),
-        (AROperationMode.ROUTER, False),
-    ],
-)
-async def test_is_node(mode: AROperationMode, expected: bool) -> None:
-    """Test that only a device in AiMesh node mode works as a node."""
-
-    identity = _get_identity()
-    identity._operation_mode = mode
-
-    bridge = await _get_bridge(identity)
-
-    assert bridge.is_node is expected
-
-
-@pytest.mark.parametrize(
-    ("mode", "expected"),
-    [
-        (AROperationMode.ACCESS_POINT, True),
-        (AROperationMode.AIMESH_NODE, False),
-        (AROperationMode.ROUTER, True),
-    ],
-)
-async def test_serves_itself(mode: AROperationMode, expected: bool) -> None:
-    """Test that a node does not serve its own clients and networks."""
-
-    identity = _get_identity()
-    identity._operation_mode = mode
-
-    bridge = await _get_bridge(identity)
-
-    assert bridge.serves_itself is expected
+    assert getattr(bridge, role) is expected
 
 
 @pytest.mark.parametrize(
@@ -297,13 +262,12 @@ async def test_serves_mesh(
 ) -> None:
     """Test that only a router supporting AiMesh serves it."""
 
-    identity = _get_identity()
-    identity._operation_mode = mode
+    identity = _get_identity(mode=mode)
     identity._support = (
         {} if support is None else {ARSupportType.AIMESH: support}
     )
 
-    bridge = await _get_bridge(identity)
+    bridge = _get_bridge(identity)
 
     assert bridge.serves_mesh is expected
 
@@ -320,7 +284,7 @@ async def test_serves_mesh(
 async def test_device_info_without_identity() -> None:
     """Test the device information available before connecting."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
 
     assert bridge.get_device_info(None) == DeviceInfo(
         configuration_url=WEBPANEL,
@@ -338,7 +302,7 @@ async def test_device_info_without_identity() -> None:
 async def test_device_info() -> None:
     """Test that the device information is built from the identity."""
 
-    bridge = await _get_bridge(_get_identity(firmware=FIRMWARE))
+    bridge = _get_bridge(_get_identity(firmware=FIRMWARE))
 
     assert bridge.get_device_info(None) == DeviceInfo(
         configuration_url=WEBPANEL,
@@ -358,7 +322,7 @@ async def test_device_info_mesh_node() -> None:
     mesh_node = _get_node(MAC, alias="Office")
     mesh_node.model_display = "Model Display"
 
-    bridge = await _get_bridge(_get_identity())
+    bridge = _get_bridge(_get_identity())
     device_info = bridge.get_device_info(mesh_node)
 
     assert device_info["model"] == "Model Display"
@@ -372,7 +336,7 @@ async def test_device_info_without_model() -> None:
     identity = _get_identity(model=None)
     identity._model_original = None
 
-    bridge = await _get_bridge(identity)
+    bridge = _get_bridge(identity)
 
     assert bridge.get_device_info(None)["name"] == DEFAULT_IDENTITY_NAME
 
@@ -380,7 +344,7 @@ async def test_device_info_without_model() -> None:
 async def test_device_info_unknown_firmware() -> None:
     """Test that an unknown firmware is reported as no version."""
 
-    bridge = await _get_bridge(_get_identity())
+    bridge = _get_bridge(_get_identity())
 
     assert bridge.get_device_info(None)["sw_version"] is None
 
@@ -460,7 +424,7 @@ async def test_get_node_device_info(
     node.model_display = "Node Display"
     node.firmware = firmware
 
-    bridge = await _get_bridge(_get_identity())
+    bridge = _get_bridge(_get_identity())
 
     assert bridge.get_node_device_info(node, VIA_DEVICE_ID) == DeviceInfo(
         identifiers={(DOMAIN, str(NODE_MAC))},
@@ -486,7 +450,7 @@ async def test_get_node_device_info(
 async def test_connection_methods(method: str) -> None:
     """Test that the connection methods are delegated to the library."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
 
     await getattr(bridge, method)()
 
@@ -506,7 +470,7 @@ async def test_connection_methods(method: str) -> None:
 async def test_fetch(data: Any, expected: Any) -> None:
     """Test that only the content of the fetched source is returned."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
     with patch.object(
         bridge._api, "async_fetch_data", AsyncMock(return_value=data)
     ) as fetch:
@@ -529,7 +493,7 @@ async def test_fetch(data: Any, expected: Any) -> None:
 async def test_get_interfaces(content: Any, expected: Any) -> None:
     """Test that the links of the device's own interfaces are read."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
     source = ARTrafficInterfaceSource()
     with patch.object(
         bridge._api,
@@ -544,7 +508,7 @@ async def test_get_interfaces(content: Any, expected: Any) -> None:
 async def test_get_interfaces_failed() -> None:
     """Test that a failed read reports no interfaces."""
 
-    bridge = await _get_bridge()
+    bridge = _get_bridge()
     with patch.object(
         bridge._api,
         "async_fetch_data",
