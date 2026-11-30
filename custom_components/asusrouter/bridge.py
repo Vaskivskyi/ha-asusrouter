@@ -91,7 +91,6 @@ class ARBridge:
     def serves_itself(self) -> bool:
         """Return whether the device serves its own clients and networks."""
 
-        # A node is served through its router
         return not self.is_node
 
     @property

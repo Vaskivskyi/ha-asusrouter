@@ -37,7 +37,6 @@ def _get_temperature_sensor(
     )
 
 
-# The band of every radio temperature
 _RADIOS: dict[ARTemperatureType, ARWiFiBand] = {
     ARTemperatureType.RADIO_2G1: ARWiFiBand.BAND_2G1,
     ARTemperatureType.RADIO_2G2: ARWiFiBand.BAND_2G2,

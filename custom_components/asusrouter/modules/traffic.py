@@ -67,7 +67,6 @@ class _Kind(NamedTuple):
     suggested_unit: str
 
 
-# A counter of the data moved, and its rate
 _COUNTER = _Kind(
     SensorDeviceClass.DATA_SIZE,
     SensorStateClass.TOTAL_INCREASING,

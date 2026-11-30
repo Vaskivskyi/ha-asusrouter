@@ -26,7 +26,6 @@ CONF_DEFAULT_USERNAME = "admin"
 
 DEFAULT_IDENTITY_NAME = "AsusRouter"
 
-# Every source polls at this interval unless its module sets another one
 UPDATE_INTERVAL = timedelta(seconds=30)
 
 # ---------------------------
