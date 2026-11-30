@@ -31,7 +31,7 @@ from homeassistant.helpers.entity_platform import (
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, UPDATE_INTERVAL
-from .coordinator import ARCoordinator, is_present
+from .coordinator import ARCoordinator, get_sources
 from .helpers import to_identifier, to_mac, to_unique_id
 
 if TYPE_CHECKING:
@@ -189,18 +189,11 @@ def _get_targets[DescriptionT: AREntityDescription](
     targets: list[tuple[ARCoordinator[Any], DescriptionT, MacAddress]] = []
 
     for description in get_supported(descriptions, runtime_data.bridge):
-        sources: list[tuple[ARDataSource, MacAddress]] = []
-        if description.on_device:
-            sources.append((description.source, mac))
-        if (node_source := description.node_source) is not None:
-            sources.extend(
-                (node_source(node), node)
-                for node in runtime_data.get_node_macs(description)
-            )
         targets.extend(
             (coordinators[source], description, target_mac)
-            for source, target_mac in sources
-            if is_present(runtime_data, description, target_mac)
+            for source, target_mac in get_sources(
+                runtime_data, description, mac
+            )
         )
 
     return targets

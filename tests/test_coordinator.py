@@ -30,6 +30,7 @@ from custom_components.asusrouter.coordinator import (
     ARStateCoordinator,
     ARTopologyCoordinator,
     async_setup_coordinators,
+    get_sources,
     is_present,
 )
 
@@ -240,8 +241,8 @@ async def test_setup_coordinators_nodes() -> None:
     # The node another entry serves gets no coordinator here
     assert list(coordinators) == [
         SOURCE,
-        OTHER_SOURCE,
         ARSystemStatusSource(target=NODE_MAC),
+        OTHER_SOURCE,
     ]
     assert refresh.await_count == len(coordinators)
 
@@ -277,12 +278,10 @@ async def test_setup_coordinators_present() -> None:
         (None, NODE_MAC, True),
         (True, NODE_MAC, True),
         (False, NODE_MAC, False),
-        # No device to have it
-        (True, None, False),
     ],
 )
 async def test_is_present(
-    present: bool | None, mac: MacAddress | None, expected: bool
+    present: bool | None, mac: MacAddress, expected: bool
 ) -> None:
     """Test that an entity is present unless its check says otherwise."""
 
@@ -291,6 +290,77 @@ async def test_is_present(
     )
 
     assert is_present(Mock(), description, mac) is expected
+
+
+@pytest.mark.parametrize(
+    ("on_device", "node_source", "expected"),
+    [
+        (True, None, [(SOURCE, NODE_MAC)]),
+        (False, None, []),
+        (
+            True,
+            ARSystemStatusSource,
+            [
+                (SOURCE, NODE_MAC),
+                (ARSystemStatusSource(target=OTHER_MAC), OTHER_MAC),
+            ],
+        ),
+        (
+            False,
+            ARSystemStatusSource,
+            [(ARSystemStatusSource(target=OTHER_MAC), OTHER_MAC)],
+        ),
+    ],
+)
+async def test_get_sources(
+    on_device: bool, node_source: Any, expected: list[Any]
+) -> None:
+    """Test that the device and its nodes are read from their sources."""
+
+    entry = _get_entry(nodes=[OTHER_MAC])
+    description = Mock(
+        source=SOURCE,
+        on_device=on_device,
+        node_source=node_source,
+        covers_mesh=False,
+        present_fn=None,
+    )
+
+    assert get_sources(entry.runtime_data, description, NODE_MAC) == expected
+
+
+async def test_get_sources_present() -> None:
+    """Test that only the devices with the entity are read."""
+
+    entry = _get_entry(nodes=[OTHER_MAC])
+    description = Mock(
+        source=SOURCE,
+        on_device=True,
+        node_source=ARSystemStatusSource,
+        covers_mesh=False,
+        present_fn=Mock(side_effect=lambda _, mac: mac == OTHER_MAC),
+    )
+
+    assert get_sources(entry.runtime_data, description, NODE_MAC) == [
+        (ARSystemStatusSource(target=OTHER_MAC), OTHER_MAC)
+    ]
+
+
+async def test_setup_coordinators_without_mac() -> None:
+    """Test that a device without a MAC gets no coordinators."""
+
+    entry = _get_entry()
+    entry.runtime_data.bridge.identity.mac = None
+    descriptions = [
+        Mock(source=SOURCE, update_interval=INTERVAL, on_demand=False),
+    ]
+
+    with patch.object(ARCoordinator, "async_refresh", AsyncMock()) as refresh:
+        assert (
+            await async_setup_coordinators(Mock(), entry, descriptions) == {}
+        )
+
+    refresh.assert_not_awaited()
 
 
 async def test_setup_coordinators_on_demand() -> None:
