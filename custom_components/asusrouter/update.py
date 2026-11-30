@@ -56,9 +56,4 @@ class ARUpdate(AREntity, UpdateEntity):
     async def async_release_notes(self) -> str | None:
         """Return the release notes."""
 
-        release_notes_fn = self.entity_description.release_notes_fn
-        return (
-            None
-            if release_notes_fn is None
-            else release_notes_fn(self._device_data)
-        )
+        return self._read(self.entity_description.release_notes_fn)

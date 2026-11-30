@@ -88,7 +88,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
 
 
 class ARStateCoordinator(ARCoordinator[dict[Any, Any]]):
-    """Coordinator of a source reporting its state as a dict."""
+    """Coordinator of a source reporting its state, a dict or a model."""
 
     def _get_content(self, content: Any) -> dict[Any, Any]:
         """Get the state, empty when nothing was fetched."""

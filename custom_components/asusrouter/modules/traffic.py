@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.traffic import (
@@ -57,6 +57,30 @@ _LINKS: dict[ARTrafficLink, tuple[str, frozenset[ARMetricType]]] = {
     },
 }
 
+
+class _Kind(NamedTuple):
+    """How the sensors of a kind of metric measure it."""
+
+    device_class: SensorDeviceClass
+    state_class: SensorStateClass
+    unit: str
+    suggested_unit: str
+
+
+# A counter of the data moved, and its rate
+_COUNTER = _Kind(
+    SensorDeviceClass.DATA_SIZE,
+    SensorStateClass.TOTAL_INCREASING,
+    UnitOfInformation.BYTES,
+    UnitOfInformation.GIGABYTES,
+)
+_RATE = _Kind(
+    SensorDeviceClass.DATA_RATE,
+    SensorStateClass.MEASUREMENT,
+    UnitOfDataRate.BITS_PER_SECOND,
+    UnitOfDataRate.MEGABITS_PER_SECOND,
+)
+
 # The name the unique_id of every metric is built from
 _NAMES: dict[ARMetricType, str] = {
     ARMetricType.PHY_RX_SPEED: "PHY Download Rate",
@@ -106,7 +130,7 @@ def _get_sensor(
 ) -> ARSensorDescription:
     """Get the description of a traffic sensor."""
 
-    counter = metric in (ARMetricType.RX, ARMetricType.TX)
+    kind = _COUNTER if metric in (ARMetricType.RX, ARMetricType.TX) else _RATE
     return ARSensorDescription(
         key=f"traffic_{link.value}_{metric.value}",
         translation_key=f"traffic_{metric.value}",
@@ -124,26 +148,10 @@ def _get_sensor(
         unique_id_name=f"{label} {_NAMES[metric]}",
         data_fn=lambda data: get_item(data, link),
         value_fn=lambda metrics: get_item(metrics, metric),
-        device_class=(
-            SensorDeviceClass.DATA_SIZE
-            if counter
-            else SensorDeviceClass.DATA_RATE
-        ),
-        state_class=(
-            SensorStateClass.TOTAL_INCREASING
-            if counter
-            else SensorStateClass.MEASUREMENT
-        ),
-        native_unit_of_measurement=(
-            UnitOfInformation.BYTES
-            if counter
-            else UnitOfDataRate.BITS_PER_SECOND
-        ),
-        suggested_unit_of_measurement=(
-            UnitOfInformation.GIGABYTES
-            if counter
-            else UnitOfDataRate.MEGABITS_PER_SECOND
-        ),
+        device_class=kind.device_class,
+        state_class=kind.state_class,
+        native_unit_of_measurement=kind.unit,
+        suggested_unit_of_measurement=kind.suggested_unit,
         suggested_display_precision=2,
         entity_registry_enabled_default=link is ARTrafficType.WAN,
     )

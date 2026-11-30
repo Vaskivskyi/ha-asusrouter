@@ -253,6 +253,13 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
             self._attr_translation_placeholders = self._placeholders
         self._update_name()
 
+    def _read[ValueT](
+        self, read_fn: Callable[[Any], ValueT] | None
+    ) -> ValueT | None:
+        """Read a value from the data of this entity, None without a reader."""
+
+        return None if read_fn is None else read_fn(self._device_data)
+
     @property
     def _device_data(self) -> Any:
         """Return the data of this entity, of its key when it has one."""
@@ -313,10 +320,7 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the attributes from the device data."""
 
-        attributes_fn = self.entity_description.attributes_fn
-        return (
-            None if attributes_fn is None else attributes_fn(self._device_data)
-        )
+        return self._read(self.entity_description.attributes_fn)
 
     async def _async_run_action(
         self, action: ARAction, *, refresh: bool = True
