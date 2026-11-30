@@ -396,6 +396,30 @@
       "temperature_radio_6g2": {
         "name": "Temperature 6 GHz-2"
       },
+      "traffic_phy_rx_speed": {
+        "name": "{link} PHY download rate"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "{link} PHY upload rate"
+      },
+      "traffic_rx": {
+        "name": "{link} download"
+      },
+      "traffic_rx_speed": {
+        "name": "{link} download speed"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "{link} average download speed"
+      },
+      "traffic_tx": {
+        "name": "{link} upload"
+      },
+      "traffic_tx_speed": {
+        "name": "{link} upload speed"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "{link} average upload speed"
+      },
       "uptime": {
         "name": "Uptime"
       },

@@ -162,6 +162,30 @@
       "temperature_radio_6g2": {
         "default": "mdi:thermometer"
       },
+      "traffic_phy_rx_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_phy_tx_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_rx": {
+        "default": "mdi:download-outline"
+      },
+      "traffic_rx_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_rx_speed_avg": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_tx": {
+        "default": "mdi:upload-outline"
+      },
+      "traffic_tx_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_tx_speed_avg": {
+        "default": "mdi:upload-network-outline"
+      },
       "uptime": {
         "default": "mdi:timer-outline"
       },

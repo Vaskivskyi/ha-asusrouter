@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import logging
 from typing import Any
 
 import aiohttp
-from asusrouter import AsusRouter
+from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.config import ARConfigKey
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.support import ARSupportType, support_available
+from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import (
     CONF_HOST,
@@ -27,6 +29,8 @@ from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import CONF_DEFAULT_PORT, DEFAULT_IDENTITY_NAME, DOMAIN
 from .helpers import to_identifier
+
+_LOGGER = logging.getLogger(__name__)
 
 API_CONFIG: dict[ARConfigKey, Any] = {
     # Enable automatic temperature fix and disable the notification
@@ -145,6 +149,20 @@ class ARBridge:
         """Log out from the device and release the connection."""
 
         await self._api.async_close()
+
+    async def async_get_interfaces(self) -> frozenset[ARTrafficLink]:
+        """Get the traffic links of the device's own interfaces."""
+
+        source = ARTrafficInterfaceSource()
+        try:
+            data = await self._api.async_fetch_data(source)
+        except AsusRouterError as ex:
+            # Its traffic entities appear on the next setup
+            _LOGGER.warning("Cannot read the interfaces: %s", ex)
+            return frozenset()
+
+        content = (data or {}).get(source)
+        return frozenset(content) if isinstance(content, dict) else frozenset()
 
     # ---------------------------
     # <-- Connection

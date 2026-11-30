@@ -29,6 +29,7 @@ from . import (
     sysinfo,
     system_status,
     temperature,
+    traffic,
     vpn,
     wan,
     wifi,
@@ -54,6 +55,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *sysinfo.SENSORS,
     *system_status.SENSORS,
     *temperature.SENSORS,
+    *traffic.SENSORS,
     *vpn.SENSORS,
     *wan.SENSORS,
 )

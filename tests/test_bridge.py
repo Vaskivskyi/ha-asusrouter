@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
-from asusrouter import AsusRouter
+from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.const import DEFAULT_IDENTITY_BRAND
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
@@ -16,6 +16,8 @@ from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
 from asusrouter.modules.firmware.version import ARFirmware
 from asusrouter.modules.support import ARSupportType
+from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficType
+from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers.mac import MacAddress
 from homeassistant.const import (
     CONF_HOST,
@@ -487,6 +489,44 @@ async def test_connection_methods(method: str) -> None:
     await getattr(bridge, method)()
 
     getattr(bridge._api, method).assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        (
+            {ARTrafficType.WAN: {}, ARWiFiBand.BAND_2G1: {}},
+            frozenset({ARTrafficType.WAN, ARWiFiBand.BAND_2G1}),
+        ),
+        # Nothing fresh to read
+        (None, frozenset()),
+    ],
+)
+async def test_get_interfaces(content: Any, expected: Any) -> None:
+    """Test that the links of the device's own interfaces are read."""
+
+    bridge = await _get_bridge()
+    source = ARTrafficInterfaceSource()
+    with patch.object(
+        bridge._api,
+        "async_fetch_data",
+        AsyncMock(return_value={source: content}),
+    ) as fetch:
+        assert await bridge.async_get_interfaces() == expected
+
+    fetch.assert_awaited_once_with(source)
+
+
+async def test_get_interfaces_failed() -> None:
+    """Test that a failed read reports no interfaces."""
+
+    bridge = await _get_bridge()
+    with patch.object(
+        bridge._api,
+        "async_fetch_data",
+        AsyncMock(side_effect=AsusRouterError()),
+    ):
+        assert await bridge.async_get_interfaces() == frozenset()
 
 
 # ---------------------------

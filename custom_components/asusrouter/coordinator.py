@@ -28,7 +28,7 @@ from .const import DOMAIN
 from .errors import is_auth_error
 
 if TYPE_CHECKING:
-    from . import ARConfigEntry
+    from . import ARConfigEntry, ARRuntimeData
     from .entity import AREntityDescription
 
 _LOGGER = logging.getLogger(__name__)
@@ -127,6 +127,20 @@ _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
 }
 
 
+def is_present(
+    runtime_data: ARRuntimeData,
+    description: AREntityDescription,
+    mac: MacAddress | None,
+) -> bool:
+    """Check whether the device with the given MAC has the entity."""
+
+    present_fn = description.present_fn
+    if present_fn is None:
+        return True
+
+    return mac is not None and present_fn(runtime_data, mac)
+
+
 async def async_setup_coordinators(
     hass: HomeAssistant,
     config_entry: ARConfigEntry,
@@ -137,23 +151,32 @@ async def async_setup_coordinators(
     descriptions = tuple(descriptions)
     runtime_data = config_entry.runtime_data
 
+    mac = runtime_data.bridge.identity.mac
+    # A source without entities on any device gets no coordinator
     requests = [
         *(
-            (description.source, description.update_interval)
+            (description.source, description)
             for description in descriptions
+            if is_present(runtime_data, description, mac)
         ),
         *(
-            (description.node_source(mac), description.update_interval)
+            (description.node_source(node), description)
             for description in descriptions
             if description.node_source is not None
-            for mac in runtime_data.get_node_macs(description)
+            for node in runtime_data.get_node_macs(description)
+            if is_present(runtime_data, description, node)
         ),
     ]
 
     # A shared source polls at the shortest interval requested
     intervals: dict[ARDataSource, timedelta] = {}
-    for source, interval in requests:
+    # Sources read at setup, any but those only read on demand
+    initial: set[ARDataSource] = set()
+    for source, description in requests:
+        interval = description.update_interval
         intervals[source] = min(intervals.get(source, interval), interval)
+        if not description.on_demand:
+            initial.add(source)
 
     coordinators = {
         source: _COORDINATORS.get(type(source), ARStateCoordinator)(
@@ -166,7 +189,7 @@ async def async_setup_coordinators(
     # checked before, so a failed source leaves only its own entities
     # unavailable
     await asyncio.gather(
-        *(coordinator.async_refresh() for coordinator in coordinators.values())
+        *(coordinators[source].async_refresh() for source in initial)
     )
 
     # New credentials are required whatever else was read

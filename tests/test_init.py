@@ -13,6 +13,7 @@ from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.endpoint.error import ARAccessError
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
+from asusrouter.modules.traffic import ARTrafficType
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import (
@@ -65,6 +66,7 @@ BANDS = [band for band in ARWiFiBand if band is not ARWiFiBand.UNKNOWN]
 
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
+INTERFACES = frozenset({ARTrafficType.WAN})
 
 
 @pytest.fixture(autouse=True)
@@ -148,6 +150,7 @@ def _get_bridge(
     bridge = Mock(
         async_connect=AsyncMock(side_effect=connect),
         async_close=AsyncMock(),
+        async_get_interfaces=AsyncMock(return_value=INTERFACES),
         get_nodes=Mock(return_value=[Mock(mac=mac) for mac in nodes]),
         serves_mesh=serves_mesh,
         # A node is not a router
@@ -188,7 +191,10 @@ async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
         hass, entry, list(DESCRIPTIONS)
     )
     assert entry.runtime_data == ARRuntimeData(
-        bridge=bridge, coordinators=COORDINATORS
+        bridge=bridge,
+        coordinators=COORDINATORS,
+        topology=bridge.identity.aimesh,
+        interfaces=INTERFACES,
     )
     hass.config_entries.async_forward_entry_setups.assert_awaited_once_with(
         entry, PLATFORMS

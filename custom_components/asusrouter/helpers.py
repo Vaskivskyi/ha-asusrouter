@@ -7,10 +7,21 @@ import re
 from typing import Any
 
 from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.helpers.device_registry import DeviceEntry, format_mac
 
 from .const import DOMAIN
+
+# Label of every band in the unique_id names
+BAND_LABELS: dict[ARWiFiBand, str] = {
+    ARWiFiBand.BAND_2G1: "2.4 GHz",
+    ARWiFiBand.BAND_2G2: "2.4 GHz-2",
+    ARWiFiBand.BAND_5G1: "5 GHz",
+    ARWiFiBand.BAND_5G2: "5 GHz-2",
+    ARWiFiBand.BAND_6G1: "6 GHz",
+    ARWiFiBand.BAND_6G2: "6 GHz-2",
+}
 
 
 def to_identifier(mac: MacAddress) -> tuple[str, str]:
