@@ -16,6 +16,7 @@ from asusrouter.tools.identifiers import IpAddress
 from homeassistant.const import EntityCategory
 import pytest
 
+from custom_components.asusrouter.helpers import get_filled
 from custom_components.asusrouter.modules.port_forwarding import SWITCHES
 
 DESCRIPTION = SWITCHES[0]
@@ -58,15 +59,10 @@ def test_supported(is_router: bool) -> None:
     assert DESCRIPTION.supported_fn(Mock(is_router=is_router)) is is_router
 
 
-@pytest.mark.parametrize(
-    ("data", "expected"),
-    [(DATA, DATA), ({}, None), (None, None)],
-)
-def test_data(data: Any, expected: Any) -> None:
+def test_data() -> None:
     """Test that nothing is read before the port forwarding state is."""
 
-    assert DESCRIPTION.data_fn is not None
-    assert DESCRIPTION.data_fn(data) == expected
+    assert DESCRIPTION.data_fn is get_filled
 
 
 @pytest.mark.parametrize("state", [True, False])

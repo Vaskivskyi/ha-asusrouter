@@ -18,6 +18,7 @@ from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress
 import pytest
 
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.aimesh import (
     BINARY_SENSORS,
     SENSORS,
@@ -268,11 +269,9 @@ def test_aimesh_sensor() -> None:
     """Test that the AiMesh sensor keeps its unique_id and counts the mesh."""
 
     description = DESCRIPTIONS["aimesh"]
-    topology = ARAiMeshTopology(nodes={NODE_MAC: NODE})
 
     assert description.unique_id_name == "AiMesh"
-    assert description.data_fn is not None
-    assert description.data_fn(topology) is topology
+    assert description.data_fn is get_whole
     assert description.attributes_fn is _get_aimesh_attributes
     # Only the router counts its mesh
     assert description.on_device is True

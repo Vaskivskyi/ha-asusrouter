@@ -9,6 +9,7 @@ from asusrouter.modules.led import (
 )
 import pytest
 
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.led import LIGHTS
 
 DESCRIPTION = LIGHTS[0]
@@ -21,8 +22,7 @@ def test_led() -> None:
 
     assert DESCRIPTION.unique_id_name == "LED"
     assert DESCRIPTION.source is ARLedSourceUniversal
-    assert DESCRIPTION.data_fn is not None
-    assert DESCRIPTION.data_fn(data) is data
+    assert DESCRIPTION.data_fn is get_whole
     assert DESCRIPTION.value_fn(data) is True
     # An empty read reports nothing
     assert DESCRIPTION.value_fn({}) is None

@@ -9,6 +9,7 @@ from asusrouter.modules.temperature import (
 import pytest
 
 from custom_components.asusrouter.entity import ARSensorDescription
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.temperature import SENSORS
 
 DATA = {ARTemperatureType.CPU: 65.0, ARTemperatureType.RADIO_5G1: 68.0}
@@ -39,8 +40,7 @@ def test_sensor(description: ARSensorDescription) -> None:
     """Test that every sensor reads the whole device data."""
 
     assert description.source is ARTemperatureSourceUniversal
-    assert description.data_fn is not None
-    assert description.data_fn(DATA) is DATA
+    assert description.data_fn is get_whole
     # Only the router reads its temperatures
     assert description.node_source is None
 

@@ -19,6 +19,7 @@ from homeassistant.const import EntityCategory
 import pytest
 
 from custom_components.asusrouter.entity import ARSwitchDescription
+from custom_components.asusrouter.helpers import get_filled, get_whole
 from custom_components.asusrouter.modules.parental_control import SWITCHES
 
 DESCRIPTIONS: dict[str, ARSwitchDescription] = {
@@ -76,22 +77,17 @@ def test_supported(description: ARSwitchDescription, is_router: bool) -> None:
 def test_block(state: bool) -> None:
     """Test that the block reports and switches its state."""
 
-    assert BLOCK.data_fn is not None
-    assert BLOCK.value_fn(BLOCK.data_fn(state)) is state
+    assert BLOCK.data_fn is get_whole
+    assert BLOCK.value_fn(state) is state
     action = BLOCK.action_fn(state, state)
     assert isinstance(action, ARBlockAllAction)
     assert action.state is state
 
 
-@pytest.mark.parametrize(
-    ("data", "expected"),
-    [(DATA, DATA), ({}, None), (None, None)],
-)
-def test_data(data: Any, expected: Any) -> None:
+def test_data() -> None:
     """Test that nothing is read before the parental control state is."""
 
-    assert PARENTAL_CONTROL.data_fn is not None
-    assert PARENTAL_CONTROL.data_fn(data) == expected
+    assert PARENTAL_CONTROL.data_fn is get_filled
 
 
 @pytest.mark.parametrize("state", [True, False])

@@ -19,6 +19,7 @@ from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
 )
+from custom_components.asusrouter.helpers import get_filled
 from custom_components.asusrouter.modules.clients import (
     BUTTONS,
     SENSORS,
@@ -50,10 +51,7 @@ def test_clean_up() -> None:
     assert CLEAN_UP.press_fn is async_clean_up_clients
     assert CLEAN_UP.action_fn is None
     assert CLEAN_UP.entity_category is EntityCategory.CONFIG
-    assert CLEAN_UP.data_fn is not None
-    assert CLEAN_UP.data_fn({}) is None
-    data = {CLIENT_MAC: Mock()}
-    assert CLEAN_UP.data_fn(data) is data
+    assert CLEAN_UP.data_fn is get_filled
 
 
 @pytest.mark.parametrize(
@@ -65,16 +63,13 @@ def test_connected_devices(data: dict[MacAddress, int], expected: int) -> None:
 
     assert CONNECTED.unique_id_name == "Connected Devices"
     assert CONNECTED.source is ARClientsCountSourceUniversal
-    assert CONNECTED.data_fn is not None
-    assert CONNECTED.value_fn(CONNECTED.data_fn(data)) == expected
+    assert CONNECTED.value_fn(data) == expected
 
 
-@pytest.mark.parametrize("data", [{}, None])
-def test_connected_devices_unread(data: Any) -> None:
+def test_connected_devices_unread() -> None:
     """Test that nothing is counted before the clients are read."""
 
-    assert CONNECTED.data_fn is not None
-    assert CONNECTED.data_fn(data) is None
+    assert CONNECTED.data_fn is get_filled
 
 
 def test_tracker() -> None:

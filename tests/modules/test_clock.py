@@ -9,6 +9,7 @@ from asusrouter.modules.clock import ARClockField, ARClockSourceUniversal
 import pytest
 
 from custom_components.asusrouter.entity import ARSensorDescription
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.clock import SENSORS
 
 BOOTTIME = datetime(2026, 10, 1, 12, 0, tzinfo=UTC)
@@ -46,7 +47,6 @@ def test_source(description: ARSensorDescription) -> None:
     """Test that every sensor reads the whole clock of the device."""
 
     assert description.source is ARClockSourceUniversal
-    assert description.data_fn is not None
-    assert description.data_fn(DATA) is DATA
+    assert description.data_fn is get_whole
     # Only the router reads its clock
     assert description.node_source is None
