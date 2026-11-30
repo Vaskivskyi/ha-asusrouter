@@ -50,7 +50,7 @@ async def test_update_strings(description: ARUpdateDescription) -> None:
     assert description.translation_key in icons["entity"]["update"]
 
 
-def _get_update(**kwargs: Any) -> ARUpdate:
+def _get_update(data: Any = DEVICE_DATA, **kwargs: Any) -> ARUpdate:
     """Create an update of the test device."""
 
     description = ARUpdateDescription(
@@ -65,7 +65,7 @@ def _get_update(**kwargs: Any) -> ARUpdate:
             **kwargs,
         },
     )
-    coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
+    coordinator = Mock(get_device=Mock(return_value=data))
 
     return ARUpdate(coordinator, description, MAC)
 
@@ -90,3 +90,15 @@ async def test_release_notes() -> None:
     assert entity.supported_features == UpdateEntityFeature.RELEASE_NOTES
     assert await entity.async_release_notes() == "Notes"
     release_notes_fn.assert_called_once_with(DEVICE_DATA)
+
+
+async def test_no_data() -> None:
+    """Test that nothing is read without the device data."""
+
+    release_notes_fn = Mock()
+    entity = _get_update(None, release_notes_fn=release_notes_fn)
+
+    assert entity.installed_version is None
+    assert entity.latest_version is None
+    assert await entity.async_release_notes() is None
+    release_notes_fn.assert_not_called()

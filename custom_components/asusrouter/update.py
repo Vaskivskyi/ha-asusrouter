@@ -32,16 +32,14 @@ class ARUpdate(AREntity, UpdateEntity):
     def installed_version(self) -> str | None:
         """Return the installed version."""
 
-        version: str | None = self.entity_description.value_fn(
-            self._device_data
-        )
+        version: str | None = self._value
         return version
 
     @property
     def latest_version(self) -> str | None:
         """Return the latest version."""
 
-        return self.entity_description.latest_fn(self._device_data)
+        return self._read(self.entity_description.latest_fn)
 
     @property
     def supported_features(self) -> UpdateEntityFeature:

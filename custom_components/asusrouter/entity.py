@@ -256,9 +256,21 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
     def _read[ValueT](
         self, read_fn: Callable[[Any], ValueT] | None
     ) -> ValueT | None:
-        """Read a value from the data of this entity, None without a reader."""
+        """Read a value from the data of this entity.
 
-        return None if read_fn is None else read_fn(self._device_data)
+        None without a reader or without data.
+        """
+
+        if read_fn is None or (data := self._device_data) is None:
+            return None
+
+        return read_fn(data)
+
+    @property
+    def _value(self) -> Any:
+        """Return the value of this entity, None without data."""
+
+        return self._read(self.entity_description.value_fn)
 
     @property
     def _device_data(self) -> Any:
@@ -359,9 +371,7 @@ class ARToggleEntity(AREntity):
     def is_on(self) -> bool | None:
         """Return the entity state."""
 
-        value: bool | None = self.entity_description.value_fn(
-            self._device_data
-        )
+        value: bool | None = self._value
         return value
 
     async def async_turn_on(self, **kwargs: Any) -> None:

@@ -48,17 +48,13 @@ class ARTracker(AREntity, ScannerEntity):
     def is_connected(self) -> bool:
         """Return whether the client is connected."""
 
-        data = self._device_data
-        return data is not None and bool(
-            self.entity_description.value_fn(data)
-        )
+        return bool(self._value)
 
     @property
     def ip_address(self) -> str | None:
         """Return the IP address of the client."""
 
-        data = self._device_data
-        return None if data is None else self.entity_description.ip_fn(data)
+        return self._read(self.entity_description.ip_fn)
 
     @property
     def mac_address(self) -> str:
@@ -70,7 +66,4 @@ class ARTracker(AREntity, ScannerEntity):
     def hostname(self) -> str | None:
         """Return the hostname of the client."""
 
-        data = self._device_data
-        return (
-            None if data is None else self.entity_description.hostname_fn(data)
-        )
+        return self._read(self.entity_description.hostname_fn)
