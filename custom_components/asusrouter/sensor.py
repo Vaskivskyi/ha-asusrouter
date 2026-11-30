@@ -34,4 +34,4 @@ class ARSensor(AREntity, SensorEntity):
     def native_value(self) -> Any:
         """Return the sensor value."""
 
-        return self.entity_description.value_fn(self._device_data)
+        return self._value

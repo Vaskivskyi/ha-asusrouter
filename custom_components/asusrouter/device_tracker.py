@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from homeassistant.components.device_tracker import ScannerEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
 
 from . import ARConfigEntry
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
+from .helpers import to_mac
 from .modules import TRACKERS
 
 
@@ -48,29 +48,22 @@ class ARTracker(AREntity, ScannerEntity):
     def is_connected(self) -> bool:
         """Return whether the client is connected."""
 
-        data = self._device_data
-        return data is not None and bool(
-            self.entity_description.value_fn(data)
-        )
+        return bool(self._value)
 
     @property
     def ip_address(self) -> str | None:
         """Return the IP address of the client."""
 
-        data = self._device_data
-        return None if data is None else self.entity_description.ip_fn(data)
+        return self._read(self.entity_description.ip_fn)
 
     @property
     def mac_address(self) -> str:
         """Return the MAC address of the client."""
 
-        return format_mac(str(self._key))
+        return to_mac(self._key)
 
     @property
     def hostname(self) -> str | None:
         """Return the hostname of the client."""
 
-        data = self._device_data
-        return (
-            None if data is None else self.entity_description.hostname_fn(data)
-        )
+        return self._read(self.entity_description.hostname_fn)

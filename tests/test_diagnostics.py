@@ -20,10 +20,7 @@ from custom_components.asusrouter.diagnostics import (
     _to_plain,
     async_get_config_entry_diagnostics,
 )
-
-pytestmark = pytest.mark.asyncio
-
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
+from tests.helpers import MAC
 
 
 @dataclass
@@ -65,13 +62,13 @@ class _Object:
         (_Data, str(_Data)),
     ],
 )
-async def test_to_plain(value: Any, expected: Any) -> None:
+def test_to_plain(value: Any, expected: Any) -> None:
     """Test that every value is converted to plain data."""
 
     assert _to_plain(value) == expected
 
 
-async def test_to_plain_masked() -> None:
+def test_to_plain_masked() -> None:
     """Test that identifiers are masked, as keys and in dataclasses."""
 
     masked = str(MAC.mask())

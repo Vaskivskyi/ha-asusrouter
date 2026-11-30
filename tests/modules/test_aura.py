@@ -17,6 +17,7 @@ from homeassistant.const import EntityCategory
 import pytest
 
 from custom_components.asusrouter.entity import ARLightDescription
+from custom_components.asusrouter.helpers import get_filled
 from custom_components.asusrouter.modules.aura import LIGHTS, SWITCHES
 
 DESCRIPTIONS: dict[str, ARLightDescription] = {
@@ -101,15 +102,10 @@ def test_supported(description: Any, support: bool) -> None:
     assert description.supported_fn(bridge) is support
 
 
-@pytest.mark.parametrize(
-    ("data", "expected"),
-    [(DATA, DATA), ({}, None), (None, None)],
-)
-def test_data(data: Any, expected: Any) -> None:
+def test_data() -> None:
     """Test that nothing is read before the Aura state is."""
 
-    assert AURA.data_fn is not None
-    assert AURA.data_fn(data) == expected
+    assert AURA.data_fn is get_filled
 
 
 @pytest.mark.parametrize(

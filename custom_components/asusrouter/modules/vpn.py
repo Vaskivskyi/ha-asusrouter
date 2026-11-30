@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import timedelta
+from operator import attrgetter
 from typing import Any, NamedTuple
 
 from asusrouter.modules.vpn import (
@@ -20,9 +20,7 @@ from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSensorDescription, ARSwitchDescription
-from ..helpers import to_str
-
-UPDATE_INTERVAL = timedelta(seconds=30)
+from ..helpers import get_item, get_whole, to_option, to_options, to_str
 
 # Names of the protocols in the unique_id names
 _LABELS: dict[ARVpnProtocol, str] = {
@@ -30,11 +28,7 @@ _LABELS: dict[ARVpnProtocol, str] = {
     ARVpnProtocol.WIREGUARD: "WireGuard",
 }
 
-_STATE_OPTIONS = [
-    state.name.lower()
-    for state in ARVpnState
-    if state is not ARVpnState.UNKNOWN
-]
+_STATE_OPTIONS = to_options(ARVpnState)
 # Attributes of the state of a client or server by protocol
 _CLIENT_ATTRIBUTES: dict[ARVpnProtocol, tuple[ARVpnClientField, ...]] = {
     ARVpnProtocol.OPENVPN: (
@@ -54,16 +48,6 @@ class _Unit(NamedTuple):
 
     unit: int
     profile: dict[Any, Any]
-
-
-def _get_state(value: Any) -> str | None:
-    """Get the state as an option, None when unknown."""
-
-    return (
-        value.name.lower()
-        if isinstance(value, ARVpnState) and value is not ARVpnState.UNKNOWN
-        else None
-    )
 
 
 def _get_attributes(
@@ -87,7 +71,7 @@ def _get_unit(profile: dict[ARVpnClientField, Any]) -> Any:
 def _get_profiles(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:
     """Get the profiles of the protocol, empty when none is reported."""
 
-    profiles = data.get(protocol) if isinstance(data, dict) else None
+    profiles = get_item(data, protocol)
     return profiles if isinstance(profiles, dict) else {}
 
 
@@ -116,9 +100,7 @@ def _get_client_args(protocol: ARVpnProtocol) -> dict[str, Any]:
 
     return {
         "source": ARVpnClientSourceUniversal,
-        "update_interval": UPDATE_INTERVAL,
-        # The device reports its clients, not keyed by its MAC
-        "data_fn": lambda data: data,
+        "data_fn": get_whole,
         "keys_fn": lambda data: _get_clients(data, protocol),
         "item_fn": lambda data, unit: _get_clients(data, protocol).get(unit),
         # The unit names a client until its profile name is read
@@ -127,7 +109,7 @@ def _get_client_args(protocol: ARVpnProtocol) -> dict[str, Any]:
             client.profile.get(ARVpnClientField.NAME)
         ),
         "remove_missing": True,
-        "supported_fn": lambda bridge: bridge.is_router,
+        "supported_fn": attrgetter("is_router"),
         "entity_registry_enabled_default": False,
     }
 
@@ -137,14 +119,12 @@ def _get_server_args(protocol: ARVpnProtocol) -> dict[str, Any]:
 
     return {
         "source": ARVpnServerSourceUniversal,
-        "update_interval": UPDATE_INTERVAL,
-        # The device reports its servers, not keyed by its MAC
-        "data_fn": lambda data: data,
+        "data_fn": get_whole,
         "keys_fn": lambda data: _get_servers(data, protocol),
         "item_fn": lambda data, unit: _get_servers(data, protocol).get(unit),
         "placeholders_fn": lambda unit: {"unit": str(unit)},
         "remove_missing": True,
-        "supported_fn": lambda bridge: bridge.is_router,
+        "supported_fn": attrgetter("is_router"),
         "entity_registry_enabled_default": False,
     }
 
@@ -175,8 +155,8 @@ def _get_client_state(protocol: ARVpnProtocol) -> ARSensorDescription:
         key=f"{protocol.value}_client_state",
         translation_key=f"{protocol.value}_client_state",
         unique_id_fn=lambda unit: f"{label} Client {unit} State",
-        value_fn=lambda client: _get_state(
-            client.profile.get(ARVpnClientField.STATE)
+        value_fn=lambda client: to_option(
+            client.profile.get(ARVpnClientField.STATE), ARVpnState
         ),
         attributes_fn=lambda client: _get_attributes(client.profile, fields),
         device_class=SensorDeviceClass.ENUM,
@@ -212,8 +192,8 @@ def _get_server_state(protocol: ARVpnProtocol) -> ARSensorDescription:
         key=f"{protocol.value}_server_state",
         translation_key=f"{protocol.value}_server_state",
         unique_id_fn=lambda unit: f"{label} Server {unit} State",
-        value_fn=lambda server: _get_state(
-            server.profile.get(ARVpnServerField.STATE)
+        value_fn=lambda server: to_option(
+            server.profile.get(ARVpnServerField.STATE), ARVpnState
         ),
         attributes_fn=lambda server: _get_attributes(server.profile, fields),
         device_class=SensorDeviceClass.ENUM,

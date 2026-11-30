@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import Mock
 
-from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.network import (
     ARNetworkAction,
     ARNetworkBackend,
@@ -24,7 +23,6 @@ from custom_components.asusrouter.entity import AREntityDescription
 from custom_components.asusrouter.modules.network import (
     BINARY_SENSORS,
     SWITCHES,
-    _is_served,
 )
 
 DESCRIPTIONS: dict[str, AREntityDescription] = {
@@ -122,7 +120,19 @@ def test_description(description: AREntityDescription) -> None:
 
     assert description.source is ARNetworkSourceUniversal
     assert description.entity_registry_enabled_default is False
-    assert description.supported_fn is _is_served
+
+
+@pytest.mark.parametrize("serves_itself", [True, False])
+@pytest.mark.parametrize("description", [BACKHAUL_SENSOR, SWITCH])
+def test_supported(
+    description: AREntityDescription, serves_itself: bool
+) -> None:
+    """Test that a node does not serve the networks of its router."""
+
+    bridge = Mock(serves_itself=serves_itself)
+
+    assert description.supported_fn is not None
+    assert description.supported_fn(bridge) is serves_itself
 
 
 def test_categories() -> None:
@@ -131,22 +141,6 @@ def test_categories() -> None:
     assert BACKHAUL_SENSOR.entity_category is EntityCategory.DIAGNOSTIC
     assert SWITCH.entity_category is EntityCategory.CONFIG
     assert SWITCH.remove_missing is True
-
-
-@pytest.mark.parametrize(
-    ("mode", "expected"),
-    [
-        (AROperationMode.ACCESS_POINT, True),
-        (AROperationMode.AIMESH_NODE, False),
-        (AROperationMode.ROUTER, True),
-    ],
-)
-def test_is_served(mode: AROperationMode, expected: bool) -> None:
-    """Test that a node does not serve the networks of its router."""
-
-    bridge = Mock(is_node=mode is AROperationMode.AIMESH_NODE)
-
-    assert _is_served(bridge) is expected
 
 
 @pytest.mark.parametrize(

@@ -18,6 +18,7 @@ from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress
 import pytest
 
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.aimesh import (
     BINARY_SENSORS,
     SENSORS,
@@ -25,7 +26,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _get_aimesh_attributes,
     _get_backhaul,
     _get_backhaul_attributes,
-    _get_ip,
     _get_latest,
     _get_link_rate,
     _get_link_rate_attributes,
@@ -34,7 +34,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _has_link_rate,
     _has_rssi,
     _is_online,
-    _serves_mesh,
 )
 
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -66,7 +65,7 @@ WIRED = ARAiMeshNode(
     ),
 )
 
-DESCRIPTIONS = {
+DESCRIPTIONS: dict[str, Any] = {
     description.key: description for description in (*BINARY_SENSORS, *SENSORS)
 }
 
@@ -84,10 +83,17 @@ def _get_backhaul_node(
 
 
 @pytest.mark.parametrize("serves_mesh", [True, False])
-def test_serves_mesh(serves_mesh: bool) -> None:
+@pytest.mark.parametrize(
+    "description",
+    [*BINARY_SENSORS, *SENSORS, *UPDATES],
+    ids=lambda description: description.key,
+)
+def test_supported(description: Any, serves_mesh: bool) -> None:
     """Test that the AiMesh entities follow the bridge."""
 
-    assert _serves_mesh(Mock(serves_mesh=serves_mesh)) is serves_mesh
+    bridge = Mock(serves_mesh=serves_mesh)
+
+    assert description.supported_fn(bridge) is serves_mesh
 
 
 def test_get_aimesh_attributes() -> None:
@@ -154,7 +160,7 @@ def test_get_backhaul_attributes(
 def test_get_ip(node: ARAiMeshNode, expected: str | None) -> None:
     """Test that the IP address is read as text."""
 
-    assert _get_ip(node) == expected
+    assert DESCRIPTIONS["ip_address"].value_fn(node) == expected
 
 
 @pytest.mark.parametrize(
@@ -263,11 +269,9 @@ def test_aimesh_sensor() -> None:
     """Test that the AiMesh sensor keeps its unique_id and counts the mesh."""
 
     description = DESCRIPTIONS["aimesh"]
-    topology = ARAiMeshTopology(nodes={NODE_MAC: NODE})
 
     assert description.unique_id_name == "AiMesh"
-    assert description.data_fn is not None
-    assert description.data_fn(topology) is topology
+    assert description.data_fn is get_whole
     assert description.attributes_fn is _get_aimesh_attributes
     # Only the router counts its mesh
     assert description.on_device is True
@@ -277,21 +281,13 @@ def test_aimesh_sensor() -> None:
 def test_backhaul_link_rate_precision() -> None:
     """Test that the link rate is shown in whole Mbit/s."""
 
-    description = next(
-        description
-        for description in SENSORS
-        if description.key == "backhaul_link_rate"
-    )
-
-    assert description.suggested_display_precision == 0
+    assert DESCRIPTIONS["backhaul_link_rate"].suggested_display_precision == 0
 
 
 def test_backhaul_options() -> None:
     """Test that every known medium and wireless band is an option."""
 
-    description = next(item for item in SENSORS if item.key == "backhaul")
-
-    assert description.options == [
+    assert DESCRIPTIONS["backhaul"].options == [
         "mlo",
         "moca",
         "plc",
@@ -332,7 +328,6 @@ def test_node_entities(
     assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
     # The router reports the nodes other entries serve as well
     assert description.covers_mesh is True
-    assert description.supported_fn is _serves_mesh
 
 
 CURRENT = ARFirmware.from_string("3.0.0.4.388.24000_0")
@@ -382,4 +377,3 @@ def test_firmware_update() -> None:
     assert description.covers_mesh is False
     assert description.node_source is not None
     assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
-    assert description.supported_fn is _serves_mesh

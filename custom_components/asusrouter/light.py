@@ -58,24 +58,19 @@ class ARLight(ARToggleEntity, LightEntity):
     def brightness(self) -> int | None:
         """Return the brightness."""
 
-        brightness_fn = self.entity_description.brightness_fn
-        return (
-            None if brightness_fn is None else brightness_fn(self._device_data)
-        )
+        return self._read(self.entity_description.brightness_fn)
 
     @property
     def effect(self) -> str | None:
         """Return the effect shown."""
 
-        effect_fn = self.entity_description.effect_fn
-        return None if effect_fn is None else effect_fn(self._device_data)
+        return self._read(self.entity_description.effect_fn)
 
     @property
     def rgb_color(self) -> tuple[int, int, int] | None:
         """Return the RGB color."""
 
-        rgb_fn = self.entity_description.rgb_fn
-        return None if rgb_fn is None else rgb_fn(self._device_data)
+        return self._read(self.entity_description.rgb_fn)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on with the requested settings."""

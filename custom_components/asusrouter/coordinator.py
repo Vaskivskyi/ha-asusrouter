@@ -63,10 +63,10 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
     async def _async_update_data(self) -> DataT:
         """Fetch the source from the device."""
 
-        api = self.config_entry.runtime_data.bridge.api
+        bridge = self.config_entry.runtime_data.bridge
 
         try:
-            data = await api.async_fetch_data(self._source)
+            content = await bridge.async_fetch(self._source)
         except AsusRouterError as ex:
             if is_auth_error(ex):
                 # Reconnecting cannot help, requires new credentials
@@ -75,8 +75,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
                 ) from ex
             raise UpdateFailed(f"Cannot fetch `{self._source}`") from ex
 
-        # The library returns nothing when no fresh data is available
-        return self._get_content((data or {}).get(self._source))
+        return self._get_content(content)
 
     @abstractmethod
     def _get_content(self, content: Any) -> DataT:
@@ -88,7 +87,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
 
 
 class ARStateCoordinator(ARCoordinator[dict[Any, Any]]):
-    """Coordinator of a source reporting its state as a dict."""
+    """Coordinator of a source reporting its state, a dict or a model."""
 
     def _get_content(self, content: Any) -> dict[Any, Any]:
         """Get the state, empty when nothing was fetched."""
@@ -130,15 +129,33 @@ _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
 def is_present(
     runtime_data: ARRuntimeData,
     description: AREntityDescription,
-    mac: MacAddress | None,
+    mac: MacAddress,
 ) -> bool:
     """Check whether the device with the given MAC has the entity."""
 
     present_fn = description.present_fn
-    if present_fn is None:
-        return True
+    return present_fn is None or present_fn(runtime_data, mac)
 
-    return mac is not None and present_fn(runtime_data, mac)
+
+def get_sources(
+    runtime_data: ARRuntimeData,
+    description: AREntityDescription,
+    mac: MacAddress,
+) -> list[tuple[ARDataSource, MacAddress]]:
+    """Get the source and the MAC of every device with the entity."""
+
+    sources = [(description.source, mac)] if description.on_device else []
+    if (node_source := description.node_source) is not None:
+        sources.extend(
+            (node_source(node), node)
+            for node in runtime_data.get_node_macs(description)
+        )
+
+    return [
+        (source, target)
+        for source, target in sources
+        if is_present(runtime_data, description, target)
+    ]
 
 
 async def async_setup_coordinators(
@@ -152,20 +169,14 @@ async def async_setup_coordinators(
     runtime_data = config_entry.runtime_data
 
     mac = runtime_data.bridge.identity.mac
+    if mac is None:
+        return {}
+
     # A source without entities on any device gets no coordinator
     requests = [
-        *(
-            (description.source, description)
-            for description in descriptions
-            if is_present(runtime_data, description, mac)
-        ),
-        *(
-            (description.node_source(node), description)
-            for description in descriptions
-            if description.node_source is not None
-            for node in runtime_data.get_node_macs(description)
-            if is_present(runtime_data, description, node)
-        ),
+        (source, description)
+        for description in descriptions
+        for source, _ in get_sources(runtime_data, description, mac)
     ]
 
     # A shared source polls at the shortest interval requested

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -28,28 +27,37 @@ from custom_components.asusrouter.entity import (
     async_setup_entities,
     get_supported,
 )
+from tests.helpers import DEVICE_DATA, MAC
 
-pytestmark = pytest.mark.asyncio
-
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OTHER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:03")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:04")
-DEVICE_DATA = {"key": "value"}
 
 SOURCE = ARSystemStatusSourceUniversal
 
 
-def _get_description(**kwargs: Any) -> AREntityDescription:
-    """Create an entity description."""
+def _get_description(
+    description_type: Any = AREntityDescription, **kwargs: Any
+) -> Any:
+    """Create an entity description of the given type."""
 
-    return AREntityDescription(
+    return description_type(
         key="test",
         translation_key="test",
         source=SOURCE,
-        update_interval=timedelta(seconds=30),
-        value_fn=Mock(),
-        **{"unique_id_name": "Test Name", **kwargs},
+        **{"unique_id_name": "Test Name", "value_fn": Mock(), **kwargs},
+    )
+
+
+def _get_keyed_description(**kwargs: Any) -> Any:
+    """Create a description of an entity for each key of the device data."""
+
+    return _get_description(
+        unique_id_name="",
+        keys_fn=lambda data: data,
+        item_fn=lambda data, key: data.get(key),
+        unique_id_fn=lambda key: f"Test {key}",
+        **kwargs,
     )
 
 
@@ -79,7 +87,7 @@ def _get_entity(
 # ---------------------------
 
 
-async def test_init() -> None:
+def test_init() -> None:
     """Test that the entity is tied to its device by MAC."""
 
     entity = _get_entity()
@@ -99,7 +107,7 @@ async def test_init() -> None:
         ({OTHER_MAC: DEVICE_DATA}, None),
     ],
 )
-async def test_device_data(data: dict[Any, Any], expected: Any) -> None:
+def test_device_data(data: dict[Any, Any], expected: Any) -> None:
     """Test that the entity reads the data of its own device."""
 
     assert _get_entity(data)._device_data == expected
@@ -138,7 +146,7 @@ async def test_added_to_hass(
     assert refresh.await_count == refreshed
 
 
-async def test_device_data_fn() -> None:
+def test_device_data_fn() -> None:
     """Test that the entity can read the whole coordinator data."""
 
     data = {OTHER_MAC: DEVICE_DATA}
@@ -153,31 +161,20 @@ def _get_keyed_entity(
 ) -> AREntity:
     """Create the entity of the key "a" of the test device."""
 
-    description = _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        placeholders_fn=lambda key: {"key": key},
-        **kwargs,
+    description = _get_keyed_description(
+        placeholders_fn=lambda key: {"key": key}, **kwargs
     )
 
     return AREntity(_get_coordinator(data), description, MAC, "a")
 
 
-async def test_device_info_fn() -> None:
+def test_device_info_fn() -> None:
     """Test that a key gets its own device, linked to the device."""
 
     device_info = DeviceInfo(name="Client")
     device_info_fn = Mock(return_value=device_info)
     coordinator = _get_coordinator({MAC: {"a": "item"}})
-    description = _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        device_info_fn=device_info_fn,
-    )
+    description = _get_keyed_description(device_info_fn=device_info_fn)
 
     with patch.object(
         entity_module.dr,
@@ -195,7 +192,7 @@ async def test_device_info_fn() -> None:
     assert entity.device_info is device_info
 
 
-async def test_keyed_init() -> None:
+def test_keyed_init() -> None:
     """Test that a keyed entity builds its unique_id and name from its key."""
 
     entity = _get_keyed_entity(translation_placeholders={"unit": "1"})
@@ -204,7 +201,7 @@ async def test_keyed_init() -> None:
     assert entity.translation_placeholders == {"unit": "1", "key": "a"}
 
 
-async def test_keyed_name() -> None:
+def test_keyed_name() -> None:
     """Test that the name of a keyed entity keeps the key placeholders."""
 
     entity = _get_keyed_entity(
@@ -223,7 +220,7 @@ async def test_keyed_name() -> None:
         ({OTHER_MAC: {"a": "item"}}, None),
     ],
 )
-async def test_keyed_device_data(data: dict[Any, Any], expected: Any) -> None:
+def test_keyed_device_data(data: dict[Any, Any], expected: Any) -> None:
     """Test that a keyed entity reads the data of its key."""
 
     assert _get_keyed_entity(data)._device_data == expected
@@ -237,7 +234,7 @@ async def test_keyed_device_data(data: dict[Any, Any], expected: Any) -> None:
         ({MAC: DEVICE_DATA}, False, False),
     ],
 )
-async def test_available(
+def test_available(
     data: dict[Any, Any], success: bool, expected: bool
 ) -> None:
     """Test that the entity is available only with data of its device."""
@@ -246,7 +243,7 @@ async def test_available(
 
 
 @pytest.mark.parametrize("live", [True, False])
-async def test_available_fn(live: bool) -> None:
+def test_available_fn(live: bool) -> None:
     """Test that the entity is available only with a live value."""
 
     available_fn = Mock(return_value=live)
@@ -255,7 +252,7 @@ async def test_available_fn(live: bool) -> None:
     available_fn.assert_called_once_with(DEVICE_DATA)
 
 
-async def test_extra_state_attributes() -> None:
+def test_extra_state_attributes() -> None:
     """Test that the attributes are read from the device data."""
 
     attributes_fn = Mock(return_value={"attribute": "value"})
@@ -267,15 +264,23 @@ async def test_extra_state_attributes() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "expected"),
-    [("Example", {"unit": "1", "name": "Example"}), (None, {"unit": "1"})],
+    ("placeholders", "name", "expected"),
+    [
+        ({"unit": "1"}, "Example", {"unit": "1", "name": "Example"}),
+        ({"unit": "1"}, None, {"unit": "1"}),
+        (None, "Example", {"name": "Example"}),
+    ],
 )
-async def test_name(name: str | None, expected: dict[str, str]) -> None:
+def test_name(
+    placeholders: dict[str, str] | None,
+    name: str | None,
+    expected: dict[str, str],
+) -> None:
     """Test that the name placeholder is filled from the data."""
 
     name_fn = Mock(return_value=name)
     entity = _get_entity(
-        name_fn=name_fn, translation_placeholders={"unit": "1"}
+        name_fn=name_fn, translation_placeholders=placeholders
     )
 
     name_fn.assert_called_once_with(DEVICE_DATA)
@@ -283,15 +288,7 @@ async def test_name(name: str | None, expected: dict[str, str]) -> None:
     assert entity.translation_placeholders == expected
 
 
-async def test_name_without_placeholders() -> None:
-    """Test that a description without placeholders gets only the name."""
-
-    entity = _get_entity(name_fn=Mock(return_value="Example"))
-
-    assert entity.translation_placeholders == {"name": "Example"}
-
-
-async def test_name_unread() -> None:
+def test_name_unread() -> None:
     """Test that an entity without data keeps its translated name."""
 
     name_fn = Mock()
@@ -301,7 +298,7 @@ async def test_name_unread() -> None:
     assert not hasattr(entity, "_attr_translation_placeholders")
 
 
-async def test_name_update() -> None:
+def test_name_update() -> None:
     """Test that an entity is renamed before its state is written."""
 
     entity = _get_entity(name_fn=Mock(side_effect=["Old", "New", None]))
@@ -377,19 +374,14 @@ async def test_run_action_failed(
 def _get_toggle_entity(**kwargs: Any) -> ARToggleEntity:
     """Create an entity of the test device turned on and off."""
 
-    description = ARToggleDescription(
-        key="test",
-        translation_key="test",
-        source=SOURCE,
-        update_interval=timedelta(seconds=30),
-        unique_id_name="Test Name",
-        **{"value_fn": Mock(), "action_fn": Mock(), **kwargs},
+    description = _get_description(
+        ARToggleDescription, **{"action_fn": Mock(), **kwargs}
     )
 
     return ARToggleEntity(_get_coordinator(), description, MAC)
 
 
-async def test_toggle_is_on() -> None:
+def test_toggle_is_on() -> None:
     """Test that the state is read from the device data."""
 
     value_fn = Mock(return_value=True)
@@ -424,7 +416,7 @@ async def test_toggle_turn(method: str, state: bool) -> None:
 # ---------------------------
 
 
-async def test_get_supported() -> None:
+def test_get_supported() -> None:
     """Test that only the descriptions the device supports are kept."""
 
     bridge = Mock()
@@ -500,7 +492,7 @@ def _get_listener(coordinator: Mock) -> Any:
     return coordinator.async_add_listener.call_args.args[0]
 
 
-async def test_setup_entities() -> None:
+def test_setup_entities() -> None:
     """Test that the device and its own nodes get their entities."""
 
     entry = _get_entry()
@@ -521,7 +513,7 @@ async def test_setup_entities() -> None:
         coordinator.async_add_listener.assert_not_called()
 
 
-async def test_setup_entities_mesh() -> None:
+def test_setup_entities_mesh() -> None:
     """Test that a source of the whole mesh serves every node."""
 
     entry = _get_entry()
@@ -538,7 +530,7 @@ async def test_setup_entities_mesh() -> None:
     ]
 
 
-async def test_setup_entities_present() -> None:
+def test_setup_entities_present() -> None:
     """Test that only the devices the entity is present on get it."""
 
     entry = _get_entry()
@@ -560,7 +552,7 @@ async def test_setup_entities_present() -> None:
     present_fn.assert_any_call(entry.runtime_data, MAC)
 
 
-async def test_setup_entities_exists() -> None:
+def test_setup_entities_exists() -> None:
     """Test that only the entities the device reports are created."""
 
     entry = _get_entry()
@@ -577,7 +569,7 @@ async def test_setup_entities_exists() -> None:
     coordinator.async_add_listener.assert_not_called()
 
 
-async def test_setup_entities_exists_no_device() -> None:
+def test_setup_entities_exists_no_device() -> None:
     """Test that the device not in its read data gets no entity."""
 
     entry = _get_entry(data={OTHER_MAC: DEVICE_DATA})
@@ -591,7 +583,7 @@ async def test_setup_entities_exists_no_device() -> None:
     coordinator.async_add_listener.assert_not_called()
 
 
-async def test_setup_entities_unread() -> None:
+def test_setup_entities_unread() -> None:
     """Test that the entities of an unread source appear once it is read."""
 
     entry = _get_entry()
@@ -624,7 +616,7 @@ async def test_setup_entities_unread() -> None:
     add_entities.assert_called_once()
 
 
-async def test_setup_entities_node_offline() -> None:
+def test_setup_entities_node_offline() -> None:
     """Test that the entities of an offline node appear once it is online."""
 
     entry = _get_entry(data={MAC: DEVICE_DATA})
@@ -646,7 +638,7 @@ async def test_setup_entities_node_offline() -> None:
     coordinator.async_add_listener.return_value.assert_called_once_with()
 
 
-async def test_setup_entities_unload() -> None:
+def test_setup_entities_unload() -> None:
     """Test that the coordinators are no longer listened to on unload."""
 
     entry = _get_entry()
@@ -665,7 +657,7 @@ async def test_setup_entities_unload() -> None:
     remove_listener.assert_called_once_with()
 
 
-async def test_setup_entities_unsupported() -> None:
+def test_setup_entities_unsupported() -> None:
     """Test that an unsupported description gets no entity."""
 
     description = _get_description(supported_fn=Mock(return_value=False))
@@ -673,22 +665,10 @@ async def test_setup_entities_unsupported() -> None:
     assert _setup_entities(_get_entry(), [description]) == []
 
 
-async def test_setup_entities_without_mac() -> None:
+def test_setup_entities_without_mac() -> None:
     """Test that no entity is created for a device without a MAC."""
 
     assert _setup_entities(_get_entry(None), [_get_description()]) == []
-
-
-def _get_keyed_description(**kwargs: Any) -> AREntityDescription:
-    """Create a description of an entity for each key of the device data."""
-
-    return _get_description(
-        unique_id_name="",
-        keys_fn=lambda data: data,
-        item_fn=lambda data, key: data.get(key),
-        unique_id_fn=lambda key: f"Test {key}",
-        **kwargs,
-    )
 
 
 def _setup_keyed(
@@ -719,7 +699,7 @@ def _setup_keyed(
     return coordinator, add_entities, listener, remove
 
 
-async def test_setup_entities_keyed() -> None:
+def test_setup_entities_keyed() -> None:
     """Test that every key gets its entity, also those appearing later."""
 
     description = _get_keyed_description()
@@ -744,7 +724,7 @@ async def test_setup_entities_keyed() -> None:
     coordinator.async_add_listener.return_value.assert_not_called()
 
 
-async def test_setup_entities_keyed_unread() -> None:
+def test_setup_entities_keyed_unread() -> None:
     """Test that the keys are read once the source is read."""
 
     description = _get_keyed_description()
@@ -780,7 +760,7 @@ async def test_setup_entities_keyed_unread() -> None:
         (False, {"a": 1}, None),
     ],
 )
-async def test_setup_entities_keyed_missing(
+def test_setup_entities_keyed_missing(
     remove_missing: bool, data: dict[str, int], removed: Any
 ) -> None:
     """Test that the entity of a missing key is removed only when asked."""
@@ -800,7 +780,7 @@ async def test_setup_entities_keyed_missing(
         assert entity == (coordinator, description, MAC, removed[0])
 
 
-async def test_remove_entity() -> None:
+def test_remove_entity() -> None:
     """Test that an entity is removed with its registry entry."""
 
     entry = Mock(entry_id="entry")

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-from typing import TYPE_CHECKING, Any, NamedTuple
+from operator import attrgetter
+from typing import Any, NamedTuple
 
 from asusrouter.modules.network import (
     ARNetworkAction,
@@ -18,12 +18,7 @@ from asusrouter.modules.wifi import ARWiFiMacFilterMode
 from homeassistant.const import EntityCategory
 
 from ..entity import ARBinarySensorDescription, ARSwitchDescription
-from ..helpers import to_str, to_value
-
-if TYPE_CHECKING:
-    from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
+from ..helpers import get_item, get_whole, to_option, to_str, to_value
 
 _SDN = "sdn"
 _LEGACY = "legacy"
@@ -81,12 +76,6 @@ def _get_label(key: tuple[Any, ...]) -> str:
     return f"{key[1]}.{key[2]}"
 
 
-def _is_served(bridge: ARBridge) -> bool:
-    """Check whether the device serves its own networks."""
-
-    return not bridge.is_node
-
-
 def _get_name(network: _Network) -> str | None:
     """Get the SSID of a network."""
 
@@ -96,9 +85,7 @@ def _get_name(network: _Network) -> str | None:
 def _get_backhaul(data: Any) -> _Network | None:
     """Get the backhaul network, None when not reported."""
 
-    profiles = (
-        data.get(ARNetworkType.MAINBH) if isinstance(data, dict) else None
-    )
+    profiles = get_item(data, ARNetworkType.MAINBH)
     return _Network(ARNetworkType.MAINBH, profiles[0]) if profiles else None
 
 
@@ -106,7 +93,6 @@ def _get_attributes(network: _Network) -> dict[str, Any]:
     """Get the attributes of a network."""
 
     profile = network.profile
-    schedule = profile.get(ARNetworkField.SCHEDULE_MODE)
 
     return {
         "ap_isolate": profile.get(ARNetworkField.AP_ISOLATE),
@@ -118,17 +104,10 @@ def _get_attributes(network: _Network) -> dict[str, Any]:
         "mac_filter_mode": to_value(
             profile.get(ARNetworkField.MAC_FILTER_MODE), ARWiFiMacFilterMode
         ),
-        "schedule_mode": (
-            schedule.name.lower()
-            if isinstance(schedule, ARNetworkSchedule)
-            and schedule is not ARNetworkSchedule.UNKNOWN
-            else None
+        "schedule_mode": to_option(
+            profile.get(ARNetworkField.SCHEDULE_MODE), ARNetworkSchedule
         ),
-        "type": (
-            None
-            if network.type is ARNetworkType.UNKNOWN
-            else network.type.value
-        ),
+        "type": to_value(network.type, ARNetworkType),
         "wifi7": profile.get(ARNetworkField.WIFI7),
     }
 
@@ -144,13 +123,12 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         key="backhaul_network",
         translation_key="backhaul_network",
         source=ARNetworkSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Backhaul network",
         # The device reports its networks, not keyed by its MAC
         data_fn=_get_backhaul,
         value_fn=lambda network: network.profile.get(ARNetworkField.ENABLED),
         attributes_fn=_get_attributes,
-        supported_fn=_is_served,
+        supported_fn=attrgetter("serves_itself"),
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
@@ -161,9 +139,7 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="network",
         translation_key="network",
         source=ARNetworkSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
-        # The device reports its networks, not keyed by its MAC
-        data_fn=lambda data: data,
+        data_fn=get_whole,
         keys_fn=_get_networks,
         item_fn=lambda data, key: _get_networks(data).get(key),
         unique_id_fn=lambda key: f"Network {_get_label(key)}",
@@ -174,7 +150,7 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         name_fn=_get_name,
         action_fn=_get_action,
         remove_missing=True,
-        supported_fn=_is_served,
+        supported_fn=attrgetter("serves_itself"),
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),

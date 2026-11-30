@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.wifi import (
@@ -15,12 +14,10 @@ from asusrouter.modules.wifi import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-from ..helpers import BAND_LABELS
+from ..helpers import BAND_LABELS, get_item
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_bandwidth(bandwidth: ARWiFiBandwidth | None) -> int | str | None:
@@ -56,12 +53,9 @@ def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
         key=f"wifi_{band.value}",
         translation_key=f"wifi_{band.value}",
         source=ARWiFiSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=f"Wireless {label}",
         # The device reports its radios by band, not keyed by its MAC
-        data_fn=lambda data: (
-            data.get(band) if isinstance(data, dict) else None
-        ),
+        data_fn=lambda data: get_item(data, band),
         value_fn=lambda radio: radio.get(ARWiFiField.STATE),
         attributes_fn=_get_attributes,
         action_fn=lambda state, _: ARWiFiAction(band, state),

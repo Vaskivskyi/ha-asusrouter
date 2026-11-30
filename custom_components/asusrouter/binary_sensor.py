@@ -34,7 +34,5 @@ class ARBinarySensor(AREntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return the sensor state."""
 
-        value: bool | None = self.entity_description.value_fn(
-            self._device_data
-        )
+        value: bool | None = self._value
         return value

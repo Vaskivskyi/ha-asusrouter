@@ -7,7 +7,6 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
-from asusrouter.error import AsusRouterAccessError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.endpoint.error import ARAccessError
@@ -16,13 +15,6 @@ from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.const import (
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_PORT,
-    CONF_SSL,
-    CONF_USERNAME,
-)
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 import pytest
 
@@ -46,19 +38,7 @@ from custom_components.asusrouter.modules import (
     port_forwarding,
     vpn,
 )
-
-pytestmark = pytest.mark.asyncio
-
-ENTRY_ID = "entry_id"
-HOST = "192.168.1.1"
-
-ENTRY_DATA: dict[str, Any] = {
-    CONF_HOST: HOST,
-    CONF_USERNAME: "user",
-    CONF_PASSWORD: "password",
-    CONF_PORT: 8443,
-    CONF_SSL: True,
-}
+from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, access_error
 
 COORDINATORS: dict[ARDataSource, Any] = {ARSystemStatusSourceUniversal: Mock()}
 # Every band, so every radio is supported
@@ -156,6 +136,7 @@ def _get_bridge(
         # A node is not a router
         is_router=serves_mesh,
         is_node=not serves_mesh,
+        serves_itself=serves_mesh,
     )
     # A device not serving the mesh is a node, which is not a router
     bridge.identity.operation_mode = (
@@ -173,17 +154,32 @@ def _get_bridge(
 # ---------------------------
 
 
+async def _async_setup(
+    bridge: Mock | None = None, hass: Mock | None = None
+) -> tuple[Mock, Mock, Mock]:
+    """Set up an entry connecting through the bridge.
+
+    Returns Home Assistant, the entry and the bridge class.
+    """
+
+    hass = _get_hass() if hass is None else hass
+    entry = _get_entry()
+
+    with patch(
+        "custom_components.asusrouter.ARBridge",
+        Mock(return_value=_get_bridge() if bridge is None else bridge),
+    ) as bridge_class:
+        assert await async_setup_entry(hass, entry) is True
+
+    return hass, entry, bridge_class
+
+
 async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
     """Test that the entry connects and stores its runtime data."""
 
-    hass = _get_hass()
-    entry = _get_entry()
     bridge = _get_bridge()
 
-    with patch(
-        "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-    ) as bridge_class:
-        assert await async_setup_entry(hass, entry) is True
+    hass, entry, bridge_class = await _async_setup(bridge)
 
     bridge_class.assert_called_once_with(hass, ENTRY_DATA)
     bridge.async_connect.assert_awaited_once()
@@ -204,14 +200,7 @@ async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
 async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
     """Test that a node never follows the topology."""
 
-    hass = _get_hass()
-    entry = _get_entry()
-
-    with patch(
-        "custom_components.asusrouter.ARBridge",
-        Mock(return_value=_get_bridge(serves_mesh=False)),
-    ):
-        await async_setup_entry(hass, entry)
+    hass, entry, _ = await _async_setup(_get_bridge(serves_mesh=False))
 
     # Nothing of the AiMesh is set up, nor of a router or its networks
     excluded = [
@@ -245,15 +234,10 @@ async def test_setup_entry_nodes(
 ) -> None:
     """Test that nodes owned by no other entry are served as devices."""
 
-    hass = _get_hass()
-    entry = _get_entry()
     bridge = _get_bridge(nodes=[NODE_MAC, OWNED_NODE_MAC])
     owned_devices.return_value = {OWNED_NODE_MAC: Mock(id="owned")}
 
-    with patch(
-        "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-    ):
-        await async_setup_entry(hass, entry)
+    hass, entry, _ = await _async_setup(bridge)
 
     nodes = bridge.get_nodes.return_value
     bridge.get_nodes.assert_called_once_with(bridge.identity.aimesh)
@@ -278,10 +262,7 @@ async def test_setup_entry_empty_topology(remove_stale_devices: Mock) -> None:
     bridge = _get_bridge()
     bridge.identity.aimesh.nodes = {}
 
-    with patch(
-        "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-    ):
-        await async_setup_entry(_get_hass(), _get_entry())
+    await _async_setup(bridge)
 
     remove_stale_devices.assert_not_called()
 
@@ -291,21 +272,13 @@ async def test_setup_entry_follows_topology(
 ) -> None:
     """Test that topology updates are followed until the entry unloads."""
 
-    hass = _get_hass()
-    entry = _get_entry()
     coordinator = Mock(spec=ARTopologyCoordinator)
     setup_coordinators.return_value = {ARAiMeshSourceUniversal: coordinator}
 
-    with (
-        patch(
-            "custom_components.asusrouter.ARBridge",
-            Mock(return_value=_get_bridge()),
-        ),
-        patch(
-            "custom_components.asusrouter.async_sync_topology"
-        ) as sync_topology,
-    ):
-        await async_setup_entry(hass, entry)
+    with patch(
+        "custom_components.asusrouter.async_sync_topology"
+    ) as sync_topology:
+        hass, entry, _ = await _async_setup()
 
         listener = coordinator.async_add_listener.call_args.args[0]
         listener()
@@ -319,14 +292,7 @@ async def test_setup_entry_follows_topology(
 async def test_setup_entry_registers_stop_listener() -> None:
     """Test that the stop listener is removed together with the entry."""
 
-    hass = _get_hass()
-    entry = _get_entry()
-
-    with patch(
-        "custom_components.asusrouter.ARBridge",
-        Mock(return_value=_get_bridge()),
-    ):
-        await async_setup_entry(hass, entry)
+    hass, entry, _ = await _async_setup()
 
     entry.async_on_unload.assert_called_once_with(
         hass.bus.async_listen_once.return_value
@@ -334,49 +300,23 @@ async def test_setup_entry_registers_stop_listener() -> None:
 
 
 @pytest.mark.parametrize(
-    "exception",
+    ("exception", "raised"),
     [
-        AsusRouterError(),
+        (AsusRouterError(), ConfigEntryNotReady),
         # The device lifts this lock on its own, so reconnecting is right
-        AsusRouterAccessError("Access error", ARAccessError.TRY_AGAIN, {}),
+        (access_error(ARAccessError.TRY_AGAIN), ConfigEntryNotReady),
+        (access_error(ARAccessError.CREDENTIALS), ConfigEntryAuthFailed),
     ],
 )
-async def test_setup_entry_cannot_connect(exception: Exception) -> None:
-    """Test that a failed connection defers the setup."""
+async def test_setup_entry_cannot_connect(
+    exception: Exception, raised: type[Exception]
+) -> None:
+    """Test that a failed connection defers the setup or asks the user."""
 
-    hass = _get_hass()
-    entry = _get_entry()
     bridge = _get_bridge(connect=exception)
 
-    with (
-        patch(
-            "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-        ),
-        pytest.raises(ConfigEntryNotReady, match=HOST),
-    ):
-        await async_setup_entry(hass, entry)
-
-    bridge.async_close.assert_awaited_once()
-
-
-async def test_setup_entry_wrong_credentials() -> None:
-    """Test that refused credentials ask the user instead of retrying."""
-
-    hass = _get_hass()
-    entry = _get_entry()
-    bridge = _get_bridge(
-        connect=AsusRouterAccessError(
-            "Access error", ARAccessError.CREDENTIALS, {}
-        )
-    )
-
-    with (
-        patch(
-            "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-        ),
-        pytest.raises(ConfigEntryAuthFailed, match=HOST),
-    ):
-        await async_setup_entry(hass, entry)
+    with pytest.raises(raised, match=HOST):
+        await _async_setup(bridge)
 
     bridge.async_close.assert_awaited_once()
 
@@ -390,17 +330,11 @@ async def test_setup_entry_first_refresh_failed(
     """Test that a failed first refresh closes the connection."""
 
     hass = _get_hass()
-    entry = _get_entry()
     bridge = _get_bridge()
     setup_coordinators.side_effect = exception
 
-    with (
-        patch(
-            "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-        ),
-        pytest.raises(exception),
-    ):
-        await async_setup_entry(hass, entry)
+    with pytest.raises(exception):
+        await _async_setup(bridge, hass)
 
     bridge.async_close.assert_awaited_once()
     hass.config_entries.async_forward_entry_setups.assert_not_awaited()
@@ -409,14 +343,9 @@ async def test_setup_entry_first_refresh_failed(
 async def test_setup_entry_closes_on_stop() -> None:
     """Test that the connection is closed when HA stops."""
 
-    hass = _get_hass()
-    entry = _get_entry()
     bridge = _get_bridge()
 
-    with patch(
-        "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
-    ):
-        await async_setup_entry(hass, entry)
+    hass, _, _ = await _async_setup(bridge)
 
     close_connection = hass.bus.async_listen_once.call_args.args[1]
     await close_connection(Mock())
@@ -523,9 +452,7 @@ async def test_remove_entry() -> None:
     ("covers_mesh", "expected"),
     [(True, {NODE_MAC, OWNED_NODE_MAC}), (False, {NODE_MAC})],
 )
-async def test_get_node_macs(
-    covers_mesh: bool, expected: set[MacAddress]
-) -> None:
+def test_get_node_macs(covers_mesh: bool, expected: set[MacAddress]) -> None:
     """Test that only a source of the whole mesh serves every node."""
 
     runtime_data = ARRuntimeData(

@@ -19,10 +19,8 @@ from custom_components.asusrouter.clients import (
     can_remove_client,
     get_client_device_info,
 )
+from tests.helpers import ENTRY_ID
 
-pytestmark = pytest.mark.asyncio
-
-ENTRY_ID = "entry"
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 ROUTER = "aa:bb:cc:dd:ee:01"
 REPORTED = "aa:bb:cc:dd:ee:10"
@@ -69,7 +67,7 @@ def fixture_registries() -> Iterator[tuple[Mock, Mock, Mock]]:
         yield er, er.async_get.return_value, dr.async_get.return_value
 
 
-async def test_get_client_device_info() -> None:
+def test_get_client_device_info() -> None:
     """Test that a client device has its MAC and is linked to its router."""
 
     client = ARClient(mac=MacAddress.from_value(REPORTED), name="Phone")
@@ -84,7 +82,7 @@ async def test_get_client_device_info() -> None:
 @pytest.mark.parametrize(
     "client", [None, ARClient(mac=MacAddress.from_value(REPORTED))]
 )
-async def test_get_client_device_info_unnamed(client: Any) -> None:
+def test_get_client_device_info_unnamed(client: Any) -> None:
     """Test that a client without a name is named by its MAC."""
 
     info = get_client_device_info(
@@ -105,13 +103,13 @@ async def test_get_client_device_info_unnamed(client: Any) -> None:
         (f"{REPORTED}_connected", None),
     ],
 )
-async def test_get_client_mac(unique_id: str, expected: str | None) -> None:
+def test_get_client_mac(unique_id: str, expected: str | None) -> None:
     """Test that only an entity of a client has its client MAC."""
 
     assert _get_client_mac(unique_id, f"{ROUTER}_") == expected
 
 
-async def test_clean_up_clients(
+def test_clean_up_clients(
     registries: tuple[Mock, Mock, Mock],
 ) -> None:
     """Test that only forgotten clients without enabled entities go."""
@@ -142,7 +140,7 @@ async def test_clean_up_clients(
     )
 
 
-async def test_clean_up_clients_without_device(
+def test_clean_up_clients_without_device(
     registries: tuple[Mock, Mock, Mock],
 ) -> None:
     """Test that a forgotten client without a device loses its entities."""
@@ -159,7 +157,7 @@ async def test_clean_up_clients_without_device(
     device_registry.async_update_device.assert_not_called()
 
 
-async def test_clean_up_clients_without_mac(
+def test_clean_up_clients_without_mac(
     registries: tuple[Mock, Mock, Mock],
 ) -> None:
     """Test that a device without a MAC has no client entities."""
@@ -180,7 +178,7 @@ async def test_clean_up_clients_without_mac(
         ({}, True),
     ],
 )
-async def test_clean_up_clients_unread(
+def test_clean_up_clients_unread(
     registries: tuple[Mock, Mock, Mock], data: Any, success: bool
 ) -> None:
     """Test that nothing is removed before the clients are read."""
@@ -194,7 +192,7 @@ async def test_clean_up_clients_unread(
     entity_registry.async_remove.assert_not_called()
 
 
-async def test_clean_up_clients_no_source(
+def test_clean_up_clients_no_source(
     registries: tuple[Mock, Mock, Mock],
 ) -> None:
     """Test that a device without clients cannot clean them up."""
@@ -210,7 +208,7 @@ async def test_clean_up_clients_no_source(
     ("mac", "expected"),
     [(FORGOTTEN, True), (REPORTED, False)],
 )
-async def test_can_remove_client(mac: str, expected: bool) -> None:
+def test_can_remove_client(mac: str, expected: bool) -> None:
     """Test that only a client the device no longer reports can be removed."""
 
     device = Mock(
@@ -220,7 +218,7 @@ async def test_can_remove_client(mac: str, expected: bool) -> None:
     assert can_remove_client(_get_entry(), device) is expected
 
 
-async def test_can_remove_client_unread() -> None:
+def test_can_remove_client_unread() -> None:
     """Test that no client is removed before the clients are read."""
 
     device = Mock(connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)})

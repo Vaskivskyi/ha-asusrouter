@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from asusrouter.modules.aimesh import ARAiMeshNode
@@ -17,8 +16,6 @@ from .ownership import get_device_info, get_owned_devices
 if TYPE_CHECKING:
     from . import ARConfigEntry
     from .coordinator import ARTopologyCoordinator
-
-TOPOLOGY_INTERVAL = timedelta(seconds=30)
 
 
 @callback

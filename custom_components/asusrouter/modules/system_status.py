@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.common.metrics import ARMetricType
@@ -15,8 +14,6 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import PERCENTAGE, EntityCategory
 
 from ..entity import ARSensorDescription
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_usage(data: dict[Any, Any], system_type: ARSystemType) -> Any:
@@ -34,7 +31,6 @@ def _get_usage_sensor(
         key=key,
         translation_key=key,
         source=ARSystemStatusSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=unique_id_name,
         value_fn=lambda data: _get_usage(data, system_type),
         node_source=ARSystemStatusSource,

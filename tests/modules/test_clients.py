@@ -19,11 +19,11 @@ from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
 )
+from custom_components.asusrouter.helpers import get_filled, get_whole
 from custom_components.asusrouter.modules.clients import (
     BUTTONS,
     SENSORS,
     TRACKERS,
-    _is_served,
 )
 
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
@@ -33,18 +33,14 @@ NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 (TRACKER,) = TRACKERS
 
 
-@pytest.mark.parametrize("is_node", [True, False])
-def test_is_served(is_node: bool) -> None:
-    """Test that a node does not serve the clients of its router."""
-
-    assert _is_served(Mock(is_node=is_node)) is not is_node
-
-
+@pytest.mark.parametrize("serves_itself", [True, False])
 @pytest.mark.parametrize("description", [CLEAN_UP, CONNECTED, TRACKER])
-def test_supported(description: Any) -> None:
+def test_supported(description: Any, serves_itself: bool) -> None:
     """Test that every client entity is served by its device only."""
 
-    assert description.supported_fn is _is_served
+    bridge = Mock(serves_itself=serves_itself)
+
+    assert description.supported_fn(bridge) is serves_itself
 
 
 def test_clean_up() -> None:
@@ -55,10 +51,7 @@ def test_clean_up() -> None:
     assert CLEAN_UP.press_fn is async_clean_up_clients
     assert CLEAN_UP.action_fn is None
     assert CLEAN_UP.entity_category is EntityCategory.CONFIG
-    assert CLEAN_UP.data_fn is not None
-    assert CLEAN_UP.data_fn({}) is None
-    data = {CLIENT_MAC: Mock()}
-    assert CLEAN_UP.data_fn(data) is data
+    assert CLEAN_UP.data_fn is get_filled
 
 
 @pytest.mark.parametrize(
@@ -70,16 +63,13 @@ def test_connected_devices(data: dict[MacAddress, int], expected: int) -> None:
 
     assert CONNECTED.unique_id_name == "Connected Devices"
     assert CONNECTED.source is ARClientsCountSourceUniversal
-    assert CONNECTED.data_fn is not None
-    assert CONNECTED.value_fn(CONNECTED.data_fn(data)) == expected
+    assert CONNECTED.value_fn(data) == expected
 
 
-@pytest.mark.parametrize("data", [{}, None])
-def test_connected_devices_unread(data: Any) -> None:
+def test_connected_devices_unread() -> None:
     """Test that nothing is counted before the clients are read."""
 
-    assert CONNECTED.data_fn is not None
-    assert CONNECTED.data_fn(data) is None
+    assert CONNECTED.data_fn is get_filled
 
 
 def test_tracker() -> None:
@@ -97,11 +87,11 @@ def test_tracker() -> None:
     assert TRACKER.entity_registry_enabled_default is False
     assert TRACKER.remove_missing is False
     assert TRACKER.device_info_fn is get_client_device_info
-    assert TRACKER.data_fn is not None
+    assert TRACKER.data_fn is get_whole
     assert TRACKER.keys_fn is not None
     assert TRACKER.item_fn is not None
     assert TRACKER.unique_id_fn is not None
-    assert set(TRACKER.keys_fn(TRACKER.data_fn(data))) == {CLIENT_MAC}
+    assert set(TRACKER.keys_fn(data)) == {CLIENT_MAC}
     assert TRACKER.item_fn(data, CLIENT_MAC) is client
     assert TRACKER.unique_id_fn(CLIENT_MAC) == "aa:bb:cc:dd:ee:10"
     assert TRACKER.value_fn(client) is True

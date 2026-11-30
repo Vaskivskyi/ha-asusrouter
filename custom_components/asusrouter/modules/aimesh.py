@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from operator import attrgetter
+from typing import Any
 
 from asusrouter.modules.aimesh import (
     ARAiMeshMedium,
@@ -20,31 +21,18 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfDataRate,
 )
-from homeassistant.helpers.device_registry import format_mac
 
 from ..entity import (
     ARBinarySensorDescription,
     ARSensorDescription,
     ARUpdateDescription,
 )
-from ..helpers import to_version
-from ..topology import TOPOLOGY_INTERVAL
-
-if TYPE_CHECKING:
-    from ..bridge import ARBridge
-
-
-def _serves_mesh(bridge: ARBridge) -> bool:
-    """Check whether the AiMesh is served through the device."""
-
-    return bridge.serves_mesh
-
+from ..helpers import get_whole, to_mac, to_str, to_version
 
 # Every AiMesh entity is read from the topology of the router
 _MESH: dict[str, Any] = {
     "source": ARAiMeshSourceUniversal,
-    "update_interval": TOPOLOGY_INTERVAL,
-    "supported_fn": _serves_mesh,
+    "supported_fn": attrgetter("serves_mesh"),
 }
 _NODE: dict[str, Any] = {
     **_MESH,
@@ -102,13 +90,7 @@ def _get_backhaul_attributes(node: ARAiMeshNode) -> dict[str, Any]:
     backhaul = node.backhaul
     parent = None if backhaul is None else backhaul.mac_parent
 
-    return {"parent": None if parent is None else format_mac(str(parent))}
-
-
-def _get_ip(node: ARAiMeshNode) -> str | None:
-    """Get the IP address of the node."""
-
-    return None if node.ip is None else str(node.ip)
+    return {"parent": None if parent is None else to_mac(parent)}
 
 
 def _get_link_rate(node: ARAiMeshNode) -> int | None:
@@ -188,7 +170,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="aimesh",
         translation_key="aimesh",
         unique_id_name="AiMesh",
-        data_fn=lambda topology: topology,
+        data_fn=get_whole,
         value_fn=_get_online,
         attributes_fn=_get_aimesh_attributes,
         state_class=SensorStateClass.MEASUREMENT,
@@ -246,7 +228,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="ip_address",
         translation_key="ip_address",
         unique_id_name="IP address",
-        value_fn=_get_ip,
+        value_fn=lambda node: to_str(node.ip),
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         **_NODE,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from operator import attrgetter
 from typing import Any
 
 from asusrouter.modules.port_forwarding import (
@@ -15,15 +15,7 @@ from asusrouter.modules.port_forwarding import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-from ..helpers import to_str, to_value
-
-UPDATE_INTERVAL = timedelta(seconds=30)
-
-
-def _get_port_forwarding(data: Any) -> dict[ARPortForwardingField, Any] | None:
-    """Get the port forwarding state, None when nothing was read."""
-
-    return data if isinstance(data, dict) and data else None
+from ..helpers import get_filled, to_str, to_value
 
 
 def _get_rule(rule: dict[ARPortForwardingField, Any]) -> dict[str, Any]:
@@ -48,10 +40,8 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="port_forwarding",
         translation_key="port_forwarding",
         source=ARPortForwardingSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Port forwarding",
-        # The device reports its port forwarding, not keyed by its MAC
-        data_fn=_get_port_forwarding,
+        data_fn=get_filled,
         value_fn=lambda data: data.get(ARPortForwardingField.STATE),
         attributes_fn=lambda data: {
             "rules": [
@@ -62,7 +52,7 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         action_fn=lambda state, _: ARPortForwardingAction(
             command=ARPortForwardingCommand.STATE, state=state
         ),
-        supported_fn=lambda bridge: bridge.is_router,
+        supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),

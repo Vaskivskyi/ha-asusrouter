@@ -23,16 +23,16 @@ from homeassistant.components.update import UpdateEntityDescription
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo, format_mac
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
-from .coordinator import ARCoordinator, is_present
-from .helpers import to_unique_id
+from .const import DOMAIN, UPDATE_INTERVAL
+from .coordinator import ARCoordinator, get_sources
+from .helpers import to_identifier, to_mac, to_unique_id
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -44,7 +44,7 @@ class AREntityDescription(EntityDescription):
     """AsusRouter entity description."""
 
     source: ARDataSource
-    update_interval: timedelta
+    update_interval: timedelta = UPDATE_INTERVAL
     # The name the unique_id is built from, kept for existing entities
     unique_id_name: str = ""
     # Reads the entity data, the device's own when None
@@ -189,18 +189,11 @@ def _get_targets[DescriptionT: AREntityDescription](
     targets: list[tuple[ARCoordinator[Any], DescriptionT, MacAddress]] = []
 
     for description in get_supported(descriptions, runtime_data.bridge):
-        sources: list[tuple[ARDataSource, MacAddress]] = []
-        if description.on_device:
-            sources.append((description.source, mac))
-        if (node_source := description.node_source) is not None:
-            sources.extend(
-                (node_source(node), node)
-                for node in runtime_data.get_node_macs(description)
-            )
         targets.extend(
             (coordinators[source], description, target_mac)
-            for source, target_mac in sources
-            if is_present(runtime_data, description, target_mac)
+            for source, target_mac in get_sources(
+                runtime_data, description, mac
+            )
         )
 
     return targets
@@ -234,13 +227,13 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
             if unique_id_fn is None
             else unique_id_fn(key)
         )
-        device_mac = format_mac(str(mac))
-        self._attr_unique_id = to_unique_id(f"{device_mac}_{unique_id_name}")
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, device_mac)})
+        identifier = to_identifier(mac)
+        self._attr_unique_id = to_unique_id(f"{to_mac(mac)}_{unique_id_name}")
+        self._attr_device_info = DeviceInfo(identifiers={identifier})
         if (device_info_fn := description.device_info_fn) is not None:
             via_device_id = dr.async_get_device_id_by_identifier(
                 coordinator.hass,
-                (DOMAIN, device_mac),
+                identifier,
                 config_entry_id=coordinator.config_entry.entry_id,
             )
             self._attr_device_info = device_info_fn(
@@ -252,6 +245,25 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
             self._placeholders.update(placeholders_fn(key))
             self._attr_translation_placeholders = self._placeholders
         self._update_name()
+
+    def _read[ValueT](
+        self, read_fn: Callable[[Any], ValueT] | None
+    ) -> ValueT | None:
+        """Read a value from the data of this entity.
+
+        None without a reader or without data.
+        """
+
+        if read_fn is None or (data := self._device_data) is None:
+            return None
+
+        return read_fn(data)
+
+    @property
+    def _value(self) -> Any:
+        """Return the value of this entity, None without data."""
+
+        return self._read(self.entity_description.value_fn)
 
     @property
     def _device_data(self) -> Any:
@@ -313,10 +325,7 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the attributes from the device data."""
 
-        attributes_fn = self.entity_description.attributes_fn
-        return (
-            None if attributes_fn is None else attributes_fn(self._device_data)
-        )
+        return self._read(self.entity_description.attributes_fn)
 
     async def _async_run_action(
         self, action: ARAction, *, refresh: bool = True
@@ -355,23 +364,24 @@ class ARToggleEntity(AREntity):
     def is_on(self) -> bool | None:
         """Return the entity state."""
 
-        value: bool | None = self.entity_description.value_fn(
-            self._device_data
-        )
+        value: bool | None = self._value
         return value
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the entity on."""
 
-        await self._async_run_action(
-            self.entity_description.action_fn(True, self._device_data)
-        )
+        await self._async_set_state(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the entity off."""
 
+        await self._async_set_state(False)
+
+    async def _async_set_state(self, state: bool) -> None:
+        """Turn the entity on or off."""
+
         await self._async_run_action(
-            self.entity_description.action_fn(False, self._device_data)
+            self.entity_description.action_fn(state, self._device_data)
         )
 
 

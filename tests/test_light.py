@@ -2,96 +2,59 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-import json
-from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter.modules.led import ARLedSourceUniversal
-from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.light import ColorMode, LightEntityFeature
-import pytest
 
 from custom_components.asusrouter import light
 from custom_components.asusrouter.entity import (
     ARLightDescription,
     ARToggleEntity,
 )
-from custom_components.asusrouter.light import ARLight, async_setup_entry
+from custom_components.asusrouter.light import ARLight
 from custom_components.asusrouter.modules import LIGHTS
+from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
 
-pytestmark = pytest.mark.asyncio
-
-COMPONENT = Path("custom_components/asusrouter")
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
-DEVICE_DATA = {"key": "value"}
 BRIGHTNESS = 128
 
 
 async def test_setup_entry() -> None:
     """Test that every light of the device and its nodes is added."""
 
-    entry = Mock()
-    add_entities = Mock()
-
-    with patch.object(light, "async_setup_entities") as setup_entities:
-        await async_setup_entry(Mock(), entry, add_entities)
-
-    setup_entities.assert_called_once_with(
-        entry, LIGHTS, ARLight, add_entities
-    )
+    await assert_setup_entry(light, LIGHTS, ARLight)
 
 
-@pytest.mark.parametrize("description", LIGHTS, ids=lambda d: d.key)
-async def test_light_strings(description: ARLightDescription) -> None:
-    """Test that every light has a name and an icon."""
-
-    strings = json.loads((COMPONENT / "strings.json").read_text("utf-8"))
-    icons = json.loads((COMPONENT / "icons.json").read_text("utf-8"))
-
-    assert description.translation_key in strings["entity"]["light"]
-    assert description.translation_key in icons["entity"]["light"]
-
-
-def _get_light(**kwargs: Any) -> ARLight:
-    """Create a light of the test device."""
+def _get_light(key: Any = None, **kwargs: Any) -> ARLight:
+    """Create a light of the test device, of the key when given."""
 
     description = ARLightDescription(
         key="test",
         translation_key="test",
         source=ARLedSourceUniversal,
-        update_interval=timedelta(seconds=30),
         unique_id_name="Test Name",
         **{"value_fn": Mock(), "action_fn": Mock(), **kwargs},
     )
     coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
 
-    return ARLight(coordinator, description, MAC)
+    return ARLight(coordinator, description, MAC, key)
 
 
-async def test_light_key() -> None:
+def test_light_key() -> None:
     """Test that a light of a key reads the data of its key."""
 
-    description = ARLightDescription(
-        key="test",
-        translation_key="test",
-        source=ARLedSourceUniversal,
-        update_interval=timedelta(seconds=30),
-        value_fn=Mock(),
-        action_fn=Mock(),
+    entity = _get_light(
+        2,
         item_fn=lambda data, key: (key, data),
         unique_id_fn=lambda key: f"Test {key}",
     )
-    coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
-
-    entity = ARLight(coordinator, description, MAC, 2)
 
     assert entity.unique_id == "aa:bb:cc:dd:ee:01_test_2"
     assert entity._device_data == (2, DEVICE_DATA)
 
 
-async def test_light_onoff() -> None:
+def test_light_onoff() -> None:
     """Test that a light without colors or effects is only on or off."""
 
     entity = _get_light()
@@ -105,7 +68,7 @@ async def test_light_onoff() -> None:
     assert entity.rgb_color is None
 
 
-async def test_light_color() -> None:
+def test_light_color() -> None:
     """Test that a light with colors and effects reads them from its data."""
 
     brightness_fn = Mock(return_value=BRIGHTNESS)

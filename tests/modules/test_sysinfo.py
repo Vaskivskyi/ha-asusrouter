@@ -6,6 +6,7 @@ from asusrouter.modules.sysinfo import ARSysInfoSourceUniversal, ARSysInfoType
 import pytest
 
 from custom_components.asusrouter.entity import ARSensorDescription
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.sysinfo import SENSORS
 
 DATA = {ARSysInfoType.LOAD_AVERAGE: {1: 0.5, 5: 0.25, 15: 0.1}}
@@ -57,7 +58,6 @@ def test_source(description: ARSensorDescription) -> None:
     """Test that every sensor reads the whole sysinfo of the device."""
 
     assert description.source is ARSysInfoSourceUniversal
-    assert description.data_fn is not None
-    assert description.data_fn(DATA) is DATA
+    assert description.data_fn is get_whole
     # Only the router reads its sysinfo
     assert description.node_source is None

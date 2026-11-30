@@ -176,12 +176,12 @@ def test_descriptions() -> None:
 
 
 @pytest.mark.parametrize("is_router", [True, False])
-def test_supported(is_router: bool) -> None:
+@pytest.mark.parametrize("description", DESCRIPTIONS.values(), ids=str)
+def test_supported(description: Any, is_router: bool) -> None:
     """Test that only a router has the VPN."""
 
-    for description in DESCRIPTIONS.values():
-        assert description.supported_fn is not None
-        assert description.supported_fn(Mock(is_router=is_router)) is is_router
+    assert description.supported_fn is not None
+    assert description.supported_fn(Mock(is_router=is_router)) is is_router
 
 
 @pytest.mark.parametrize(

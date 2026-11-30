@@ -14,6 +14,7 @@ from asusrouter.modules.ddns import (
 from asusrouter.tools.identifiers import Hostname, IpAddress
 import pytest
 
+from custom_components.asusrouter.helpers import get_filled
 from custom_components.asusrouter.modules.ddns import BINARY_SENSORS
 
 DESCRIPTION = BINARY_SENSORS[0]
@@ -39,15 +40,10 @@ def test_description() -> None:
     assert DESCRIPTION.source is ARDdnsSourceUniversal
 
 
-@pytest.mark.parametrize(
-    ("data", "expected"),
-    [(DDNS, DDNS), ({}, None), (None, None)],
-)
-def test_data(data: Any, expected: Any) -> None:
+def test_data() -> None:
     """Test that nothing is read before the DDNS state is."""
 
-    assert DESCRIPTION.data_fn is not None
-    assert DESCRIPTION.data_fn(data) == expected
+    assert DESCRIPTION.data_fn is get_filled
 
 
 @pytest.mark.parametrize("is_router", [True, False])

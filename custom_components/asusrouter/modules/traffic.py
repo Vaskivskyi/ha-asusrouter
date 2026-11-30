@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, NamedTuple
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.traffic import (
@@ -16,12 +15,10 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfDataRate, UnitOfInformation
 
 from ..entity import ARSensorDescription
-from ..helpers import BAND_LABELS
+from ..helpers import BAND_LABELS, get_item
 
 if TYPE_CHECKING:
     from .. import ARRuntimeData
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Metrics read from the device's own interfaces
 _INTERFACE: frozenset[ARMetricType] = frozenset(
@@ -59,6 +56,29 @@ _LINKS: dict[ARTrafficLink, tuple[str, frozenset[ARMetricType]]] = {
         for band, label in BAND_LABELS.items()
     },
 }
+
+
+class _Kind(NamedTuple):
+    """How the sensors of a kind of metric measure it."""
+
+    device_class: SensorDeviceClass
+    state_class: SensorStateClass
+    unit: str
+    suggested_unit: str
+
+
+_COUNTER = _Kind(
+    SensorDeviceClass.DATA_SIZE,
+    SensorStateClass.TOTAL_INCREASING,
+    UnitOfInformation.BYTES,
+    UnitOfInformation.GIGABYTES,
+)
+_RATE = _Kind(
+    SensorDeviceClass.DATA_RATE,
+    SensorStateClass.MEASUREMENT,
+    UnitOfDataRate.BITS_PER_SECOND,
+    UnitOfDataRate.MEGABITS_PER_SECOND,
+)
 
 # The name the unique_id of every metric is built from
 _NAMES: dict[ARMetricType, str] = {
@@ -104,24 +124,17 @@ def _get_metrics(
     return metrics
 
 
-def _get_value(metrics: Any, metric: ARMetricType) -> Any:
-    """Get a metric of a link, None when not reported."""
-
-    return metrics.get(metric) if isinstance(metrics, dict) else None
-
-
 def _get_sensor(
     link: ARTrafficLink, label: str, metric: ARMetricType
 ) -> ARSensorDescription:
     """Get the description of a traffic sensor."""
 
-    counter = metric in (ARMetricType.RX, ARMetricType.TX)
+    kind = _COUNTER if metric in (ARMetricType.RX, ARMetricType.TX) else _RATE
     return ARSensorDescription(
         key=f"traffic_{link.value}_{metric.value}",
         translation_key=f"traffic_{metric.value}",
         translation_placeholders={"link": label},
         source=ARTrafficSource(link),
-        update_interval=UPDATE_INTERVAL,
         on_demand=True,
         node_source=(
             None
@@ -132,30 +145,12 @@ def _get_sensor(
             metric in _get_metrics(runtime_data, mac, link)
         ),
         unique_id_name=f"{label} {_NAMES[metric]}",
-        data_fn=lambda data: (
-            data.get(link) if isinstance(data, dict) else None
-        ),
-        value_fn=lambda metrics: _get_value(metrics, metric),
-        device_class=(
-            SensorDeviceClass.DATA_SIZE
-            if counter
-            else SensorDeviceClass.DATA_RATE
-        ),
-        state_class=(
-            SensorStateClass.TOTAL_INCREASING
-            if counter
-            else SensorStateClass.MEASUREMENT
-        ),
-        native_unit_of_measurement=(
-            UnitOfInformation.BYTES
-            if counter
-            else UnitOfDataRate.BITS_PER_SECOND
-        ),
-        suggested_unit_of_measurement=(
-            UnitOfInformation.GIGABYTES
-            if counter
-            else UnitOfDataRate.MEGABITS_PER_SECOND
-        ),
+        data_fn=lambda data: get_item(data, link),
+        value_fn=lambda metrics: get_item(metrics, metric),
+        device_class=kind.device_class,
+        state_class=kind.state_class,
+        native_unit_of_measurement=kind.unit,
+        suggested_unit_of_measurement=kind.suggested_unit,
         suggested_display_precision=2,
         entity_registry_enabled_default=link is ARTrafficType.WAN,
     )

@@ -8,6 +8,7 @@ from homeassistant.const import UnitOfDataRate
 import pytest
 
 from custom_components.asusrouter.entity import ARSensorDescription
+from custom_components.asusrouter.helpers import get_whole
 from custom_components.asusrouter.modules.dsl import SENSORS
 
 DESCRIPTIONS: dict[str, ARSensorDescription] = {
@@ -39,8 +40,7 @@ def test_rate(key: str, unique_id_name: str, value: float) -> None:
     assert description.suggested_unit_of_measurement == (
         UnitOfDataRate.KILOBITS_PER_SECOND
     )
-    assert description.data_fn is not None
-    assert description.data_fn(DATA) is DATA
+    assert description.data_fn is get_whole
     assert description.value_fn(DATA) == value
 
 

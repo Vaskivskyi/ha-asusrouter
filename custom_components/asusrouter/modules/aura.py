@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from asusrouter.modules.aura import (
@@ -22,11 +21,10 @@ from homeassistant.components.light import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARLightDescription, ARSwitchDescription
+from ..helpers import get_filled
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Every scheme showing light, by its effect name
 _EFFECTS = {
@@ -48,12 +46,6 @@ def _get_zones(data: dict[ARAuraField, Any]) -> range:
 
     zones = data.get(ARAuraField.ZONES)
     return range(zones if isinstance(zones, int) else 0)
-
-
-def _get_aura(data: Any) -> dict[ARAuraField, Any] | None:
-    """Get the Aura state, None when nothing was read."""
-
-    return data if isinstance(data, dict) and data else None
 
 
 def _is_supported(bridge: ARBridge) -> bool:
@@ -132,9 +124,7 @@ def _get_turn_on(
 # Shared by the light of every zone and those of a single zone
 _LIGHT: dict[str, Any] = {
     "source": ARAuraSourceUniversal,
-    "update_interval": UPDATE_INTERVAL,
-    # The device reports its Aura, not keyed by its MAC
-    "data_fn": _get_aura,
+    "data_fn": get_filled,
     # Turning off any zone turns off every zone
     "action_fn": lambda state, _: ARAuraAction(
         scheme=ARAuraScheme.ON if state else ARAuraScheme.OFF
@@ -182,10 +172,8 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="aura_night_mode",
         translation_key="aura_night_mode",
         source=ARAuraSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Aura night mode",
-        # The device reports its Aura, not keyed by its MAC
-        data_fn=_get_aura,
+        data_fn=get_filled,
         value_fn=lambda data: data.get(ARAuraField.NIGHT_MODE),
         action_fn=lambda state, _: ARAuraAction(night_mode=state),
         exists_fn=lambda data: ARAuraField.NIGHT_MODE in data,

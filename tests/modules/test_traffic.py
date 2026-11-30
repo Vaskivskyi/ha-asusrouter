@@ -21,12 +21,12 @@ import pytest
 from custom_components.asusrouter import ARRuntimeData
 from custom_components.asusrouter.entity import ARSensorDescription
 from custom_components.asusrouter.modules.traffic import SENSORS
+from tests.helpers import MAC
 
 DESCRIPTIONS: dict[str, ARSensorDescription] = {
     description.key: description for description in SENSORS
 }
 
-MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 
 
@@ -183,35 +183,19 @@ def test_node_source(metric: ARMetricType, node_source: bool) -> None:
         ({ARTrafficType.WAN: {ARMetricType.RX: 100}}, 100),
         # The link reports other metrics only
         ({ARTrafficType.WAN: {ARMetricType.TX: 100}}, None),
+        # Not read yet
+        (None, None),
+        # The link is not reported
+        ({ARTrafficType.USB: {ARMetricType.RX: 100}}, None),
     ],
 )
-def test_value(data: dict[Any, Any], expected: Any) -> None:
+def test_value(data: Any, expected: Any) -> None:
     """Test that a sensor reads its metric of its link."""
 
     description = _get_description(ARTrafficType.WAN, ARMetricType.RX)
 
     assert description.data_fn is not None
     assert description.value_fn(description.data_fn(data)) == expected
-
-
-@pytest.mark.parametrize(
-    "data",
-    [
-        # Not read yet
-        None,
-        # The link is not reported
-        {ARTrafficType.USB: {ARMetricType.RX: 100}},
-    ],
-)
-def test_value_missing(data: Any) -> None:
-    """Test that a sensor without its link has no data."""
-
-    description = _get_description(ARTrafficType.WAN, ARMetricType.RX)
-
-    assert description.data_fn is not None
-    link = description.data_fn(data)
-    assert link is None
-    assert description.value_fn(link) is None
 
 
 @pytest.mark.parametrize(

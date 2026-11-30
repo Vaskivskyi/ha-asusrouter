@@ -41,14 +41,16 @@ test = [
     "pytest-cov==7.1.0",
 ]
 
-[tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
+[tool.pytest]
+testpaths = ["tests"]
+strict = true
 filterwarnings = [
+  "error",
   # ignore that specific HA DeprecationWarning coming from http component
   "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning:homeassistant\\.components\\.http",
 ]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 source = [
@@ -57,7 +59,7 @@ source = [
 
 [tool.ruff]
 line-length = 79
-src = ["asusrouter"]
+src = []
 target-version = "py314"
 
 [tool.ruff.lint]

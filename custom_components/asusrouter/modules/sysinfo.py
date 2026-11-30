@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.sysinfo import ARSysInfoSourceUniversal, ARSysInfoType
@@ -10,8 +9,7 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSensorDescription
-
-UPDATE_INTERVAL = timedelta(seconds=30)
+from ..helpers import get_whole
 
 # Load average windows in minutes
 _LOAD_AVERAGE_WINDOWS = (1, 5, 15)
@@ -32,10 +30,8 @@ def _get_load_average_sensor(window: int) -> ARSensorDescription:
         key=key,
         translation_key=key,
         source=ARSysInfoSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=f"Load Average ({window} min)",
-        # The device reports its sysinfo, not keyed by its MAC
-        data_fn=lambda data: data,
+        data_fn=get_whole,
         value_fn=lambda data: _get_load_average(data, window),
         # Only Merlin firmware reports it
         exists_fn=lambda data: _get_load_average(data, window) is not None,
