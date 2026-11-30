@@ -370,15 +370,18 @@ class ARToggleEntity(AREntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the entity on."""
 
-        await self._async_run_action(
-            self.entity_description.action_fn(True, self._device_data)
-        )
+        await self._async_set_state(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the entity off."""
 
+        await self._async_set_state(False)
+
+    async def _async_set_state(self, state: bool) -> None:
+        """Turn the entity on or off."""
+
         await self._async_run_action(
-            self.entity_description.action_fn(False, self._device_data)
+            self.entity_description.action_fn(state, self._device_data)
         )
 
 
