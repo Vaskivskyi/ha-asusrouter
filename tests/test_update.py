@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 from unittest.mock import Mock
 
@@ -32,7 +31,6 @@ def _get_update(data: Any = DEVICE_DATA, **kwargs: Any) -> ARUpdate:
         key="test",
         translation_key="test",
         source=ARFirmwareSourceUniversal,
-        update_interval=timedelta(seconds=30),
         unique_id_name="Test Name",
         **{
             "value_fn": Mock(return_value="1.0"),

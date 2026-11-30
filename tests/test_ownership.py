@@ -21,10 +21,10 @@ from custom_components.asusrouter.ownership import (
     get_device_info,
     get_owned_devices,
 )
+from tests.helpers import ENTRY_ID
 
 pytestmark = pytest.mark.asyncio
 
-ENTRY_ID = "entry"
 OTHER_ENTRY_ID = "other_entry"
 FOREIGN_ENTRY_ID = "foreign_entry"
 

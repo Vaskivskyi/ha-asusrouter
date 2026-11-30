@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from asusrouter.error import AsusRouterAccessError, AsusRouterConnectionError
 from asusrouter.modules.endpoint.error import ARAccessError
 import pytest
@@ -20,19 +18,7 @@ from custom_components.asusrouter.errors import (
     get_error_result,
     is_auth_error,
 )
-
-
-def _access_error(
-    error: ARAccessError | None = None, **attributes: Any
-) -> AsusRouterAccessError:
-    """Create an access error as the library raises it."""
-
-    if error is None:
-        # The library omits the code for a plain HTTP error status
-        return AsusRouterAccessError("Access error")
-
-    return AsusRouterAccessError("Access error", error, attributes)
-
+from tests.helpers import access_error
 
 # ---------------------------
 # ACCESS ERROR -->
@@ -42,13 +28,13 @@ def _access_error(
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (_access_error(ARAccessError.CREDENTIALS), ARAccessError.CREDENTIALS),
+        (access_error(ARAccessError.CREDENTIALS), ARAccessError.CREDENTIALS),
         (
-            _access_error(ARAccessError.TRY_AGAIN, timeout=60),
+            access_error(ARAccessError.TRY_AGAIN, timeout=60),
             ARAccessError.TRY_AGAIN,
         ),
         # An access error the library raises without a code
-        (_access_error(), ARAccessError.UNKNOWN),
+        (access_error(), ARAccessError.UNKNOWN),
     ],
 )
 def test_get_access_error(
@@ -75,7 +61,7 @@ def test_get_access_error(
 def test_get_error_result(error: ARAccessError, expected: str) -> None:
     """Test that each access error maps to its own result."""
 
-    assert get_error_result(_access_error(error)) == expected
+    assert get_error_result(access_error(error)) == expected
 
 
 # ---------------------------
@@ -90,13 +76,13 @@ def test_get_error_result(error: ARAccessError, expected: str) -> None:
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (_access_error(ARAccessError.CREDENTIALS), True),
-        (_access_error(ARAccessError.CAPTCHA), True),
-        (_access_error(ARAccessError.RESET_REQUIRED), True),
+        (access_error(ARAccessError.CREDENTIALS), True),
+        (access_error(ARAccessError.CAPTCHA), True),
+        (access_error(ARAccessError.RESET_REQUIRED), True),
         # The device lifts this lock on its own
-        (_access_error(ARAccessError.TRY_AGAIN, timeout=60), False),
-        (_access_error(ARAccessError.ANOTHER), False),
-        (_access_error(), False),
+        (access_error(ARAccessError.TRY_AGAIN, timeout=60), False),
+        (access_error(ARAccessError.ANOTHER), False),
+        (access_error(), False),
         # Not an access error at all
         (AsusRouterConnectionError(), False),
     ],

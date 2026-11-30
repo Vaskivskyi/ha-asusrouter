@@ -18,10 +18,10 @@ from custom_components.asusrouter.topology import (
     async_sync_topology,
     can_remove_device,
 )
+from tests.helpers import ENTRY_ID
 
 pytestmark = pytest.mark.asyncio
 
-ENTRY_ID = "entry"
 
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")

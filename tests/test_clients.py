@@ -19,10 +19,10 @@ from custom_components.asusrouter.clients import (
     can_remove_client,
     get_client_device_info,
 )
+from tests.helpers import ENTRY_ID
 
 pytestmark = pytest.mark.asyncio
 
-ENTRY_ID = "entry"
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 ROUTER = "aa:bb:cc:dd:ee:01"
 REPORTED = "aa:bb:cc:dd:ee:10"

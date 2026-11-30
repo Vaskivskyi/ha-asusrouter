@@ -36,7 +36,7 @@ from custom_components.asusrouter.const import (
     DEFAULT_IDENTITY_NAME,
     DOMAIN,
 )
-from tests.helpers import SyncPatch
+from tests.helpers import HOST, SERIAL
 
 # Any two different sources
 SOURCE = ARTrafficInterfaceSource()
@@ -45,7 +45,7 @@ OTHER_SOURCE = ARFirmwareSourceUniversal
 pytestmark = pytest.mark.asyncio
 
 CONFIGS: dict[str, Any] = {
-    CONF_HOST: "192.168.1.1",
+    CONF_HOST: HOST,
     CONF_USERNAME: "user",
     CONF_PASSWORD: "password",
     CONF_SSL: True,
@@ -54,7 +54,6 @@ CONFIGS: dict[str, Any] = {
 MAC = MacAddress("AA:BB:CC:DD:EE:FF")
 # The library normalises the MAC, and format_mac keeps that form
 MAC_FORMATTED = str(MAC)
-SERIAL = "SERIAL123"
 WEBPANEL = "https://192.168.1.1:8443"
 
 FIRMWARE = ARFirmware((3, 0, 0, 4), 388, 1, 0)
@@ -336,10 +335,8 @@ async def test_device_info_without_identity() -> None:
     )
 
 
-async def test_device_info(format_mac: SyncPatch) -> None:
+async def test_device_info() -> None:
     """Test that the device information is built from the identity."""
-
-    format_mac()
 
     bridge = await _get_bridge(_get_identity(firmware=FIRMWARE))
 
@@ -398,14 +395,11 @@ async def test_device_info_unknown_firmware() -> None:
     ],
 )
 async def test_get_identifiers(
-    format_mac: SyncPatch,
     mac: MacAddress | None,
     serial: str | None,
     expected: set[tuple[str, str]],
 ) -> None:
     """Test that only the known identifiers are reported."""
-
-    format_mac()
 
     identity = _get_identity(mac=mac, serial=serial)
 

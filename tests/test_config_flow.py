@@ -10,7 +10,6 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter.error import (
-    AsusRouterAccessError,
     AsusRouterConnectionError,
     AsusRouterSSLCertificateError,
     AsusRouterTimeoutError,
@@ -48,20 +47,14 @@ from custom_components.asusrouter.const import (
     STEP_REAUTH_CONFIRM,
     STEP_RECONFIGURE,
 )
+from tests.helpers import ENTRY_DATA, HOST, SERIAL, access_error
 
 pytestmark = pytest.mark.asyncio
 
-HOST = "192.168.1.1"
-SERIAL = "SERIAL123"
-
 HOST_DATA: dict[str, Any] = {CONF_HOST: HOST}
 CREDENTIALS_DATA: dict[str, Any] = {
-    CONF_USERNAME: "user",
-    CONF_PASSWORD: "password",
-    CONF_PORT: 8443,
-    CONF_SSL: True,
+    key: value for key, value in ENTRY_DATA.items() if key != CONF_HOST
 }
-ENTRY_DATA: dict[str, Any] = {**HOST_DATA, **CREDENTIALS_DATA}
 
 
 def _mock_bridge(
@@ -76,12 +69,6 @@ def _mock_bridge(
     )
 
     return Mock(return_value=bridge), bridge
-
-
-def _access_error(error: ARAccessError, **attributes: Any) -> Exception:
-    """Create an access error as the library raises it."""
-
-    return AsusRouterAccessError("Access error", error, attributes)
 
 
 # ---------------------------
@@ -130,7 +117,7 @@ async def test_check_connection_success() -> None:
     ("exception", "expected"),
     [
         # The full access error mapping is covered in `test_errors`
-        (_access_error(ARAccessError.CREDENTIALS), RESULT_WRONG_CREDENTIALS),
+        (access_error(ARAccessError.CREDENTIALS), RESULT_WRONG_CREDENTIALS),
         (AsusRouterTimeoutError(), RESULT_TIMEOUT),
         (AsusRouterConnectionError(), RESULT_CONNECTION_ERROR),
         # Known to the library, but without a mapping of its own

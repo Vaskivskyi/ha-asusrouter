@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -46,7 +45,6 @@ def _get_description(**kwargs: Any) -> AREntityDescription:
         key="test",
         translation_key="test",
         source=SOURCE,
-        update_interval=timedelta(seconds=30),
         value_fn=Mock(),
         **{"unique_id_name": "Test Name", **kwargs},
     )
@@ -380,7 +378,6 @@ def _get_toggle_entity(**kwargs: Any) -> ARToggleEntity:
         key="test",
         translation_key="test",
         source=SOURCE,
-        update_interval=timedelta(seconds=30),
         unique_id_name="Test Name",
         **{"value_fn": Mock(), "action_fn": Mock(), **kwargs},
     )

@@ -7,7 +7,6 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
-from asusrouter.error import AsusRouterAccessError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.endpoint.error import ARAccessError
@@ -16,13 +15,6 @@ from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.const import (
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_PORT,
-    CONF_SSL,
-    CONF_USERNAME,
-)
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 import pytest
 
@@ -46,19 +38,9 @@ from custom_components.asusrouter.modules import (
     port_forwarding,
     vpn,
 )
+from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, access_error
 
 pytestmark = pytest.mark.asyncio
-
-ENTRY_ID = "entry_id"
-HOST = "192.168.1.1"
-
-ENTRY_DATA: dict[str, Any] = {
-    CONF_HOST: HOST,
-    CONF_USERNAME: "user",
-    CONF_PASSWORD: "password",
-    CONF_PORT: 8443,
-    CONF_SSL: True,
-}
 
 COORDINATORS: dict[ARDataSource, Any] = {ARSystemStatusSourceUniversal: Mock()}
 # Every band, so every radio is supported
@@ -339,7 +321,7 @@ async def test_setup_entry_registers_stop_listener() -> None:
     [
         AsusRouterError(),
         # The device lifts this lock on its own, so reconnecting is right
-        AsusRouterAccessError("Access error", ARAccessError.TRY_AGAIN, {}),
+        access_error(ARAccessError.TRY_AGAIN),
     ],
 )
 async def test_setup_entry_cannot_connect(exception: Exception) -> None:
@@ -365,11 +347,7 @@ async def test_setup_entry_wrong_credentials() -> None:
 
     hass = _get_hass()
     entry = _get_entry()
-    bridge = _get_bridge(
-        connect=AsusRouterAccessError(
-            "Access error", ARAccessError.CREDENTIALS, {}
-        )
-    )
+    bridge = _get_bridge(connect=access_error(ARAccessError.CREDENTIALS))
 
     with (
         patch(

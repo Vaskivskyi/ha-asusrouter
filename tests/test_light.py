@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -37,7 +36,6 @@ def _get_light(**kwargs: Any) -> ARLight:
         key="test",
         translation_key="test",
         source=ARLedSourceUniversal,
-        update_interval=timedelta(seconds=30),
         unique_id_name="Test Name",
         **{"value_fn": Mock(), "action_fn": Mock(), **kwargs},
     )
@@ -53,7 +51,6 @@ async def test_light_key() -> None:
         key="test",
         translation_key="test",
         source=ARLedSourceUniversal,
-        update_interval=timedelta(seconds=30),
         value_fn=Mock(),
         action_fn=Mock(),
         item_fn=lambda data, key: (key, data),

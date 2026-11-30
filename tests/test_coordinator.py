@@ -8,7 +8,6 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
-from asusrouter.error import AsusRouterAccessError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshSourceUniversal,
@@ -33,7 +32,7 @@ from custom_components.asusrouter.coordinator import (
     get_sources,
     is_present,
 )
-from tests.helpers import DEVICE_DATA
+from tests.helpers import DEVICE_DATA, access_error
 
 pytestmark = pytest.mark.asyncio
 
@@ -125,11 +124,7 @@ async def test_update_data_wrong_credentials() -> None:
     """Test that refused credentials ask the user instead of retrying."""
 
     coordinator = _get_coordinator(
-        _get_entry(
-            side_effect=AsusRouterAccessError(
-                "Access error", ARAccessError.CREDENTIALS, {}
-            )
-        )
+        _get_entry(side_effect=access_error(ARAccessError.CREDENTIALS))
     )
 
     with pytest.raises(ConfigEntryAuthFailed):
