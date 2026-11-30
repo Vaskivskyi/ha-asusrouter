@@ -105,6 +105,39 @@ async def test_device_data(data: dict[Any, Any], expected: Any) -> None:
     assert _get_entity(data)._device_data == expected
 
 
+@pytest.mark.parametrize(
+    ("on_demand", "read", "refreshed"),
+    [
+        (True, False, True),
+        # Already read by another entity
+        (True, True, False),
+        # Read at setup and polled
+        (False, False, False),
+    ],
+)
+async def test_added_to_hass(
+    on_demand: bool, read: bool, refreshed: bool
+) -> None:
+    """Test that an on-demand source is read once an entity needs it."""
+
+    entity = _get_entity(on_demand=on_demand)
+    if not read:
+        entity.coordinator.data = None
+
+    with (
+        patch.object(
+            CoordinatorEntity, "async_added_to_hass", AsyncMock()
+        ) as added,
+        patch.object(
+            entity.coordinator, "async_request_refresh", AsyncMock()
+        ) as refresh,
+    ):
+        await entity.async_added_to_hass()
+
+    added.assert_awaited_once()
+    assert refresh.await_count == refreshed
+
+
 async def test_device_data_fn() -> None:
     """Test that the entity can read the whole coordinator data."""
 
@@ -503,6 +536,28 @@ async def test_setup_entities_mesh() -> None:
         (coordinator, description, NODE_MAC),
         (coordinator, description, OWNED_NODE_MAC),
     ]
+
+
+async def test_setup_entities_present() -> None:
+    """Test that only the devices the entity is present on get it."""
+
+    entry = _get_entry()
+    coordinators = entry.runtime_data.coordinators
+    present_fn = Mock(side_effect=lambda _, mac: mac == NODE_MAC)
+    description = _get_description(
+        node_source=ARSystemStatusSource, present_fn=present_fn
+    )
+
+    assert _setup_entities(entry, [description]) == [
+        [
+            (
+                coordinators[ARSystemStatusSource(target=NODE_MAC)],
+                description,
+                NODE_MAC,
+            )
+        ]
+    ]
+    present_fn.assert_any_call(entry.runtime_data, MAC)
 
 
 async def test_setup_entities_exists() -> None:

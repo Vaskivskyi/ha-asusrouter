@@ -15,21 +15,12 @@ from asusrouter.modules.wifi import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
+from ..helpers import BAND_LABELS
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
 
 UPDATE_INTERVAL = timedelta(seconds=30)
-
-# Label of every band in the unique_id names
-_LABELS: dict[ARWiFiBand, str] = {
-    ARWiFiBand.BAND_2G1: "2.4 GHz",
-    ARWiFiBand.BAND_2G2: "2.4 GHz-2",
-    ARWiFiBand.BAND_5G1: "5 GHz",
-    ARWiFiBand.BAND_5G2: "5 GHz-2",
-    ARWiFiBand.BAND_6G1: "6 GHz",
-    ARWiFiBand.BAND_6G2: "6 GHz-2",
-}
 
 
 def _get_bandwidth(bandwidth: ARWiFiBandwidth | None) -> int | str | None:
@@ -80,5 +71,5 @@ def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
 
 
 SWITCHES: tuple[ARSwitchDescription, ...] = tuple(
-    _get_radio_switch(band, label) for band, label in _LABELS.items()
+    _get_radio_switch(band, label) for band, label in BAND_LABELS.items()
 )

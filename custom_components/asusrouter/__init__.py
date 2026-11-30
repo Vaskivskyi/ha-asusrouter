@@ -8,8 +8,9 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
-from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
+from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
 from asusrouter.modules.source import ARDataSource
+from asusrouter.modules.traffic import ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, Platform
@@ -62,6 +63,10 @@ class ARRuntimeData:
     mesh: frozenset[MacAddress] = frozenset()
     # AiMesh nodes served through this entry
     nodes: list[MacAddress] = field(default_factory=list)
+    # The AiMesh topology at setup
+    topology: ARAiMeshTopology = field(default_factory=ARAiMeshTopology)
+    # Traffic links of the device's own interfaces at setup
+    interfaces: frozenset[ARTrafficLink] = frozenset()
 
     def get_node_macs(
         self, description: AREntityDescription
@@ -102,10 +107,12 @@ async def async_setup_entry(
     owned = get_owned_devices(hass, config_entry, (node.mac for node in nodes))
     runtime_data.mesh = frozenset(node.mac for node in nodes)
     runtime_data.nodes = [node.mac for node in nodes if node.mac not in owned]
+    runtime_data.topology = topology
 
     # Platforms cannot ask for new credentials and create only what the
-    # device reports, so the first refresh of every coordinator runs here
+    # device reports, so every read needed at setup runs here
     try:
+        runtime_data.interfaces = await bridge.async_get_interfaces()
         runtime_data.coordinators = await async_setup_coordinators(
             hass, config_entry, get_supported(DESCRIPTIONS, bridge)
         )

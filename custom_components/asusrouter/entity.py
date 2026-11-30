@@ -31,7 +31,7 @@ from homeassistant.helpers.entity_platform import (
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import ARCoordinator
+from .coordinator import ARCoordinator, is_present
 from .helpers import to_unique_id
 
 if TYPE_CHECKING:
@@ -65,6 +65,12 @@ class AREntityDescription(EntityDescription):
     covers_mesh: bool = False
     # None when every device supports the entity
     supported_fn: Callable[[ARBridge], bool] | None = None
+    # Whether the device with the given MAC has the entity, known at setup
+    # without reading the source, always when None
+    present_fn: Callable[[ARRuntimeData, MacAddress], bool] | None = None
+    # The source is read only while an enabled entity needs it, never at
+    # setup
+    on_demand: bool = False
     # Reads the keys of an entity each from the data, a single one when None
     keys_fn: Callable[[Any], Iterable[Any]] | None = None
     # Reads the data of a key
@@ -183,15 +189,18 @@ def _get_targets[DescriptionT: AREntityDescription](
     targets: list[tuple[ARCoordinator[Any], DescriptionT, MacAddress]] = []
 
     for description in get_supported(descriptions, runtime_data.bridge):
+        sources: list[tuple[ARDataSource, MacAddress]] = []
         if description.on_device:
-            targets.append(
-                (coordinators[description.source], description, mac)
+            sources.append((description.source, mac))
+        if (node_source := description.node_source) is not None:
+            sources.extend(
+                (node_source(node), node)
+                for node in runtime_data.get_node_macs(description)
             )
-        if description.node_source is None:
-            continue
         targets.extend(
-            (coordinators[description.node_source(node)], description, node)
-            for node in runtime_data.get_node_macs(description)
+            (coordinators[source], description, target_mac)
+            for source, target_mac in sources
+            if is_present(runtime_data, description, target_mac)
         )
 
     return targets
@@ -269,6 +278,15 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
                 **self._placeholders,
                 "name": name,
             }
+
+    async def async_added_to_hass(self) -> None:
+        """Read an on-demand source as soon as an entity needs it."""
+
+        await super().async_added_to_hass()
+
+        # Otherwise its first value waits for the next poll
+        if self.entity_description.on_demand and self.coordinator.data is None:
+            await self.coordinator.async_request_refresh()
 
     @callback
     def _handle_coordinator_update(self) -> None:
