@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.dsl import ARDSLSourceUniversal
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfDataRate
 
 from ..entity import ARSensorDescription
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_rate_sensor(
@@ -23,7 +19,6 @@ def _get_rate_sensor(
         key=key,
         translation_key=key,
         source=ARDSLSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=unique_id_name,
         # The device reports its DSL, not keyed by its MAC
         data_fn=lambda data: data,

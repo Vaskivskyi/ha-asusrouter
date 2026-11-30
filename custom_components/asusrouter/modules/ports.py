@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 import re
 from typing import Any
 
@@ -19,8 +18,6 @@ from homeassistant.const import EntityCategory, UnitOfDataRate
 
 from ..entity import ARSensorDescription
 from ..helpers import to_value
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Labels of the USB ports as the device reports them, U1 and up
 _USB_LABEL = re.compile(r"U\d+")
@@ -71,7 +68,6 @@ def _get_port_sensor(*, usb: bool) -> ARSensorDescription:
         key="usb_port" if usb else "port",
         translation_key="usb_port" if usb else "port",
         source=ARPortsSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         # The router reports the ports of every node it serves
         node_source=lambda _: ARPortsSourceUniversal,
         keys_fn=lambda data: _get_ports(data, usb=usb),

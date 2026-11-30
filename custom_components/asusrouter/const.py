@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 # ---------------------------
 # INTEGRATION DATA -->
 # ---------------------------
@@ -23,6 +25,9 @@ CONF_DEFAULT_SSL = True
 CONF_DEFAULT_USERNAME = "admin"
 
 DEFAULT_IDENTITY_NAME = "AsusRouter"
+
+# Every source polls at this interval unless its module sets another one
+UPDATE_INTERVAL = timedelta(seconds=30)
 
 # ---------------------------
 # <-- CONFIGURATION CONSTANTS & DEFAULTS

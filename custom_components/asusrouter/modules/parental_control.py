@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.parental_control import (
@@ -16,8 +15,6 @@ from asusrouter.modules.parental_control import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_parental_control(
@@ -33,7 +30,6 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="block_internet",
         translation_key="block_internet",
         source=ARBlockAllSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Block Internet",
         # The device reports its block, not keyed by its MAC
         data_fn=lambda data: data,
@@ -46,7 +42,6 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="parental_control",
         translation_key="parental_control",
         source=ARParentalControlSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Parental control",
         # The device reports its parental control, not keyed by its MAC
         data_fn=_get_parental_control,

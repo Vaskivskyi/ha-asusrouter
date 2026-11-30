@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from asusrouter.modules.network import (
@@ -22,8 +21,6 @@ from ..helpers import to_str, to_value
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 _SDN = "sdn"
 _LEGACY = "legacy"
@@ -144,7 +141,6 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         key="backhaul_network",
         translation_key="backhaul_network",
         source=ARNetworkSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Backhaul network",
         # The device reports its networks, not keyed by its MAC
         data_fn=_get_backhaul,
@@ -161,7 +157,6 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="network",
         translation_key="network",
         source=ARNetworkSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         # The device reports its networks, not keyed by its MAC
         data_fn=lambda data: data,
         keys_fn=_get_networks,

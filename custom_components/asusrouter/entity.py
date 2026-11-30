@@ -30,7 +30,7 @@ from homeassistant.helpers.entity_platform import (
 )
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DOMAIN, UPDATE_INTERVAL
 from .coordinator import ARCoordinator, is_present
 from .helpers import to_unique_id
 
@@ -44,7 +44,7 @@ class AREntityDescription(EntityDescription):
     """AsusRouter entity description."""
 
     source: ARDataSource
-    update_interval: timedelta
+    update_interval: timedelta = UPDATE_INTERVAL
     # The name the unique_id is built from, kept for existing entities
     unique_id_name: str = ""
     # Reads the entity data, the device's own when None

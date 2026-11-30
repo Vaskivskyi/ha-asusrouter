@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import timedelta
 from typing import Any, NamedTuple
 
 from asusrouter.modules.vpn import (
@@ -21,8 +20,6 @@ from homeassistant.const import EntityCategory
 
 from ..entity import ARSensorDescription, ARSwitchDescription
 from ..helpers import to_str
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Names of the protocols in the unique_id names
 _LABELS: dict[ARVpnProtocol, str] = {
@@ -116,7 +113,6 @@ def _get_client_args(protocol: ARVpnProtocol) -> dict[str, Any]:
 
     return {
         "source": ARVpnClientSourceUniversal,
-        "update_interval": UPDATE_INTERVAL,
         # The device reports its clients, not keyed by its MAC
         "data_fn": lambda data: data,
         "keys_fn": lambda data: _get_clients(data, protocol),
@@ -137,7 +133,6 @@ def _get_server_args(protocol: ARVpnProtocol) -> dict[str, Any]:
 
     return {
         "source": ARVpnServerSourceUniversal,
-        "update_interval": UPDATE_INTERVAL,
         # The device reports its servers, not keyed by its MAC
         "data_fn": lambda data: data,
         "keys_fn": lambda data: _get_servers(data, protocol),

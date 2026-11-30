@@ -9,7 +9,6 @@ from homeassistant.components.button import ButtonDeviceClass
 from homeassistant.const import EntityCategory
 
 from ..entity import ARButtonDescription
-from .system_status import UPDATE_INTERVAL
 
 
 def _get_service_button(
@@ -27,7 +26,6 @@ def _get_service_button(
         translation_key=key,
         # The buttons are available while the device answers
         source=ARSystemStatusSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=unique_id_name,
         action_fn=lambda: ARServiceAction(service),
         device_class=device_class,

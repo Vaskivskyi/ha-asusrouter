@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.clock import ARClockField, ARClockSourceUniversal
@@ -11,12 +10,9 @@ from homeassistant.const import EntityCategory, UnitOfTime
 
 from ..entity import ARSensorDescription
 
-UPDATE_INTERVAL = timedelta(seconds=30)
-
 # The device reports its clock, not keyed by its MAC
 _CLOCK: dict[str, Any] = {
     "source": ARClockSourceUniversal,
-    "update_interval": UPDATE_INTERVAL,
     "data_fn": lambda data: data,
     "entity_category": EntityCategory.DIAGNOSTIC,
     "entity_registry_enabled_default": False,

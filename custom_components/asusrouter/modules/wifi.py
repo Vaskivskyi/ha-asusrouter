@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.wifi import (
@@ -19,8 +18,6 @@ from ..helpers import BAND_LABELS
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_bandwidth(bandwidth: ARWiFiBandwidth | None) -> int | str | None:
@@ -56,7 +53,6 @@ def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
         key=f"wifi_{band.value}",
         translation_key=f"wifi_{band.value}",
         source=ARWiFiSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=f"Wireless {label}",
         # The device reports its radios by band, not keyed by its MAC
         data_fn=lambda data: (

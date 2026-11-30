@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.common.metrics import ARMetricType
@@ -20,8 +19,6 @@ from ..helpers import BAND_LABELS
 
 if TYPE_CHECKING:
     from .. import ARRuntimeData
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Metrics read from the device's own interfaces
 _INTERFACE: frozenset[ARMetricType] = frozenset(
@@ -121,7 +118,6 @@ def _get_sensor(
         translation_key=f"traffic_{metric.value}",
         translation_placeholders={"link": label},
         source=ARTrafficSource(link),
-        update_interval=UPDATE_INTERVAL,
         on_demand=True,
         node_source=(
             None

@@ -14,7 +14,7 @@ from homeassistant.components.update import UpdateDeviceClass
 from ..entity import ARUpdateDescription
 from ..helpers import to_version
 
-UPDATE_INTERVAL = timedelta(minutes=5)
+FIRMWARE_INTERVAL = timedelta(minutes=5)
 
 
 def _get_firmware(data: Any) -> ARFirmwareState | None:
@@ -38,7 +38,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         key="firmware",
         translation_key="firmware",
         source=ARFirmwareSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
+        update_interval=FIRMWARE_INTERVAL,
         unique_id_name="Firmware update",
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
@@ -51,7 +51,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         key="firmware_beta",
         translation_key="firmware_beta",
         source=ARFirmwareSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
+        update_interval=FIRMWARE_INTERVAL,
         unique_id_name="Firmware update (Beta)",
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,

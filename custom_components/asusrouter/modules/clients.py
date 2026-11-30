@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from asusrouter.modules.clients import (
@@ -25,8 +24,6 @@ from ..helpers import to_str
 if TYPE_CHECKING:
     from ..bridge import ARBridge
 
-UPDATE_INTERVAL = timedelta(seconds=30)
-
 
 def _is_served(bridge: ARBridge) -> bool:
     """Check whether the device serves its own clients."""
@@ -46,7 +43,6 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         key="clean_up_clients",
         translation_key="clean_up_clients",
         source=ARClientsSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Clean up clients",
         # The device reports its clients, not keyed by its MAC
         data_fn=lambda data: data or None,
@@ -61,7 +57,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="connected_devices",
         translation_key="connected_devices",
         source=ARClientsCountSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Connected Devices",
         # The device reports the clients of every node it serves
         data_fn=lambda data: data or None,
@@ -77,7 +72,6 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         key="client",
         translation_key="client",
         source=ARClientsSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         # The device reports its clients, not keyed by its MAC
         data_fn=lambda data: data,
         keys_fn=lambda clients: clients,

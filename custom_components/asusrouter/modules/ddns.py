@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.ddns import (
@@ -16,8 +15,6 @@ from homeassistant.const import EntityCategory
 
 from ..entity import ARBinarySensorDescription
 from ..helpers import to_str
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_ddns(data: Any) -> dict[ARDdnsField, Any] | None:
@@ -62,7 +59,6 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         key="ddns",
         translation_key="ddns",
         source=ARDdnsSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="DDNS",
         # The device reports its DDNS, not keyed by its MAC
         data_fn=_get_ddns,

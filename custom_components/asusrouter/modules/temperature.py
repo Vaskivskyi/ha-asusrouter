@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 from asusrouter.modules.temperature import (
     ARTemperatureSourceUniversal,
     ARTemperatureType,
@@ -12,8 +10,6 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfTemperature
 
 from ..entity import ARSensorDescription
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_temperature_sensor(
@@ -27,7 +23,6 @@ def _get_temperature_sensor(
         key=key,
         translation_key=key,
         source=ARTemperatureSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name=unique_id_name,
         # The device reports its temperatures, not keyed by its MAC
         data_fn=lambda data: data,

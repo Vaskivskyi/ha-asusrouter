@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.common.connection import (
@@ -22,8 +21,6 @@ from homeassistant.const import EntityCategory
 from ..entity import ARBinarySensorDescription, ARSensorDescription
 from ..helpers import to_str
 
-UPDATE_INTERVAL = timedelta(seconds=30)
-
 # Index of the unit, its key and its unique_id label
 _UNITS = ((0, "", ""), (1, "_secondary", " (Secondary)"))
 
@@ -37,7 +34,6 @@ def _get_wan(data: Any) -> ARWan | None:
 # The device reports its WAN, not keyed by its MAC
 _WAN: dict[str, Any] = {
     "source": ARWanSourceUniversal,
-    "update_interval": UPDATE_INTERVAL,
     "data_fn": _get_wan,
     "entity_category": EntityCategory.DIAGNOSTIC,
 }

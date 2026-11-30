@@ -28,7 +28,6 @@ from ..entity import (
     ARUpdateDescription,
 )
 from ..helpers import to_version
-from ..topology import TOPOLOGY_INTERVAL
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
@@ -43,7 +42,6 @@ def _serves_mesh(bridge: ARBridge) -> bool:
 # Every AiMesh entity is read from the topology of the router
 _MESH: dict[str, Any] = {
     "source": ARAiMeshSourceUniversal,
-    "update_interval": TOPOLOGY_INTERVAL,
     "supported_fn": _serves_mesh,
 }
 _NODE: dict[str, Any] = {

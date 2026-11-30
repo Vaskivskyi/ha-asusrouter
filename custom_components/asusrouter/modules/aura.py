@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from asusrouter.modules.aura import (
@@ -25,8 +24,6 @@ from ..entity import ARLightDescription, ARSwitchDescription
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Every scheme showing light, by its effect name
 _EFFECTS = {
@@ -132,7 +129,6 @@ def _get_turn_on(
 # Shared by the light of every zone and those of a single zone
 _LIGHT: dict[str, Any] = {
     "source": ARAuraSourceUniversal,
-    "update_interval": UPDATE_INTERVAL,
     # The device reports its Aura, not keyed by its MAC
     "data_fn": _get_aura,
     # Turning off any zone turns off every zone
@@ -182,7 +178,6 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="aura_night_mode",
         translation_key="aura_night_mode",
         source=ARAuraSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Aura night mode",
         # The device reports its Aura, not keyed by its MAC
         data_fn=_get_aura,

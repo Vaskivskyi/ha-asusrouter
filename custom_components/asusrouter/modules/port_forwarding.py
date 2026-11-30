@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.port_forwarding import (
@@ -16,8 +15,6 @@ from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
 from ..helpers import to_str, to_value
-
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 
 def _get_port_forwarding(data: Any) -> dict[ARPortForwardingField, Any] | None:
@@ -48,7 +45,6 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         key="port_forwarding",
         translation_key="port_forwarding",
         source=ARPortForwardingSourceUniversal,
-        update_interval=UPDATE_INTERVAL,
         unique_id_name="Port forwarding",
         # The device reports its port forwarding, not keyed by its MAC
         data_fn=_get_port_forwarding,
