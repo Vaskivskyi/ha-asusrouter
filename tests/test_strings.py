@@ -9,12 +9,32 @@ from typing import Any
 
 import pytest
 
+from custom_components.asusrouter.modules import (
+    BINARY_SENSORS,
+    BUTTONS,
+    LIGHTS,
+    SENSORS,
+    SWITCHES,
+    TRACKERS,
+    UPDATES,
+)
 from tests.helpers import COMPONENT
 
 CONST = COMPONENT / "const.py"
 STRINGS = COMPONENT / "strings.json"
 LOCALES = sorted((COMPONENT / "translations").iterdir())
 ENGLISH = COMPONENT / "translations" / "en.json"
+ICONS = COMPONENT / "icons.json"
+
+PLATFORMS: dict[str, Any] = {
+    "binary_sensor": BINARY_SENSORS,
+    "button": BUTTONS,
+    "device_tracker": TRACKERS,
+    "light": LIGHTS,
+    "sensor": SENSORS,
+    "switch": SWITCHES,
+    "update": UPDATES,
+}
 
 # `RESULT_X = "value"` / `STEP_X = "value"`
 CONSTANTS = re.compile(r'^(RESULT|STEP)_\w+ = "([^"]+)"', re.MULTILINE)
@@ -167,3 +187,36 @@ def test_locales_match_the_source(locale: Path) -> None:
     """Test that no locale offers a string the source does not have."""
 
     assert _flatten(_get_strings(locale)) <= _flatten(_get_strings())
+
+
+@pytest.mark.parametrize(
+    ("platform", "description"),
+    [
+        (platform, description)
+        for platform, descriptions in PLATFORMS.items()
+        for description in descriptions
+    ],
+    ids=lambda value: getattr(value, "key", value),
+)
+def test_entity_icons(platform: str, description: Any) -> None:
+    """Test that every entity has an icon."""
+
+    icons = json.loads(ICONS.read_text(encoding="utf-8"))
+
+    assert description.translation_key in icons["entity"][platform]
+
+
+@pytest.mark.parametrize(
+    ("platform", "description"),
+    [
+        (platform, description)
+        for platform, descriptions in PLATFORMS.items()
+        if platform != "device_tracker"
+        for description in descriptions
+    ],
+    ids=lambda value: getattr(value, "key", value),
+)
+def test_entity_names(platform: str, description: Any) -> None:
+    """Test that every named entity has a name."""
+
+    assert description.translation_key in _get_strings()["entity"][platform]

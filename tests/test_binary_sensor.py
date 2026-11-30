@@ -3,19 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import json
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 import pytest
 
 from custom_components.asusrouter import binary_sensor
-from custom_components.asusrouter.binary_sensor import (
-    ARBinarySensor,
-    async_setup_entry,
-)
-from custom_components.asusrouter.entity import ARBinarySensorDescription
+from custom_components.asusrouter.binary_sensor import ARBinarySensor
 from custom_components.asusrouter.modules import BINARY_SENSORS
-from tests.helpers import COMPONENT, DEVICE_DATA, MAC
+from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
 
 pytestmark = pytest.mark.asyncio
 
@@ -25,15 +20,7 @@ VALUE = True
 async def test_setup_entry() -> None:
     """Test that every binary sensor of the device and its nodes is added."""
 
-    entry = Mock()
-    add_entities = Mock()
-
-    with patch.object(binary_sensor, "async_setup_entities") as setup_entities:
-        await async_setup_entry(Mock(), entry, add_entities)
-
-    setup_entities.assert_called_once_with(
-        entry, BINARY_SENSORS, ARBinarySensor, add_entities
-    )
+    await assert_setup_entry(binary_sensor, BINARY_SENSORS, ARBinarySensor)
 
 
 async def test_is_on() -> None:
@@ -47,16 +34,3 @@ async def test_is_on() -> None:
 
     assert entity.is_on is VALUE
     value_fn.assert_called_once_with(DEVICE_DATA)
-
-
-@pytest.mark.parametrize("description", BINARY_SENSORS, ids=lambda d: d.key)
-async def test_binary_sensor_strings(
-    description: ARBinarySensorDescription,
-) -> None:
-    """Test that every binary sensor has a name and an icon."""
-
-    strings = json.loads((COMPONENT / "strings.json").read_text("utf-8"))
-    icons = json.loads((COMPONENT / "icons.json").read_text("utf-8"))
-
-    assert description.translation_key in strings["entity"]["binary_sensor"]
-    assert description.translation_key in icons["entity"]["binary_sensor"]

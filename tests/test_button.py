@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import json
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
 from custom_components.asusrouter import button
-from custom_components.asusrouter.button import ARButton, async_setup_entry
-from custom_components.asusrouter.entity import ARButtonDescription
+from custom_components.asusrouter.button import ARButton
 from custom_components.asusrouter.modules import BUTTONS
-from tests.helpers import COMPONENT, MAC
+from tests.helpers import MAC, assert_setup_entry
 
 pytestmark = pytest.mark.asyncio
 
@@ -20,15 +18,7 @@ pytestmark = pytest.mark.asyncio
 async def test_setup_entry() -> None:
     """Test that every button of the device is added."""
 
-    entry = Mock()
-    add_entities = Mock()
-
-    with patch.object(button, "async_setup_entities") as setup_entities:
-        await async_setup_entry(Mock(), entry, add_entities)
-
-    setup_entities.assert_called_once_with(
-        entry, BUTTONS, ARButton, add_entities
-    )
+    await assert_setup_entry(button, BUTTONS, ARButton)
 
 
 async def test_press() -> None:
@@ -77,14 +67,3 @@ async def test_no_value() -> None:
     """Test that a button reads no value from its source."""
 
     assert BUTTONS[0].value_fn({"key": "value"}) is None
-
-
-@pytest.mark.parametrize("description", BUTTONS, ids=lambda d: d.key)
-async def test_button_strings(description: ARButtonDescription) -> None:
-    """Test that every button has a name and an icon."""
-
-    strings = json.loads((COMPONENT / "strings.json").read_text("utf-8"))
-    icons = json.loads((COMPONENT / "icons.json").read_text("utf-8"))
-
-    assert description.translation_key in strings["entity"]["button"]
-    assert description.translation_key in icons["entity"]["button"]

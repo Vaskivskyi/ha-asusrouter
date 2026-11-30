@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import timedelta
-import json
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -16,9 +15,9 @@ from custom_components.asusrouter.entity import (
     ARLightDescription,
     ARToggleEntity,
 )
-from custom_components.asusrouter.light import ARLight, async_setup_entry
+from custom_components.asusrouter.light import ARLight
 from custom_components.asusrouter.modules import LIGHTS
-from tests.helpers import COMPONENT, DEVICE_DATA, MAC
+from tests.helpers import DEVICE_DATA, MAC, assert_setup_entry
 
 pytestmark = pytest.mark.asyncio
 
@@ -28,26 +27,7 @@ BRIGHTNESS = 128
 async def test_setup_entry() -> None:
     """Test that every light of the device and its nodes is added."""
 
-    entry = Mock()
-    add_entities = Mock()
-
-    with patch.object(light, "async_setup_entities") as setup_entities:
-        await async_setup_entry(Mock(), entry, add_entities)
-
-    setup_entities.assert_called_once_with(
-        entry, LIGHTS, ARLight, add_entities
-    )
-
-
-@pytest.mark.parametrize("description", LIGHTS, ids=lambda d: d.key)
-async def test_light_strings(description: ARLightDescription) -> None:
-    """Test that every light has a name and an icon."""
-
-    strings = json.loads((COMPONENT / "strings.json").read_text("utf-8"))
-    icons = json.loads((COMPONENT / "icons.json").read_text("utf-8"))
-
-    assert description.translation_key in strings["entity"]["light"]
-    assert description.translation_key in icons["entity"]["light"]
+    await assert_setup_entry(light, LIGHTS, ARLight)
 
 
 def _get_light(**kwargs: Any) -> ARLight:

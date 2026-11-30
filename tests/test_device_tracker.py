@@ -12,12 +12,9 @@ from homeassistant.helpers.device_registry import DeviceInfo
 import pytest
 
 from custom_components.asusrouter import device_tracker
-from custom_components.asusrouter.device_tracker import (
-    ARTracker,
-    async_setup_entry,
-)
+from custom_components.asusrouter.device_tracker import ARTracker
 from custom_components.asusrouter.modules import TRACKERS
-from tests.helpers import COMPONENT
+from tests.helpers import COMPONENT, assert_setup_entry
 
 pytestmark = pytest.mark.asyncio
 
@@ -34,13 +31,7 @@ CLIENT = ARClient(
 async def test_setup_entry() -> None:
     """Test that every client tracker is added."""
 
-    entry = Mock()
-    add_entities = Mock()
-
-    with patch.object(device_tracker, "async_setup_entities") as setup:
-        await async_setup_entry(Mock(), entry, add_entities)
-
-    setup.assert_called_once_with(entry, TRACKERS, ARTracker, add_entities)
+    await assert_setup_entry(device_tracker, TRACKERS, ARTracker)
 
 
 def _get_tracker(data: Any, success: bool = True) -> ARTracker:
