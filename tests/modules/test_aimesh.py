@@ -65,7 +65,7 @@ WIRED = ARAiMeshNode(
     ),
 )
 
-DESCRIPTIONS = {
+DESCRIPTIONS: dict[str, Any] = {
     description.key: description for description in (*BINARY_SENSORS, *SENSORS)
 }
 
@@ -281,21 +281,13 @@ def test_aimesh_sensor() -> None:
 def test_backhaul_link_rate_precision() -> None:
     """Test that the link rate is shown in whole Mbit/s."""
 
-    description = next(
-        description
-        for description in SENSORS
-        if description.key == "backhaul_link_rate"
-    )
-
-    assert description.suggested_display_precision == 0
+    assert DESCRIPTIONS["backhaul_link_rate"].suggested_display_precision == 0
 
 
 def test_backhaul_options() -> None:
     """Test that every known medium and wireless band is an option."""
 
-    description = next(item for item in SENSORS if item.key == "backhaul")
-
-    assert description.options == [
+    assert DESCRIPTIONS["backhaul"].options == [
         "mlo",
         "moca",
         "plc",
