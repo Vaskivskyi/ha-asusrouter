@@ -63,10 +63,10 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
     async def _async_update_data(self) -> DataT:
         """Fetch the source from the device."""
 
-        api = self.config_entry.runtime_data.bridge.api
+        bridge = self.config_entry.runtime_data.bridge
 
         try:
-            data = await api.async_fetch_data(self._source)
+            content = await bridge.async_fetch(self._source)
         except AsusRouterError as ex:
             if is_auth_error(ex):
                 # Reconnecting cannot help, requires new credentials
@@ -75,8 +75,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
                 ) from ex
             raise UpdateFailed(f"Cannot fetch `{self._source}`") from ex
 
-        # The library returns nothing when no fresh data is available
-        return self._get_content((data or {}).get(self._source))
+        return self._get_content(content)
 
     @abstractmethod
     def _get_content(self, content: Any) -> DataT:

@@ -14,6 +14,7 @@ from asusrouter.modules.aimesh import (
 )
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
+from asusrouter.modules.firmware import ARFirmwareSourceUniversal
 from asusrouter.modules.firmware.version import ARFirmware
 from asusrouter.modules.support import ARSupportType
 from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficType
@@ -36,6 +37,10 @@ from custom_components.asusrouter.const import (
     DOMAIN,
 )
 from tests.helpers import SyncPatch
+
+# Any two different sources
+SOURCE = ARTrafficInterfaceSource()
+OTHER_SOURCE = ARFirmwareSourceUniversal
 
 pytestmark = pytest.mark.asyncio
 
@@ -492,6 +497,28 @@ async def test_connection_methods(method: str) -> None:
     await getattr(bridge, method)()
 
     getattr(bridge._api, method).assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({SOURCE: {"key": "value"}}, {"key": "value"}),
+        # No fresh data
+        (None, None),
+        ({OTHER_SOURCE: {"key": "value"}}, None),
+        ({SOURCE: None}, None),
+    ],
+)
+async def test_fetch(data: Any, expected: Any) -> None:
+    """Test that only the content of the fetched source is returned."""
+
+    bridge = await _get_bridge()
+    with patch.object(
+        bridge._api, "async_fetch_data", AsyncMock(return_value=data)
+    ) as fetch:
+        assert await bridge.async_fetch(SOURCE) == expected
+
+    fetch.assert_awaited_once_with(SOURCE)
 
 
 @pytest.mark.parametrize(

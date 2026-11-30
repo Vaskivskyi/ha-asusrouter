@@ -45,7 +45,7 @@ DEVICE_DATA = {"key": "value"}
 
 
 def _get_entry(
-    fetch: Any = None,
+    content: Any = None,
     side_effect: Any = None,
     mesh: frozenset[MacAddress] = frozenset(),
     nodes: list[MacAddress] | None = None,
@@ -53,8 +53,8 @@ def _get_entry(
     """Create a config entry with a bridge mocked."""
 
     bridge = Mock()
-    bridge.api.async_fetch_data = AsyncMock(
-        return_value=fetch, side_effect=side_effect
+    bridge.async_fetch = AsyncMock(
+        return_value=content, side_effect=side_effect
     )
 
     entry = Mock()
@@ -93,26 +93,22 @@ async def test_coordinator_init() -> None:
 
 
 @pytest.mark.parametrize(
-    ("fetch", "expected"),
+    ("content", "expected"),
     [
-        ({SOURCE: {"key": "value"}}, {"key": "value"}),
+        ({"key": "value"}, {"key": "value"}),
         # No fresh data
         (None, {}),
-        ({OTHER_SOURCE: {"key": "value"}}, {}),
-        ({SOURCE: None}, {}),
     ],
 )
-async def test_update_data(fetch: Any, expected: dict[Any, Any]) -> None:
-    """Test that the coordinator keeps the content of its source only."""
+async def test_update_data(content: Any, expected: dict[Any, Any]) -> None:
+    """Test that the coordinator keeps the content of its source."""
 
-    entry = _get_entry(fetch=fetch)
+    entry = _get_entry(content=content)
     coordinator = _get_coordinator(entry)
 
     assert await coordinator._async_update_data() == expected
 
-    entry.runtime_data.bridge.api.async_fetch_data.assert_awaited_once_with(
-        SOURCE
-    )
+    entry.runtime_data.bridge.async_fetch.assert_awaited_once_with(SOURCE)
 
 
 async def test_update_data_failed() -> None:

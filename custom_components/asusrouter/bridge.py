@@ -12,6 +12,7 @@ from asusrouter.config import ARConfigKey
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
+from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.support import ARSupportType, support_available
 from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
@@ -156,18 +157,23 @@ class ARBridge:
 
         await self._api.async_close()
 
+    async def async_fetch(self, source: ARDataSource) -> Any:
+        """Fetch the content of a source, None when nothing was read."""
+
+        data = await self._api.async_fetch_data(source)
+        # The library returns nothing when no fresh data is available
+        return (data or {}).get(source)
+
     async def async_get_interfaces(self) -> frozenset[ARTrafficLink]:
         """Get the traffic links of the device's own interfaces."""
 
-        source = ARTrafficInterfaceSource()
         try:
-            data = await self._api.async_fetch_data(source)
+            content = await self.async_fetch(ARTrafficInterfaceSource())
         except AsusRouterError as ex:
             # Its traffic entities appear on the next setup
             _LOGGER.warning("Cannot read the interfaces: %s", ex)
             return frozenset()
 
-        content = (data or {}).get(source)
         return frozenset(content) if isinstance(content, dict) else frozenset()
 
     # ---------------------------
