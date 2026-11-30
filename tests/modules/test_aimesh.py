@@ -25,7 +25,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _get_aimesh_attributes,
     _get_backhaul,
     _get_backhaul_attributes,
-    _get_ip,
     _get_latest,
     _get_link_rate,
     _get_link_rate_attributes,
@@ -160,7 +159,7 @@ def test_get_backhaul_attributes(
 def test_get_ip(node: ARAiMeshNode, expected: str | None) -> None:
     """Test that the IP address is read as text."""
 
-    assert _get_ip(node) == expected
+    assert DESCRIPTIONS["ip_address"].value_fn(node) == expected
 
 
 @pytest.mark.parametrize(

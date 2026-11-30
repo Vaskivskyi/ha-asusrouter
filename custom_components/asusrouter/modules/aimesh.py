@@ -27,7 +27,7 @@ from ..entity import (
     ARSensorDescription,
     ARUpdateDescription,
 )
-from ..helpers import get_whole, to_mac, to_version
+from ..helpers import get_whole, to_mac, to_str, to_version
 
 # Every AiMesh entity is read from the topology of the router
 _MESH: dict[str, Any] = {
@@ -91,12 +91,6 @@ def _get_backhaul_attributes(node: ARAiMeshNode) -> dict[str, Any]:
     parent = None if backhaul is None else backhaul.mac_parent
 
     return {"parent": None if parent is None else to_mac(parent)}
-
-
-def _get_ip(node: ARAiMeshNode) -> str | None:
-    """Get the IP address of the node."""
-
-    return None if node.ip is None else str(node.ip)
 
 
 def _get_link_rate(node: ARAiMeshNode) -> int | None:
@@ -234,7 +228,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="ip_address",
         translation_key="ip_address",
         unique_id_name="IP address",
-        value_fn=_get_ip,
+        value_fn=lambda node: to_str(node.ip),
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         **_NODE,
