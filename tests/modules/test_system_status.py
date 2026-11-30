@@ -15,7 +15,6 @@ import pytest
 from custom_components.asusrouter.modules.system_status import (
     SENSORS,
     _get_usage,
-    _get_usage_sensor,
 )
 
 USAGE = ARMetricType.USAGE
@@ -43,17 +42,6 @@ def test_get_usage(
     assert _get_usage(data, system_type) == expected
 
 
-def test_get_usage_sensor() -> None:
-    """Test that a usage sensor reads its own component."""
-
-    description = _get_usage_sensor("ram", "RAM", ARSystemType.RAM)
-
-    assert description.key == description.translation_key == "ram"
-    assert description.unique_id_name == "RAM"
-    assert description.source is ARSystemStatusSourceUniversal
-    assert description.value_fn(DATA) == DATA[ARSystemType.RAM][USAGE]
-
-
 @pytest.mark.parametrize(
     ("key", "unique_id_name", "value"),
     [
@@ -66,7 +54,9 @@ def test_sensors(key: str, unique_id_name: str, value: Any) -> None:
 
     description = next(item for item in SENSORS if item.key == key)
 
+    assert description.translation_key == key
     assert description.unique_id_name == unique_id_name
+    assert description.source is ARSystemStatusSourceUniversal
     assert description.value_fn(DATA) == value
     assert description.entity_registry_enabled_default is False
     # Nodes report their usage through the router

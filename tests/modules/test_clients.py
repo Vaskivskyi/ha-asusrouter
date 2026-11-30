@@ -19,7 +19,7 @@ from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
 )
-from custom_components.asusrouter.helpers import get_filled
+from custom_components.asusrouter.helpers import get_filled, get_whole
 from custom_components.asusrouter.modules.clients import (
     BUTTONS,
     SENSORS,
@@ -87,11 +87,11 @@ def test_tracker() -> None:
     assert TRACKER.entity_registry_enabled_default is False
     assert TRACKER.remove_missing is False
     assert TRACKER.device_info_fn is get_client_device_info
-    assert TRACKER.data_fn is not None
+    assert TRACKER.data_fn is get_whole
     assert TRACKER.keys_fn is not None
     assert TRACKER.item_fn is not None
     assert TRACKER.unique_id_fn is not None
-    assert set(TRACKER.keys_fn(TRACKER.data_fn(data))) == {CLIENT_MAC}
+    assert set(TRACKER.keys_fn(data)) == {CLIENT_MAC}
     assert TRACKER.item_fn(data, CLIENT_MAC) is client
     assert TRACKER.unique_id_fn(CLIENT_MAC) == "aa:bb:cc:dd:ee:10"
     assert TRACKER.value_fn(client) is True
