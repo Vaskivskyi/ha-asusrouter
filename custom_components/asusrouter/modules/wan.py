@@ -77,9 +77,7 @@ def _get_address_attributes(address: ARWanAddress) -> dict[str, Any]:
 
     return {
         "dns": [str(dns) for dns in address.dns],
-        "expires": address.expires,
         "gateway": to_str(address.gateway),
-        "lease": address.lease,
         "mask": to_str(address.mask),
     }
 

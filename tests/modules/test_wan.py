@@ -227,9 +227,7 @@ def test_unit_missing(key: str) -> None:
             "192.0.2.10",
             {
                 "dns": ["192.0.2.53"],
-                "expires": 3600,
                 "gateway": "192.0.2.1",
-                "lease": 86400,
                 "mask": "255.255.255.0",
             },
         ),
@@ -238,9 +236,7 @@ def test_unit_missing(key: str) -> None:
             "198.51.100.10",
             {
                 "dns": ["198.51.100.53"],
-                "expires": 3600,
                 "gateway": "198.51.100.1",
-                "lease": 86400,
                 "mask": "255.255.255.0",
             },
         ),
@@ -250,9 +246,7 @@ def test_unit_missing(key: str) -> None:
             None,
             {
                 "dns": [],
-                "expires": None,
                 "gateway": None,
-                "lease": None,
                 "mask": None,
             },
         ),
@@ -261,9 +255,7 @@ def test_unit_missing(key: str) -> None:
             None,
             {
                 "dns": [],
-                "expires": None,
                 "gateway": None,
-                "lease": None,
                 "mask": None,
             },
         ),

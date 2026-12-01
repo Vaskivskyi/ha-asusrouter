@@ -614,14 +614,8 @@
           "dns": {
             "name": "DNS"
           },
-          "expires": {
-            "name": "Expires"
-          },
           "gateway": {
             "name": "Gateway"
-          },
-          "lease": {
-            "name": "Lease"
           },
           "mask": {
             "name": "Mask"
@@ -634,14 +628,8 @@
           "dns": {
             "name": "DNS"
           },
-          "expires": {
-            "name": "Expires"
-          },
           "gateway": {
             "name": "Gateway"
-          },
-          "lease": {
-            "name": "Lease"
           },
           "mask": {
             "name": "Mask"
@@ -654,14 +642,8 @@
           "dns": {
             "name": "DNS"
           },
-          "expires": {
-            "name": "Expires"
-          },
           "gateway": {
             "name": "Gateway"
-          },
-          "lease": {
-            "name": "Lease"
           },
           "mask": {
             "name": "Mask"
@@ -674,14 +656,8 @@
           "dns": {
             "name": "DNS"
           },
-          "expires": {
-            "name": "Expires"
-          },
           "gateway": {
             "name": "Gateway"
-          },
-          "lease": {
-            "name": "Lease"
           },
           "mask": {
             "name": "Mask"
@@ -759,12 +735,7 @@
         "name": "Parental control"
       },
       "port_forwarding": {
-        "name": "Port forwarding",
-        "state_attributes": {
-          "rules": {
-            "name": "Rules"
-          }
-        }
+        "name": "Port forwarding"
       },
       "wifi_2g1": {
         "name": "Wireless 2.4 GHz",
