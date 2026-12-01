@@ -189,7 +189,7 @@ def test_get_device_info_mesh_node(
         device_info = get_device_info(_get_hass(), _get_entry(), bridge)
 
     bridge.get_device_info.assert_called_once_with(expected)
-    assert device_info["name"] == "Name"
+    assert device_info.name == "Name"
 
 
 @pytest.mark.parametrize(
@@ -222,7 +222,7 @@ def test_get_device_info_keeps_name(
 
     assert ("name" in device_info) is not keeps
     assert ("model" in device_info) is not keeps
-    assert device_info["identifiers"] == {NODE_IDENTIFIER}
+    assert device_info.identifiers == {NODE_IDENTIFIER}
 
 
 async def test_take_over(registries: tuple[Mock, Mock]) -> None:

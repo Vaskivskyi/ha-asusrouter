@@ -30,9 +30,9 @@ def async_register_devices(
     bridge = config_entry.runtime_data.bridge
     registry = dr.async_get(hass)
 
-    device = registry.async_get_or_create(
+    device = registry.async_get_or_create_from_info(
         config_entry_id=config_entry.entry_id,
-        **get_device_info(hass, config_entry, bridge),
+        device_info=get_device_info(hass, config_entry, bridge),
     )
     for node in nodes:
         owned_device = owned.get(node.mac)
@@ -43,9 +43,9 @@ def async_register_devices(
                 owned_device.id, model=model, name=name
             )
             continue
-        registry.async_get_or_create(
+        registry.async_get_or_create_from_info(
             config_entry_id=config_entry.entry_id,
-            **bridge.get_node_device_info(node, device.id),
+            device_info=bridge.get_node_device_info(node, device.id),
         )
 
     return device
