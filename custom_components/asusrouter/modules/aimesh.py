@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from operator import attrgetter
 from typing import Any
 
@@ -24,10 +25,19 @@ from homeassistant.const import (
 
 from ..entity import (
     ARBinarySensorDescription,
+    AREventDescription,
     ARSensorDescription,
     ARUpdateDescription,
 )
-from ..helpers import get_whole, to_mac, to_str, to_version
+from ..helpers import (
+    get_connected,
+    get_disconnected,
+    get_new,
+    get_whole,
+    to_mac,
+    to_str,
+    to_version,
+)
 
 # Every AiMesh entity is read from the topology of the router
 _MESH: dict[str, Any] = {
@@ -91,6 +101,28 @@ def _get_backhaul_attributes(node: ARAiMeshNode) -> dict[str, Any]:
     parent = None if backhaul is None else backhaul.mac_parent
 
     return {"parent": None if parent is None else to_mac(parent)}
+
+
+def _get_event_attributes(node: ARAiMeshNode) -> dict[str, Any]:
+    """Get the attributes of an event of a node."""
+
+    # An alias never set by the user is reported as the node MAC
+    alias = node.alias if isinstance(node.alias, str) else None
+
+    return {
+        "mac": to_mac(node.mac),
+        "ip": to_str(node.ip),
+        "name": alias,
+        "model": node.model_display or node.model,
+    }
+
+
+def _on_nodes(
+    changes_fn: Callable[[Mapping[Any, Any], Mapping[Any, Any]], list[Any]],
+) -> Callable[[ARAiMeshTopology, ARAiMeshTopology], list[Any]]:
+    """Compare the nodes of two topologies."""
+
+    return lambda previous, current: changes_fn(previous.nodes, current.nodes)
 
 
 def _get_link_rate(node: ARAiMeshNode) -> int | None:
@@ -162,6 +194,39 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         on_device=False,
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         **_NODE,
+    ),
+)
+
+EVENTS: tuple[AREventDescription, ...] = (
+    AREventDescription(
+        key="new_node",
+        translation_key="new_node",
+        unique_id_name="New AiMesh node",
+        event_types=["new"],
+        data_fn=get_whole,
+        changes_fn=_on_nodes(get_new),
+        event_attributes_fn=_get_event_attributes,
+        **_MESH,
+    ),
+    AREventDescription(
+        key="node_connected",
+        translation_key="node_connected",
+        unique_id_name="AiMesh node connected",
+        event_types=["connected"],
+        data_fn=get_whole,
+        changes_fn=_on_nodes(get_connected),
+        event_attributes_fn=_get_event_attributes,
+        **_MESH,
+    ),
+    AREventDescription(
+        key="node_disconnected",
+        translation_key="node_disconnected",
+        unique_id_name="AiMesh node disconnected",
+        event_types=["disconnected"],
+        data_fn=get_whole,
+        changes_fn=_on_nodes(get_disconnected),
+        event_attributes_fn=_get_event_attributes,
+        **_MESH,
     ),
 )
 

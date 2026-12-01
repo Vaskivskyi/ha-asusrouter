@@ -21,7 +21,13 @@ from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
 )
-from custom_components.asusrouter.helpers import get_filled, get_whole
+from custom_components.asusrouter.helpers import (
+    get_connected,
+    get_disconnected,
+    get_filled,
+    get_new,
+    get_whole,
+)
 from custom_components.asusrouter.modules.clients import (
     BUTTONS,
     EVENTS,
@@ -111,26 +117,26 @@ def test_tracker_offline() -> None:
     assert TRACKER.ip_fn(ARClient(mac=CLIENT_MAC)) is None
 
 
-OTHER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:11")
-GONE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:12")
-
-
-def _client(mac: MacAddress, online: bool) -> ARClient:
-    """Create a client with the given state."""
-
-    return ARClient(mac=mac, online=online)
-
-
 @pytest.mark.parametrize(
-    ("description", "key", "enabled", "event_type"),
+    ("description", "key", "enabled", "event_type", "changes_fn"),
     [
-        (NEW, "New client", True, "new"),
-        (ONLINE, "Client connected", False, "connected"),
-        (OFFLINE, "Client disconnected", False, "disconnected"),
+        (NEW, "New client", True, "new", get_new),
+        (ONLINE, "Client connected", False, "connected", get_connected),
+        (
+            OFFLINE,
+            "Client disconnected",
+            False,
+            "disconnected",
+            get_disconnected,
+        ),
     ],
 )
 def test_event(
-    description: Any, key: str, enabled: bool, event_type: str
+    description: Any,
+    key: str,
+    enabled: bool,
+    event_type: str,
+    changes_fn: Any,
 ) -> None:
     """Test that every client event follows the clients of the device."""
 
@@ -138,65 +144,9 @@ def test_event(
     assert description.source is ARClientsSourceUniversal
     assert description.event_types == [event_type]
     assert description.entity_registry_enabled_default is enabled
+    assert description.changes_fn is changes_fn
     # An empty list is no proof that every client is gone
     assert description.data_fn is get_filled
-
-
-# Previous read: online, offline and gone (online) clients
-PREVIOUS = {
-    CLIENT_MAC: _client(CLIENT_MAC, online=True),
-    OTHER_MAC: _client(OTHER_MAC, online=False),
-    GONE_MAC: _client(GONE_MAC, online=True),
-}
-
-
-@pytest.mark.parametrize(
-    ("description", "current", "expected"),
-    [
-        # A client never seen before, only when online
-        (NEW, {NODE_MAC: _client(NODE_MAC, online=True)}, [NODE_MAC]),
-        (NEW, {NODE_MAC: _client(NODE_MAC, online=False)}, []),
-        # An offline client coming online is no new one
-        (NEW, {OTHER_MAC: _client(OTHER_MAC, online=True)}, []),
-        # Coming online from offline or from nowhere
-        (
-            ONLINE,
-            {
-                OTHER_MAC: _client(OTHER_MAC, online=True),
-                NODE_MAC: _client(NODE_MAC, online=True),
-            },
-            [OTHER_MAC, NODE_MAC],
-        ),
-        (ONLINE, PREVIOUS, []),
-        # Going offline or gone from the list
-        (
-            OFFLINE,
-            {CLIENT_MAC: _client(CLIENT_MAC, online=False)},
-            [CLIENT_MAC, GONE_MAC],
-        ),
-        (OFFLINE, PREVIOUS, []),
-    ],
-)
-def test_event_changes(
-    description: Any,
-    current: dict[MacAddress, ARClient],
-    expected: list[MacAddress],
-) -> None:
-    """Test that every event fires for its own changes of the clients."""
-
-    changes = description.changes_fn(PREVIOUS, current)
-
-    assert [client.mac for client in changes] == expected
-
-
-def test_event_disconnected_last_known() -> None:
-    """Test that a gone client reports its last known data."""
-
-    offline = _client(CLIENT_MAC, online=False)
-
-    changes = OFFLINE.changes_fn(PREVIOUS, {CLIENT_MAC: offline})
-
-    assert changes == [offline, PREVIOUS[GONE_MAC]]
 
 
 @pytest.mark.parametrize("description", EVENTS)
@@ -231,7 +181,7 @@ def test_event_attributes(description: Any) -> None:
 def test_event_attributes_offline() -> None:
     """Test that a client without a connection reports no connection."""
 
-    assert NEW.event_attributes_fn(_client(CLIENT_MAC, online=False)) == {
+    assert NEW.event_attributes_fn(ARClient(mac=CLIENT_MAC)) == {
         "mac": "aa:bb:cc:dd:ee:10",
         "ip": None,
         "name": None,

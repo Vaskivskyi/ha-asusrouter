@@ -18,14 +18,21 @@ from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress
 import pytest
 
-from custom_components.asusrouter.helpers import get_whole
+from custom_components.asusrouter.helpers import (
+    get_connected,
+    get_disconnected,
+    get_new,
+    get_whole,
+)
 from custom_components.asusrouter.modules.aimesh import (
     BINARY_SENSORS,
+    EVENTS,
     SENSORS,
     UPDATES,
     _get_aimesh_attributes,
     _get_backhaul,
     _get_backhaul_attributes,
+    _get_event_attributes,
     _get_latest,
     _get_link_rate,
     _get_link_rate_attributes,
@@ -34,6 +41,7 @@ from custom_components.asusrouter.modules.aimesh import (
     _has_link_rate,
     _has_rssi,
     _is_online,
+    _on_nodes,
 )
 
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -85,7 +93,7 @@ def _get_backhaul_node(
 @pytest.mark.parametrize("serves_mesh", [True, False])
 @pytest.mark.parametrize(
     "description",
-    [*BINARY_SENSORS, *SENSORS, *UPDATES],
+    [*BINARY_SENSORS, *EVENTS, *SENSORS, *UPDATES],
     ids=lambda description: description.key,
 )
 def test_supported(description: Any, serves_mesh: bool) -> None:
@@ -377,3 +385,90 @@ def test_firmware_update() -> None:
     assert description.covers_mesh is False
     assert description.node_source is not None
     assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
+
+
+@pytest.mark.parametrize(
+    ("description", "key", "event_type"),
+    [
+        (EVENTS[0], "New AiMesh node", "new"),
+        (EVENTS[1], "AiMesh node connected", "connected"),
+        (EVENTS[2], "AiMesh node disconnected", "disconnected"),
+    ],
+)
+def test_event(description: Any, key: str, event_type: str) -> None:
+    """Test that every node event follows the topology, enabled."""
+
+    assert description.unique_id_name == key
+    assert description.source is ARAiMeshSourceUniversal
+    assert description.event_types == [event_type]
+    assert description.entity_registry_enabled_default is True
+    assert description.data_fn is get_whole
+    # Only on the device reading the topology, never per node
+    assert description.on_device is True
+    assert description.node_source is None
+
+
+@pytest.mark.parametrize(
+    ("description", "changes_fn"),
+    [
+        (EVENTS[0], get_new),
+        (EVENTS[1], get_connected),
+        (EVENTS[2], get_disconnected),
+    ],
+)
+def test_event_changes(description: Any, changes_fn: Any) -> None:
+    """Test that every node event compares the nodes of the topologies."""
+
+    offline = ARAiMeshNode(mac=NODE_MAC, online=False)
+    previous = ARAiMeshTopology(nodes={ROUTER_MAC: ROUTER, NODE_MAC: NODE})
+    current = ARAiMeshTopology(nodes={ROUTER_MAC: ROUTER, NODE_MAC: offline})
+
+    assert description.changes_fn(previous, current) == changes_fn(
+        previous.nodes, current.nodes
+    )
+    assert description.changes_fn(current, previous) == changes_fn(
+        current.nodes, previous.nodes
+    )
+
+
+def test_on_nodes() -> None:
+    """Test that the nodes of both topologies are compared."""
+
+    changes_fn = Mock(return_value=[NODE])
+    previous = ARAiMeshTopology(nodes={ROUTER_MAC: ROUTER})
+    current = ARAiMeshTopology(nodes={ROUTER_MAC: ROUTER, NODE_MAC: NODE})
+
+    assert _on_nodes(changes_fn)(previous, current) == [NODE]
+    changes_fn.assert_called_once_with(previous.nodes, current.nodes)
+
+
+def test_get_event_attributes() -> None:
+    """Test that a node event reports the node, its friendliest model."""
+
+    node = ARAiMeshNode(
+        mac=NODE_MAC,
+        alias="Living room",
+        model="RT-AX88U",
+        model_display="RT-AX88U Pro",
+        ip=IpAddress.from_value("192.0.2.2"),
+    )
+
+    assert _get_event_attributes(node) == {
+        "mac": "aa:bb:cc:dd:ee:02",
+        "ip": "192.0.2.2",
+        "name": "Living room",
+        "model": "RT-AX88U Pro",
+    }
+
+
+def test_get_event_attributes_unset() -> None:
+    """Test that an alias never set by the user is no name."""
+
+    node = ARAiMeshNode(mac=NODE_MAC, alias=NODE_MAC, model="RT-AX88U")
+
+    assert _get_event_attributes(node) == {
+        "mac": "aa:bb:cc:dd:ee:02",
+        "ip": None,
+        "name": None,
+        "model": "RT-AX88U",
+    }

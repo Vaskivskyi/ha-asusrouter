@@ -13,8 +13,11 @@ import pytest
 
 from custom_components.asusrouter.const import DOMAIN
 from custom_components.asusrouter.helpers import (
+    get_connected,
+    get_disconnected,
     get_filled,
     get_item,
+    get_new,
     get_whole,
     is_client_device,
     to_identifier,
@@ -192,3 +195,51 @@ def test_is_client_device(
     """Test that a device without an identifier of ours is a client."""
 
     assert is_client_device(Mock(identifiers=identifiers)) is expected
+
+
+def _item(online: bool) -> Mock:
+    """Create an item reported online or offline."""
+
+    return Mock(online=online)
+
+
+# Previous read: online, offline and gone (online) items
+ONLINE = _item(online=True)
+OFFLINE = _item(online=False)
+GONE = _item(online=True)
+PREVIOUS = {"online": ONLINE, "offline": OFFLINE, "gone": GONE}
+
+
+def test_get_new() -> None:
+    """Test that only an online item absent before is new."""
+
+    added = _item(online=True)
+    current = {
+        **PREVIOUS,
+        "offline": _item(online=True),
+        "added": added,
+        "added_offline": _item(online=False),
+    }
+
+    assert get_new(PREVIOUS, current) == [added]
+
+
+def test_get_connected() -> None:
+    """Test that an item coming online from offline or absent is connected."""
+
+    back = _item(online=True)
+    added = _item(online=True)
+    current = {**PREVIOUS, "offline": back, "added": added}
+
+    assert get_connected(PREVIOUS, current) == [back, added]
+    assert get_connected(PREVIOUS, PREVIOUS) == []
+
+
+def test_get_disconnected() -> None:
+    """Test that an item going offline or gone reports its latest data."""
+
+    gone_offline = _item(online=False)
+    current = {"online": gone_offline, "offline": OFFLINE}
+
+    assert get_disconnected(PREVIOUS, current) == [gone_offline, GONE]
+    assert get_disconnected(PREVIOUS, PREVIOUS) == []
