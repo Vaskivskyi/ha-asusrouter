@@ -12,6 +12,7 @@ import pytest
 from custom_components.asusrouter.modules import (
     BINARY_SENSORS,
     BUTTONS,
+    EVENTS,
     LIGHTS,
     SENSORS,
     SWITCHES,
@@ -30,6 +31,7 @@ PLATFORMS: dict[str, Any] = {
     "binary_sensor": BINARY_SENSORS,
     "button": BUTTONS,
     "device_tracker": TRACKERS,
+    "event": EVENTS,
     "light": LIGHTS,
     "sensor": SENSORS,
     "switch": SWITCHES,

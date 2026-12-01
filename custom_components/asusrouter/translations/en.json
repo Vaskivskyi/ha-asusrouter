@@ -213,6 +213,101 @@
         "name": "Restart wireless"
       }
     },
+    "event": {
+      "client_connected": {
+        "name": "Client connected",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connected since"
+          },
+          "connection_type": {
+            "name": "Connection type"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Connected"
+            }
+          },
+          "guest": {
+            "name": "Guest"
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "name": {
+            "name": "Name"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Client disconnected",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connected since"
+          },
+          "connection_type": {
+            "name": "Connection type"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Disconnected"
+            }
+          },
+          "guest": {
+            "name": "Guest"
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "name": {
+            "name": "Name"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      },
+      "new_client": {
+        "name": "New client",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connected since"
+          },
+          "connection_type": {
+            "name": "Connection type"
+          },
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          },
+          "guest": {
+            "name": "Guest"
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "name": {
+            "name": "Name"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      }
+    },
     "light": {
       "aura": {
         "name": "Aura",
