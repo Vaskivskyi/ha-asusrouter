@@ -15,6 +15,7 @@ from asusrouter.modules.aimesh import (
     ARAiMeshSource,
     ARAiMeshTopology,
 )
+from asusrouter.modules.clients import ARClientsCount, ARClientsCountSource
 from asusrouter.modules.source import ARDataSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant
@@ -120,9 +121,26 @@ class ARTopologyCoordinator(ARCoordinator[ARAiMeshTopology]):
         return self.data.nodes.get(mac)
 
 
+class ARClientsCountCoordinator(ARCoordinator[ARClientsCount]):
+    """Coordinator of the connected clients counts."""
+
+    def _get_content(self, content: Any) -> ARClientsCount:
+        """Get the counts, empty when nothing was fetched."""
+
+        if isinstance(content, ARClientsCount):
+            return content
+        return ARClientsCount()
+
+    def get_device(self, mac: MacAddress) -> int | None:
+        """Get the clients count of the device with the given MAC."""
+
+        return self.data.nodes.get(mac)
+
+
 # Sources whose content is not a state dict
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
     ARAiMeshSource: ARTopologyCoordinator,
+    ARClientsCountSource: ARClientsCountCoordinator,
 }
 
 

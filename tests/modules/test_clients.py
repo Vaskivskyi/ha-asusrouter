@@ -9,11 +9,13 @@ from unittest.mock import Mock
 from asusrouter.modules.clients import (
     ARClient,
     ARClientConnection,
+    ARClientsCount,
     ARClientsCountSourceUniversal,
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
 from asusrouter.tools.identifiers import IpAddress, MacAddress
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
 import pytest
 
@@ -40,13 +42,16 @@ NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 COUNT = 3
 (CLEAN_UP,) = BUTTONS
 NEW, ONLINE, OFFLINE = EVENTS
-CONNECTED, NODE_CONNECTED, ROUTER_CONNECTED = SENSORS
+CONNECTED, GUEST, LATEST, NODE_CONNECTED, ROUTER_CONNECTED = SENSORS
+SINCE = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
+LATER = datetime(2026, 12, 1, 11, 0, tzinfo=UTC)
 (TRACKER,) = TRACKERS
 
 
 @pytest.mark.parametrize("serves_itself", [True, False])
 @pytest.mark.parametrize(
-    "description", [CLEAN_UP, NEW, ONLINE, OFFLINE, CONNECTED, TRACKER]
+    "description",
+    [CLEAN_UP, NEW, ONLINE, OFFLINE, CONNECTED, GUEST, LATEST, TRACKER],
 )
 def test_supported(description: Any, serves_itself: bool) -> None:
     """Test that every client entity is served by its device only."""
@@ -68,21 +73,82 @@ def test_clean_up() -> None:
 
 
 @pytest.mark.parametrize(
-    ("data", "expected"),
-    [({NODE_MAC: 3, CLIENT_MAC: 4}, 7), ({NODE_MAC: 0}, 0)],
+    ("nodes", "expected"),
+    [({NODE_MAC: 3, CLIENT_MAC: 4}, 7), ({NODE_MAC: 0}, 0), ({}, None)],
 )
-def test_connected_devices(data: dict[MacAddress, int], expected: int) -> None:
-    """Test that the clients of every node are added up."""
+def test_connected_devices(
+    nodes: dict[MacAddress, int], expected: int | None
+) -> None:
+    """Test that the total of every node is reported."""
 
     assert CONNECTED.unique_id_name == "Connected Devices"
     assert CONNECTED.source is ARClientsCountSourceUniversal
-    assert CONNECTED.value_fn(data) == expected
+    assert CONNECTED.data_fn is get_whole
+    assert CONNECTED.value_fn(ARClientsCount(nodes=nodes)) == expected
 
 
-def test_connected_devices_unread() -> None:
-    """Test that nothing is counted before the clients are read."""
+def _get_client(
+    mac: str, *, online: bool = True, guest: bool = False, since: Any = None
+) -> ARClient:
+    """Get a client connected at the given time."""
 
-    assert CONNECTED.data_fn is get_filled
+    return ARClient(
+        mac=MacAddress.from_value(mac),
+        online=online,
+        connection=ARClientConnection(guest=guest, connected_since=since),
+    )
+
+
+@pytest.mark.parametrize(
+    ("description", "unique_id_name"),
+    [
+        (GUEST, "Connected GuestNetwork Devices"),
+        (LATEST, "Latest Connected"),
+    ],
+)
+def test_summary_sensor(description: Any, unique_id_name: str) -> None:
+    """Test that the client list summary sensors are disabled."""
+
+    assert description.unique_id_name == unique_id_name
+    assert description.source is ARClientsSourceUniversal
+    assert description.data_fn is get_filled
+    assert description.entity_registry_enabled_default is False
+    assert description.entity_category is EntityCategory.DIAGNOSTIC
+
+
+def test_guest_connected_devices() -> None:
+    """Test that only the online guests are counted."""
+
+    clients = [
+        _get_client("AA:BB:CC:DD:EE:10", guest=True),
+        _get_client("AA:BB:CC:DD:EE:11", guest=True, online=False),
+        _get_client("AA:BB:CC:DD:EE:12"),
+    ]
+
+    assert GUEST.value_fn({c.mac: c for c in clients}) == 1
+
+
+@pytest.mark.parametrize(
+    ("clients", "expected"),
+    [
+        (
+            [
+                _get_client("AA:BB:CC:DD:EE:10", since=SINCE),
+                _get_client("AA:BB:CC:DD:EE:11", since=LATER),
+            ],
+            LATER,
+        ),
+        ([_get_client("AA:BB:CC:DD:EE:10")], None),
+        ([], None),
+    ],
+)
+def test_latest_connected(
+    clients: list[ARClient], expected: datetime | None
+) -> None:
+    """Test that the latest connection time is the state."""
+
+    assert LATEST.device_class is SensorDeviceClass.TIMESTAMP
+    assert LATEST.value_fn({c.mac: c for c in clients}) == expected
 
 
 @pytest.mark.parametrize("serves_mesh", [True, False])

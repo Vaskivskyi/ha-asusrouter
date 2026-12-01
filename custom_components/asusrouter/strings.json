@@ -466,8 +466,14 @@
       "dsl_datarate_up": {
         "name": "DSL data rate up"
       },
+      "guest_connected_devices": {
+        "name": "Connected guest devices"
+      },
       "ip_address": {
         "name": "IP address"
+      },
+      "latest_connected": {
+        "name": "Latest connected"
       },
       "load_average_1": {
         "name": "Load average (1 min)"

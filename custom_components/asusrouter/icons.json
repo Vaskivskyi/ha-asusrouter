@@ -131,8 +131,14 @@
       "dsl_datarate_up": {
         "default": "mdi:upload-network-outline"
       },
+      "guest_connected_devices": {
+        "default": "mdi:account-multiple"
+      },
       "ip_address": {
         "default": "mdi:ip-network"
+      },
+      "latest_connected": {
+        "default": "mdi:clock-plus-outline"
       },
       "load_average_1": {
         "default": "mdi:cpu-32-bit"
