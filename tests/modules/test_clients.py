@@ -37,9 +37,10 @@ from custom_components.asusrouter.modules.clients import (
 
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
+COUNT = 3
 (CLEAN_UP,) = BUTTONS
 NEW, ONLINE, OFFLINE = EVENTS
-(CONNECTED,) = SENSORS
+CONNECTED, NODE_CONNECTED, ROUTER_CONNECTED = SENSORS
 (TRACKER,) = TRACKERS
 
 
@@ -82,6 +83,50 @@ def test_connected_devices_unread() -> None:
     """Test that nothing is counted before the clients are read."""
 
     assert CONNECTED.data_fn is get_filled
+
+
+@pytest.mark.parametrize("serves_mesh", [True, False])
+@pytest.mark.parametrize("description", [NODE_CONNECTED, ROUTER_CONNECTED])
+def test_own_connected_devices_supported(
+    description: Any, serves_mesh: bool
+) -> None:
+    """Test that the clients of each device are counted only with AiMesh."""
+
+    bridge = Mock(serves_mesh=serves_mesh)
+
+    assert description.supported_fn(bridge) is serves_mesh
+
+
+@pytest.mark.parametrize("description", [NODE_CONNECTED, ROUTER_CONNECTED])
+def test_own_connected_devices(description: Any) -> None:
+    """Test that a device reports the count of its own clients."""
+
+    assert description.translation_key == "connected_devices"
+    assert description.source is ARClientsCountSourceUniversal
+    # The count of the device is read from the counts of every node
+    assert description.data_fn is None
+    assert description.value_fn(COUNT) == COUNT
+
+
+def test_node_connected_devices() -> None:
+    """Test that the router serves the count of every node."""
+
+    assert NODE_CONNECTED.unique_id_name == "Connected Devices"
+    assert NODE_CONNECTED.on_device is False
+    assert NODE_CONNECTED.covers_mesh is True
+    assert NODE_CONNECTED.node_source is not None
+    assert (
+        NODE_CONNECTED.node_source(NODE_MAC) is ARClientsCountSourceUniversal
+    )
+
+
+def test_router_connected_devices() -> None:
+    """Test that the router counts its own clients apart from the total."""
+
+    assert ROUTER_CONNECTED.unique_id_name == "Own Connected Devices"
+    assert ROUTER_CONNECTED.on_device is True
+    assert ROUTER_CONNECTED.node_source is None
+    assert CONNECTED.translation_key == "total_connected_devices"
 
 
 def test_tracker() -> None:

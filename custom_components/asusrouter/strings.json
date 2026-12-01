@@ -557,6 +557,9 @@
       "temperature_radio_6g2": {
         "name": "Temperature 6 GHz-2"
       },
+      "total_connected_devices": {
+        "name": "Total connected devices"
+      },
       "traffic_phy_rx_speed": {
         "name": "{link} PHY download rate"
       },
