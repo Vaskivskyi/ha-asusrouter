@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from operator import attrgetter
 from typing import Any
 
@@ -10,9 +11,10 @@ from asusrouter.modules.clients import (
     ARClientConnection,
     ARClientsCountSourceUniversal,
     ARClientsSourceUniversal,
+    summarize_clients,
 )
 from asusrouter.modules.common.connection import ARConnectionType
-from homeassistant.components.sensor import SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 
 from ..clients import async_clean_up_clients, get_client_device_info
@@ -57,6 +59,21 @@ def _get_event_attributes(client: ARClient) -> dict[str, Any]:
         "guest": connection.guest,
         "connected_since": connection.connected_since,
     }
+
+
+def _get_guest(clients: dict[Any, ARClient]) -> int:
+    """Get the number of online guest clients."""
+
+    return summarize_clients(clients).guest
+
+
+def _get_latest(clients: dict[Any, ARClient]) -> datetime | None:
+    """Get when the latest connected client connected."""
+
+    latest = summarize_clients(clients).latest
+    if latest is None or latest.connection is None:
+        return None
+    return latest.connection.connected_since
 
 
 BUTTONS: tuple[ARButtonDescription, ...] = (
@@ -129,11 +146,35 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         source=ARClientsCountSourceUniversal,
         unique_id_name="Connected Devices",
         # The device reports the clients of every node it serves
-        data_fn=get_filled,
-        value_fn=lambda counts: sum(counts.values()),
+        data_fn=get_whole,
+        value_fn=attrgetter("total"),
         supported_fn=attrgetter("serves_itself"),
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    ARSensorDescription(
+        key="guest_connected_devices",
+        translation_key="guest_connected_devices",
+        source=ARClientsSourceUniversal,
+        unique_id_name="Connected GuestNetwork Devices",
+        data_fn=get_filled,
+        value_fn=_get_guest,
+        supported_fn=attrgetter("serves_itself"),
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    ARSensorDescription(
+        key="latest_connected",
+        translation_key="latest_connected",
+        source=ARClientsSourceUniversal,
+        unique_id_name="Latest Connected",
+        data_fn=get_filled,
+        value_fn=_get_latest,
+        supported_fn=attrgetter("serves_itself"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     ARSensorDescription(
         key="node_connected_devices",

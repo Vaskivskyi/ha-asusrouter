@@ -13,6 +13,10 @@ from asusrouter.modules.aimesh import (
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
 )
+from asusrouter.modules.clients import (
+    ARClientsCount,
+    ARClientsCountSourceUniversal,
+)
 from asusrouter.modules.endpoint.error import ARAccessError
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
@@ -25,6 +29,7 @@ import pytest
 
 from custom_components.asusrouter import ARRuntimeData
 from custom_components.asusrouter.coordinator import (
+    ARClientsCountCoordinator,
     ARCoordinator,
     ARStateCoordinator,
     ARTopologyCoordinator,
@@ -34,6 +39,7 @@ from custom_components.asusrouter.coordinator import (
 )
 from tests.helpers import DEVICE_DATA, access_error
 
+COUNT = 3
 INTERVAL = timedelta(seconds=30)
 SHORT_INTERVAL = timedelta(seconds=10)
 SOURCE = ARSystemStatusSourceUniversal
@@ -170,6 +176,39 @@ def test_topology_get_device() -> None:
     coordinator.data = _get_topology(NODE_MAC)
 
     assert coordinator.get_device(NODE_MAC) is coordinator.data.nodes[NODE_MAC]
+    assert coordinator.get_device(OTHER_MAC) is None
+
+
+def _get_count_coordinator() -> ARClientsCountCoordinator:
+    """Get a clients count coordinator."""
+
+    return ARClientsCountCoordinator(
+        Mock(), _get_entry(), ARClientsCountSourceUniversal, INTERVAL
+    )
+
+
+def test_count_content() -> None:
+    """Test that the fetched counts are the coordinator data."""
+
+    counts = ARClientsCount(nodes={NODE_MAC: COUNT})
+
+    assert _get_count_coordinator()._get_content(counts) is counts
+
+
+@pytest.mark.parametrize("content", [None, {}])
+def test_count_content_empty(content: Any) -> None:
+    """Test that a read with no counts reports no node."""
+
+    assert _get_count_coordinator()._get_content(content) == ARClientsCount()
+
+
+def test_count_get_device() -> None:
+    """Test that the count of a device is read by its MAC."""
+
+    coordinator = _get_count_coordinator()
+    coordinator.data = ARClientsCount(nodes={NODE_MAC: COUNT})
+
+    assert coordinator.get_device(NODE_MAC) == COUNT
     assert coordinator.get_device(OTHER_MAC) is None
 
 
@@ -390,6 +429,19 @@ async def test_setup_coordinators_topology() -> None:
     assert isinstance(coordinators[SOURCE], ARStateCoordinator)
     assert isinstance(
         coordinators[ARAiMeshSourceUniversal], ARTopologyCoordinator
+    )
+
+
+async def test_setup_coordinators_count() -> None:
+    """Test that the clients counts get their own coordinator type."""
+
+    coordinators, _ = await _async_setup(
+        _get_entry(),
+        [_get_description(source=ARClientsCountSourceUniversal)],
+    )
+
+    assert isinstance(
+        coordinators[ARClientsCountSourceUniversal], ARClientsCountCoordinator
     )
 
 
