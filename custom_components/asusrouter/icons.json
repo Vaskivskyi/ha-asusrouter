@@ -182,6 +182,9 @@
       "temperature_radio_6g2": {
         "default": "mdi:thermometer"
       },
+      "total_connected_devices": {
+        "default": "mdi:devices"
+      },
       "traffic_phy_rx_speed": {
         "default": "mdi:download-network-outline"
       },

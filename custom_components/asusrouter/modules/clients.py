@@ -111,10 +111,21 @@ EVENTS: tuple[AREventDescription, ...] = (
     ),
 )
 
+# The clients of a single device, read from the counts of every node
+_OWN: dict[str, Any] = {
+    "translation_key": "connected_devices",
+    "source": ARClientsCountSourceUniversal,
+    "value_fn": lambda count: count,
+    # Without AiMesh the total covers the device alone
+    "supported_fn": attrgetter("serves_mesh"),
+    "state_class": SensorStateClass.MEASUREMENT,
+    "entity_category": EntityCategory.DIAGNOSTIC,
+}
+
 SENSORS: tuple[ARSensorDescription, ...] = (
     ARSensorDescription(
         key="connected_devices",
-        translation_key="connected_devices",
+        translation_key="total_connected_devices",
         source=ARClientsCountSourceUniversal,
         unique_id_name="Connected Devices",
         # The device reports the clients of every node it serves
@@ -123,6 +134,21 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         supported_fn=attrgetter("serves_itself"),
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    ARSensorDescription(
+        key="node_connected_devices",
+        # The same entity a node had from its own entry
+        unique_id_name="Connected Devices",
+        on_device=False,
+        node_source=lambda _: ARClientsCountSourceUniversal,
+        covers_mesh=True,
+        **_OWN,
+    ),
+    ARSensorDescription(
+        key="router_connected_devices",
+        # The total keeps the unique_id of the device
+        unique_id_name="Own Connected Devices",
+        **_OWN,
     ),
 )
 
