@@ -208,6 +208,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *aimesh.SENSORS,
         *aimesh.UPDATES,
         *clients.BUTTONS,
+        *clients.EVENTS,
         *clients.SENSORS,
         *clients.TRACKERS,
         *ddns.BINARY_SENSORS,

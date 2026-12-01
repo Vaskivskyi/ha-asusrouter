@@ -63,6 +63,17 @@
         }
       }
     },
+    "event": {
+      "client_connected": {
+        "default": "mdi:lan-connect"
+      },
+      "client_disconnected": {
+        "default": "mdi:lan-disconnect"
+      },
+      "new_client": {
+        "default": "mdi:new-box"
+      }
+    },
     "light": {
       "aura": {
         "default": "mdi:led-strip-variant-off",

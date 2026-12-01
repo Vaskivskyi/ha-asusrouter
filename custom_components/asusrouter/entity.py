@@ -16,6 +16,7 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.components.button import ButtonEntityDescription
 from homeassistant.components.device_tracker import ScannerEntityDescription
+from homeassistant.components.event import EventEntityDescription
 from homeassistant.components.light import LightEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
@@ -112,6 +113,18 @@ class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
     action_fn: Callable[[], ARAction] | None = None
     # Runs in Home Assistant instead of an action on the device
     press_fn: Callable[[HomeAssistant, ARConfigEntry], None] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class AREventDescription(AREntityDescription, EventEntityDescription):
+    """AsusRouter event description, one event type each."""
+
+    # An event has no state, it fires on changes between two reads
+    value_fn: Callable[[Any], Any] = lambda _: None
+    # Gets the items which changed from the previous data to the current one
+    changes_fn: Callable[[Any, Any], Iterable[Any]]
+    # Reads the attributes of the event of an item
+    event_attributes_fn: Callable[[Any], dict[str, Any]]
 
 
 @dataclass(frozen=True, kw_only=True)

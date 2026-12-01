@@ -6,6 +6,7 @@ from ..entity import (
     ARBinarySensorDescription,
     ARButtonDescription,
     AREntityDescription,
+    AREventDescription,
     ARLightDescription,
     ARSensorDescription,
     ARSwitchDescription,
@@ -45,6 +46,7 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
     *clients.BUTTONS,
     *service.BUTTONS,
 )
+EVENTS: tuple[AREventDescription, ...] = (*clients.EVENTS,)
 LIGHTS: tuple[ARLightDescription, ...] = (*aura.LIGHTS, *led.LIGHTS)
 SENSORS: tuple[ARSensorDescription, ...] = (
     *aimesh.SENSORS,
@@ -77,6 +79,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
 DESCRIPTIONS: tuple[AREntityDescription, ...] = (
     *BINARY_SENSORS,
     *BUTTONS,
+    *EVENTS,
     *LIGHTS,
     *SENSORS,
     *SWITCHES,
