@@ -9,10 +9,8 @@ from asusrouter.modules.port_forwarding import (
     ARPortForwardingAction,
     ARPortForwardingCommand,
     ARPortForwardingField,
-    ARPortForwardingProtocol,
     ARPortForwardingSourceUniversal,
 )
-from asusrouter.tools.identifiers import IpAddress
 from homeassistant.const import EntityCategory
 import pytest
 
@@ -21,23 +19,8 @@ from custom_components.asusrouter.modules.port_forwarding import SWITCHES
 
 DESCRIPTION = SWITCHES[0]
 
-RULE: dict[ARPortForwardingField, Any] = {
-    ARPortForwardingField.EXTERNAL_PORT: "8080",
-    ARPortForwardingField.INTERNAL_IP: IpAddress.from_value("192.168.1.10"),
-    ARPortForwardingField.INTERNAL_PORT: "80",
-    ARPortForwardingField.NAME: "Web",
-    ARPortForwardingField.PROTOCOL: ARPortForwardingProtocol.TCP,
-    ARPortForwardingField.WAN_UNIT: 0,
-}
-OTHER_RULE: dict[ARPortForwardingField, Any] = {
-    ARPortForwardingField.INTERNAL_IP: IpAddress.from_value("192.168.1.11"),
-    ARPortForwardingField.PROTOCOL: ARPortForwardingProtocol.OTHER,
-    ARPortForwardingField.PROTOCOL_NUMBER: 47,
-    ARPortForwardingField.WAN_UNIT: 1,
-}
 DATA: dict[ARPortForwardingField, Any] = {
     ARPortForwardingField.STATE: True,
-    ARPortForwardingField.RULES: [RULE, OTHER_RULE],
 }
 
 
@@ -84,47 +67,7 @@ def test_action(state: bool) -> None:
     )
 
 
-def test_attributes() -> None:
-    """Test that the port forwarding reports every rule."""
+def test_no_attributes() -> None:
+    """Test that the port forwarding lists no rules."""
 
-    assert DESCRIPTION.attributes_fn is not None
-    assert DESCRIPTION.attributes_fn(DATA) == {
-        "rules": [
-            {
-                "external_port": "8080",
-                "internal_ip": "192.168.1.10",
-                "internal_port": "80",
-                "name": "Web",
-                "protocol": "TCP",
-                "protocol_number": None,
-                "source_ip": None,
-                "wan_unit": 0,
-            },
-            {
-                "external_port": None,
-                "internal_ip": "192.168.1.11",
-                "internal_port": None,
-                "name": None,
-                "protocol": "OTHER",
-                "protocol_number": 47,
-                "source_ip": None,
-                "wan_unit": 1,
-            },
-        ]
-    }
-
-
-def test_attributes_unknown() -> None:
-    """Test that an unknown protocol and a missing rule list report nothing."""
-
-    unknown = {
-        ARPortForwardingField.PROTOCOL: ARPortForwardingProtocol.UNKNOWN
-    }
-    data = {ARPortForwardingField.RULES: [unknown]}
-
-    assert DESCRIPTION.attributes_fn is not None
-    rules = DESCRIPTION.attributes_fn(data)["rules"]
-    assert rules[0]["protocol"] is None
-    assert DESCRIPTION.attributes_fn({ARPortForwardingField.STATE: True}) == {
-        "rules": []
-    }
+    assert DESCRIPTION.attributes_fn is None
