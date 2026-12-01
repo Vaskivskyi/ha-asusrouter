@@ -306,6 +306,72 @@
             "name": "Node"
           }
         }
+      },
+      "new_node": {
+        "name": "New AiMesh node",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Name"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "AiMesh node connected",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Connected"
+            }
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Name"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "AiMesh node disconnected",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Disconnected"
+            }
+          },
+          "ip": {
+            "name": "IP address"
+          },
+          "mac": {
+            "name": "MAC address"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Name"
+          }
+        }
       }
     },
     "light": {

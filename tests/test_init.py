@@ -205,6 +205,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
     # Nothing of the AiMesh is set up, nor of a router or its networks
     excluded = [
         *aimesh.BINARY_SENSORS,
+        *aimesh.EVENTS,
         *aimesh.SENSORS,
         *aimesh.UPDATES,
         *clients.BUTTONS,

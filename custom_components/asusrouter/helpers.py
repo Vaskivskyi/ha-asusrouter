@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import Enum, StrEnum
 import re
 from typing import Any
@@ -40,6 +41,48 @@ def get_whole(data: Any) -> Any:
     """Get the whole data of a source not keyed by the device MAC."""
 
     return data
+
+
+def _is_online(item: Any) -> bool:
+    """Check whether an item is reported online, False when missing."""
+
+    return item is not None and bool(item.online)
+
+
+def get_new(
+    previous: Mapping[Any, Any], current: Mapping[Any, Any]
+) -> list[Any]:
+    """Get the items online and absent from the previous read."""
+
+    return [
+        item
+        for key, item in current.items()
+        if key not in previous and item.online
+    ]
+
+
+def get_connected(
+    previous: Mapping[Any, Any], current: Mapping[Any, Any]
+) -> list[Any]:
+    """Get the items which came online, from offline or absent."""
+
+    return [
+        item
+        for key, item in current.items()
+        if item.online and not _is_online(previous.get(key))
+    ]
+
+
+def get_disconnected(
+    previous: Mapping[Any, Any], current: Mapping[Any, Any]
+) -> list[Any]:
+    """Get the items which went offline, the last known one when gone."""
+
+    return [
+        current.get(key, item)
+        for key, item in previous.items()
+        if item.online and not _is_online(current.get(key))
+    ]
 
 
 def to_identifier(mac: MacAddress) -> tuple[str, str]:

@@ -72,6 +72,15 @@
       },
       "new_client": {
         "default": "mdi:new-box"
+      },
+      "new_node": {
+        "default": "mdi:access-point-plus"
+      },
+      "node_connected": {
+        "default": "mdi:access-point-check"
+      },
+      "node_disconnected": {
+        "default": "mdi:access-point-off"
       }
     },
     "light": {

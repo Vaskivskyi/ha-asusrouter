@@ -12,7 +12,6 @@ from asusrouter.modules.clients import (
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
-from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 
@@ -23,7 +22,16 @@ from ..entity import (
     ARSensorDescription,
     ARTrackerDescription,
 )
-from ..helpers import get_filled, get_whole, to_mac, to_option, to_str
+from ..helpers import (
+    get_connected,
+    get_disconnected,
+    get_filled,
+    get_new,
+    get_whole,
+    to_mac,
+    to_option,
+    to_str,
+)
 
 
 def _get_ip(client: ARClient) -> str | None:
@@ -31,48 +39,6 @@ def _get_ip(client: ARClient) -> str | None:
 
     connection = client.connection
     return None if connection is None else to_str(connection.ip)
-
-
-def _is_online(client: ARClient | None) -> bool:
-    """Check whether a client is reported online."""
-
-    return client is not None and client.online
-
-
-def _get_new(
-    previous: dict[MacAddress, ARClient], current: dict[MacAddress, ARClient]
-) -> list[ARClient]:
-    """Get the clients online for the first time."""
-
-    return [
-        client
-        for mac, client in current.items()
-        if mac not in previous and client.online
-    ]
-
-
-def _get_connected(
-    previous: dict[MacAddress, ARClient], current: dict[MacAddress, ARClient]
-) -> list[ARClient]:
-    """Get the clients which came online."""
-
-    return [
-        client
-        for mac, client in current.items()
-        if client.online and not _is_online(previous.get(mac))
-    ]
-
-
-def _get_disconnected(
-    previous: dict[MacAddress, ARClient], current: dict[MacAddress, ARClient]
-) -> list[ARClient]:
-    """Get the clients which went offline, the last known one when gone."""
-
-    return [
-        current.get(mac, client)
-        for mac, client in previous.items()
-        if client.online and not _is_online(current.get(mac))
-    ]
 
 
 def _get_event_attributes(client: ARClient) -> dict[str, Any]:
@@ -115,7 +81,7 @@ EVENTS: tuple[AREventDescription, ...] = (
         event_types=["new"],
         # An empty list is no proof that every client is gone
         data_fn=get_filled,
-        changes_fn=_get_new,
+        changes_fn=get_new,
         event_attributes_fn=_get_event_attributes,
         supported_fn=attrgetter("serves_itself"),
     ),
@@ -126,7 +92,7 @@ EVENTS: tuple[AREventDescription, ...] = (
         unique_id_name="Client connected",
         event_types=["connected"],
         data_fn=get_filled,
-        changes_fn=_get_connected,
+        changes_fn=get_connected,
         event_attributes_fn=_get_event_attributes,
         supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
@@ -138,7 +104,7 @@ EVENTS: tuple[AREventDescription, ...] = (
         unique_id_name="Client disconnected",
         event_types=["disconnected"],
         data_fn=get_filled,
-        changes_fn=_get_disconnected,
+        changes_fn=get_disconnected,
         event_attributes_fn=_get_event_attributes,
         supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
