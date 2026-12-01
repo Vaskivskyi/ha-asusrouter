@@ -92,7 +92,7 @@ def get_device_info(
         and any(
             device.config_entry_id == config_entry.entry_id
             for device in dr.async_get(hass).async_get_devices(
-                identifiers=device_info["identifiers"]
+                identifiers=bridge.identifiers
             )
         )
     ):

@@ -70,6 +70,19 @@ class ARBridge:
         return self._api
 
     @property
+    def identifiers(self) -> set[tuple[str, str]]:
+        """Return the identifiers of the device."""
+
+        identity = self.identity
+        identifiers: set[tuple[str, str]] = set()
+        if identity.mac is not None:
+            identifiers.add(to_identifier(identity.mac))
+        if identity.serial is not None:
+            identifiers.add((DOMAIN, identity.serial))
+
+        return identifiers
+
+    @property
     def identity(self) -> ARDeviceIdentity:
         """Return device identity."""
 
@@ -183,18 +196,6 @@ class ARBridge:
     # Device -->
     # ---------------------------
 
-    @staticmethod
-    def _get_identifiers(identity: ARDeviceIdentity) -> set[tuple[str, str]]:
-        """Get device identifiers."""
-
-        identifiers: set[tuple[str, str]] = set()
-        if identity.mac is not None:
-            identifiers.add(to_identifier(identity.mac))
-        if identity.serial is not None:
-            identifiers.add((DOMAIN, identity.serial))
-
-        return identifiers
-
     def get_device_info(self, mesh_node: ARAiMeshNode | None) -> DeviceInfo:
         """Return device information, named after its AiMesh node if known."""
 
@@ -207,7 +208,7 @@ class ARBridge:
 
         return DeviceInfo(
             configuration_url=self._api.webpanel,
-            identifiers=self._get_identifiers(identity),
+            identifiers=self.identifiers,
             manufacturer=identity.brand,
             model=model,
             model_id=identity.model,

@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.tools.identifiers import MacAddress
+from homeassistant.helpers.device_registry import DeviceInfo
 import pytest
 
 from custom_components.asusrouter import topology
@@ -24,8 +25,8 @@ NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 NODE_IDENTIFIER = (DOMAIN, str(NODE_MAC))
 
-DEVICE_INFO = {"identifiers": {(DOMAIN, "device")}, "name": "Model"}
-NODE_DEVICE_INFO = {"identifiers": {NODE_IDENTIFIER}, "name": "Node"}
+DEVICE_INFO = DeviceInfo(identifiers={(DOMAIN, "device")}, name="Model")
+NODE_DEVICE_INFO = DeviceInfo(identifiers={NODE_IDENTIFIER}, name="Node")
 
 
 @pytest.fixture
@@ -86,14 +87,14 @@ def test_register_devices(registry: Mock) -> None:
         device = async_register_devices(hass, entry, nodes, owned)
 
     bridge = entry.runtime_data.bridge
-    assert device is devices.async_get_or_create.return_value
+    assert device is devices.async_get_or_create_from_info.return_value
     device_info.assert_called_once_with(hass, entry, bridge)
-    devices.async_get_or_create.assert_any_call(
-        config_entry_id=ENTRY_ID, **DEVICE_INFO
+    devices.async_get_or_create_from_info.assert_any_call(
+        config_entry_id=ENTRY_ID, device_info=DEVICE_INFO
     )
     bridge.get_node_device_info.assert_called_once_with(nodes[0], device.id)
-    devices.async_get_or_create.assert_called_with(
-        config_entry_id=ENTRY_ID, **NODE_DEVICE_INFO
+    devices.async_get_or_create_from_info.assert_called_with(
+        config_entry_id=ENTRY_ID, device_info=NODE_DEVICE_INFO
     )
     # The entry of the node cannot name it, so its router does
     bridge.get_node_naming.assert_called_once_with(nodes[1])

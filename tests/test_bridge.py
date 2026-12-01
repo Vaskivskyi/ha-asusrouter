@@ -322,9 +322,9 @@ def test_device_info_mesh_node() -> None:
     bridge = _get_bridge(_get_identity())
     device_info = bridge.get_device_info(mesh_node)
 
-    assert device_info["model"] == "Model Display"
-    assert device_info["model_id"] == "Model"
-    assert device_info["name"] == "Model Display (Office)"
+    assert device_info.model == "Model Display"
+    assert device_info.model_id == "Model"
+    assert device_info.name == "Model Display (Office)"
 
 
 def test_device_info_without_model() -> None:
@@ -335,7 +335,7 @@ def test_device_info_without_model() -> None:
 
     bridge = _get_bridge(identity)
 
-    assert bridge.get_device_info(None)["name"] == DEFAULT_IDENTITY_NAME
+    assert bridge.get_device_info(None).name == DEFAULT_IDENTITY_NAME
 
 
 def test_device_info_unknown_firmware() -> None:
@@ -343,7 +343,7 @@ def test_device_info_unknown_firmware() -> None:
 
     bridge = _get_bridge(_get_identity())
 
-    assert bridge.get_device_info(None)["sw_version"] is None
+    assert bridge.get_device_info(None).sw_version is None
 
 
 @pytest.mark.parametrize(
@@ -355,16 +355,16 @@ def test_device_info_unknown_firmware() -> None:
         (None, None, set()),
     ],
 )
-def test_get_identifiers(
+def test_identifiers(
     mac: MacAddress | None,
     serial: str | None,
     expected: set[tuple[str, str]],
 ) -> None:
     """Test that only the known identifiers are reported."""
 
-    identity = _get_identity(mac=mac, serial=serial)
+    bridge = _get_bridge(_get_identity(mac=mac, serial=serial))
 
-    assert ARBridge._get_identifiers(identity) == expected
+    assert bridge.identifiers == expected
 
 
 @pytest.mark.parametrize(
