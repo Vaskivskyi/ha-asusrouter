@@ -19,7 +19,7 @@ from homeassistant.const import EntityCategory
 import pytest
 
 from custom_components.asusrouter.entity import ARSwitchDescription
-from custom_components.asusrouter.helpers import get_filled, get_whole
+from custom_components.asusrouter.helpers import get_filled
 from custom_components.asusrouter.modules.parental_control import SWITCHES
 
 DESCRIPTIONS: dict[str, ARSwitchDescription] = {
@@ -77,9 +77,11 @@ def test_supported(description: ARSwitchDescription, is_router: bool) -> None:
 def test_block(state: bool) -> None:
     """Test that the block reports and switches its state."""
 
-    assert BLOCK.data_fn is get_whole
-    assert BLOCK.value_fn(state) is state
-    action = BLOCK.action_fn(state, state)
+    data = {ARParentalControlField.BLOCK_ALL: state}
+
+    assert BLOCK.data_fn is get_filled
+    assert BLOCK.value_fn(data) is state
+    action = BLOCK.action_fn(state, data)
     assert isinstance(action, ARBlockAllAction)
     assert action.state is state
 
