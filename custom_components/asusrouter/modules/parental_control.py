@@ -15,7 +15,7 @@ from asusrouter.modules.parental_control import (
 from homeassistant.const import EntityCategory
 
 from ..entity import ARSwitchDescription
-from ..helpers import get_filled, get_whole
+from ..helpers import get_filled
 
 SWITCHES: tuple[ARSwitchDescription, ...] = (
     ARSwitchDescription(
@@ -23,8 +23,8 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         translation_key="block_internet",
         source=ARBlockAllSourceUniversal,
         unique_id_name="Block Internet",
-        data_fn=get_whole,
-        value_fn=lambda data: data,
+        data_fn=get_filled,
+        value_fn=lambda data: data.get(ARParentalControlField.BLOCK_ALL),
         action_fn=lambda state, _: ARBlockAllAction(state=state),
         supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.CONFIG,
