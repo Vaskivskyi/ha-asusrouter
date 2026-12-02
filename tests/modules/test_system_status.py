@@ -6,10 +6,10 @@ from typing import Any
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.system_status import (
-    ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
     ARSystemType,
 )
+from asusrouter.tools.identifiers import MacAddress
 import pytest
 
 from custom_components.asusrouter.modules.system_status import (
@@ -18,6 +18,7 @@ from custom_components.asusrouter.modules.system_status import (
 )
 
 USAGE = ARMetricType.USAGE
+NODE_MAC = MacAddress.from_value("02:00:00:00:00:02")
 
 DATA: dict[Any, Any] = {
     ARSystemType.CPU: {USAGE: 12},
@@ -59,5 +60,6 @@ def test_sensors(key: str, unique_id_name: str, value: Any) -> None:
     assert description.source is ARSystemStatusSourceUniversal
     assert description.value_fn(DATA) == value
     assert description.entity_registry_enabled_default is False
-    # Nodes report their usage through the router
-    assert description.node_source is ARSystemStatusSource
+    # One request covers the router and every node
+    assert description.node_source is not None
+    assert description.node_source(NODE_MAC) is ARSystemStatusSourceUniversal

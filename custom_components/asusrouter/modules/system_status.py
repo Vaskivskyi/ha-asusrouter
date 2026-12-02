@@ -6,7 +6,6 @@ from typing import Any
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.system_status import (
-    ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
     ARSystemType,
 )
@@ -33,7 +32,7 @@ def _get_usage_sensor(
         source=ARSystemStatusSourceUniversal,
         unique_id_name=unique_id_name,
         value_fn=lambda data: _get_usage(data, system_type),
-        node_source=ARSystemStatusSource,
+        node_source=lambda _: ARSystemStatusSourceUniversal,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
         entity_category=EntityCategory.DIAGNOSTIC,
