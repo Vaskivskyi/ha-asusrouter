@@ -21,11 +21,15 @@ from tests.helpers import MAC
 
 
 def _get_port(
-    name: str, properties: dict[ARPortProperty, Any]
+    name: str, kind: ARPortType, properties: dict[ARPortProperty, Any]
 ) -> dict[ARPortProperty, Any]:
     """Create a port as the library reports it."""
 
-    return {ARPortProperty.NATIVE_NAME: name, **properties}
+    return {
+        ARPortProperty.NATIVE_NAME: name,
+        ARPortProperty.KIND: kind,
+        **properties,
+    }
 
 
 DATA = ARPortsData(
@@ -33,6 +37,7 @@ DATA = ARPortsData(
     ports=[
         _get_port(
             "W0",
+            ARPortType.ETHERNET,
             {
                 ARPortProperty.LINK_RATE: ARPortSpeed.MBPS_2500,
                 ARPortProperty.MAX_RATE: ARPortSpeed.MBPS_10000,
@@ -45,6 +50,7 @@ DATA = ARPortsData(
         ),
         _get_port(
             "L1",
+            ARPortType.ETHERNET,
             {
                 ARPortProperty.LINK_RATE: ARPortSpeed.DOWN,
                 ARPortProperty.MAX_RATE: ARPortSpeed.MBPS_1000,
@@ -53,6 +59,7 @@ DATA = ARPortsData(
         ),
         _get_port(
             "L2",
+            ARPortType.ETHERNET,
             {
                 ARPortProperty.LINK_RATE: ARPortSpeed.UNKNOWN,
                 ARPortProperty.ROLE: ARPortType.UNKNOWN,
@@ -60,14 +67,18 @@ DATA = ARPortsData(
         ),
         _get_port(
             "U1",
+            ARPortType.USB,
             {
                 ARPortProperty.LINK_RATE: ARUSBSpeed.USB3,
                 ARPortProperty.MAX_RATE: ARUSBSpeed.USB3,
                 ARPortProperty.ROLE: ARPortType.USB,
             },
         ),
-        # A port the device reports without a label
-        {ARPortProperty.LINK_RATE: ARPortSpeed.MBPS_1000},
+        # A port of an unknown kind
+        {
+            ARPortProperty.NATIVE_NAME: "X1",
+            ARPortProperty.LINK_RATE: ARPortSpeed.MBPS_1000,
+        },
     ],
 )
 
