@@ -14,7 +14,10 @@ from asusrouter.modules.wan import (
     ARWan,
     ARWanAddress,
     ARWanAggregation,
+    ARWanAuxState,
     ARWanSourceUniversal,
+    ARWanState,
+    ARWanStopReason,
     ARWanUnit,
 )
 from asusrouter.tools.identifiers.ip import IpAddress
@@ -53,12 +56,14 @@ WAN = ARWan(
             enable=True,
             primary=True,
             protocol=ARConnectionMethod.PPPOE,
-            status=ARConnectionStatus.CONNECTED,
+            state=ARWanState.CONNECTED,
+            stop_reason=ARWanStopReason.NONE,
+            aux_state=ARWanAuxState.NONE,
             link=True,
             main=_get_address("192.0.2"),
             extra=_get_address("198.51.100"),
         ),
-        1: ARWanUnit(index=1, status=ARConnectionStatus.DISCONNECTED),
+        1: ARWanUnit(index=1, state=ARWanState.DISCONNECTED),
     },
     dualwan=ARDualWan(
         mode=ARDualWanMode.LOAD_BALANCE, priority=["wan", "usb"], state=True
@@ -117,21 +122,29 @@ def test_description(key: str, unique_id_name: str, enabled: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    ("status", "value", "available"),
+    ("status", "active_unit", "value", "available"),
     [
-        (ARConnectionStatus.CONNECTED, True, True),
-        (ARConnectionStatus.CONNECTING, False, True),
-        (ARConnectionStatus.DISCONNECTED, False, True),
-        (ARConnectionStatus.UNKNOWN, False, False),
+        (ARConnectionStatus.CONNECTED, 0, True, True),
+        (ARConnectionStatus.CONNECTING, 0, False, True),
+        (ARConnectionStatus.DISCONNECTED, 0, False, True),
+        # Stale internet status
+        (ARConnectionStatus.CONNECTED, 1, False, True),
+        (ARConnectionStatus.UNKNOWN, 0, False, False),
+        (ARConnectionStatus.CONNECTED, None, False, False),
     ],
 )
 def test_internet(
-    status: ARConnectionStatus, value: bool, available: bool
+    status: ARConnectionStatus,
+    active_unit: int | None,
+    value: bool,
+    available: bool,
 ) -> None:
-    """Test that the internet connection reports its status."""
+    """Test that the internet connection reports the library state."""
 
     description = _get_description("internet")
-    wan = ARWan(internet_status=status)
+    wan = ARWan(
+        active_unit=active_unit, units=WAN.units, internet_status=status
+    )
 
     assert description.value_fn(wan) is value
     assert description.available_fn is not None
