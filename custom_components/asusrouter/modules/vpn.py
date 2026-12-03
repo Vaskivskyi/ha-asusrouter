@@ -58,16 +58,6 @@ def _get_attributes(
     return {field.value: data.get(field) for field in fields}
 
 
-def _get_unit(profile: dict[ARVpnClientField, Any]) -> Any:
-    """Get the unit of a client of its protocol."""
-
-    # A VPN Fusion client is placed by its position, its unit is the server
-    if ARVpnClientField.VPNC_INDEX in profile:
-        return profile.get(ARVpnClientField.SERVER)
-
-    return profile.get(ARVpnClientField.UNIT)
-
-
 def _get_profiles(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:
     """Get the profiles of the protocol, empty when none is reported."""
 
@@ -80,7 +70,7 @@ def _get_clients(data: Any, protocol: ARVpnProtocol) -> dict[int, _Unit]:
 
     clients: dict[int, _Unit] = {}
     for profile in _get_profiles(data, protocol).values():
-        if isinstance(unit := _get_unit(profile), int):
+        if isinstance(unit := profile.get(ARVpnClientField.UNIT), int):
             clients[unit] = _Unit(unit, profile)
     return clients
 
