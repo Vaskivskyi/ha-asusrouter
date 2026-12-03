@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from asusrouter.modules.ports import (
@@ -19,21 +18,18 @@ from homeassistant.const import EntityCategory, UnitOfDataRate
 from ..entity import ARSensorDescription
 from ..helpers import to_value
 
-# Labels of the USB ports as the device reports them, U1 and up
-_USB_LABEL = re.compile(r"U\d+")
-
 
 def _get_ports(
     data: ARPortsData, *, usb: bool
 ) -> dict[str, dict[ARPortProperty, Any]]:
     """Get the Ethernet or the USB ports by their label."""
 
-    ports: dict[str, dict[ARPortProperty, Any]] = {}
-    for port in data.ports:
-        name = port.get(ARPortProperty.NATIVE_NAME)
-        if isinstance(name, str) and bool(_USB_LABEL.fullmatch(name)) is usb:
-            ports[name] = port
-    return ports
+    kind = ARPortType.USB if usb else ARPortType.ETHERNET
+    return {
+        port[ARPortProperty.NATIVE_NAME]: port
+        for port in data.ports
+        if port.get(ARPortProperty.KIND) is kind
+    }
 
 
 def _get_rate(

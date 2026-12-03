@@ -6,9 +6,12 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.traffic import (
+    TRAFFIC_METRICS,
     ARTrafficLink,
+    ARTrafficPath,
     ARTrafficSource,
     ARTrafficType,
+    traffic_paths,
 )
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -20,42 +23,20 @@ from ..helpers import BAND_LABELS, get_item
 if TYPE_CHECKING:
     from .. import ARRuntimeData
 
-# Metrics read from the device's own interfaces
-_INTERFACE: frozenset[ARMetricType] = frozenset(
-    {
-        ARMetricType.RX,
-        ARMetricType.RX_SPEED,
-        ARMetricType.TX,
-        ARMetricType.TX_SPEED,
-    }
-)
-# Metrics the router reads for an AiMesh link
-_AIMESH: frozenset[ARMetricType] = frozenset(
-    {
-        ARMetricType.PHY_RX_SPEED,
-        ARMetricType.PHY_TX_SPEED,
-        ARMetricType.RX_SPEED,
-        ARMetricType.RX_SPEED_AVG,
-        ARMetricType.TX_SPEED,
-        ARMetricType.TX_SPEED_AVG,
-    }
-)
+_AIMESH = TRAFFIC_METRICS[ARTrafficPath.AIMESH]
+_INTERFACE = TRAFFIC_METRICS[ARTrafficPath.INTERFACE]
 
-# Label of every link in the names, and the metrics it can have
-_LINKS: dict[ARTrafficLink, tuple[str, frozenset[ARMetricType]]] = {
-    ARTrafficType.BACKHAUL: ("Backhaul", _AIMESH),
-    ARTrafficType.BRIDGE: ("Bridge", _INTERFACE),
-    ARTrafficType.LACP: ("LACP", _INTERFACE),
-    ARTrafficType.LACP1: ("LACP1", _INTERFACE),
-    ARTrafficType.LACP2: ("LACP2", _INTERFACE),
-    ARTrafficType.USB: ("USB", _INTERFACE),
-    ARTrafficType.WAN: ("WAN", _INTERFACE),
-    ARTrafficType.WIRED: ("Wired", _INTERFACE | _AIMESH),
-    **{
-        band: (label, _INTERFACE | _AIMESH)
-        for band, label in BAND_LABELS.items()
-    },
-}
+# Label of every link in the names
+_LINKS: dict[ARTrafficLink, str] = {
+    ARTrafficType.BACKHAUL: "Backhaul",
+    ARTrafficType.BRIDGE: "Bridge",
+    ARTrafficType.LACP: "LACP",
+    ARTrafficType.LACP1: "LACP1",
+    ARTrafficType.LACP2: "LACP2",
+    ARTrafficType.USB: "USB",
+    ARTrafficType.WAN: "WAN",
+    ARTrafficType.WIRED: "Wired",
+} | BAND_LABELS
 
 
 class _Kind(NamedTuple):
@@ -158,6 +139,10 @@ def _get_sensor(
 
 SENSORS: tuple[ARSensorDescription, ...] = tuple(
     _get_sensor(link, label, metric)
-    for link, (label, metrics) in _LINKS.items()
-    for metric in sorted(metrics)
+    for link, label in _LINKS.items()
+    for metric in sorted(
+        frozenset().union(
+            *(TRAFFIC_METRICS[path] for path in traffic_paths(link))
+        )
+    )
 )
