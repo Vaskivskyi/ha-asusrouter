@@ -24,6 +24,7 @@ DDNS: dict[ARDdnsField, Any] = {
     ARDdnsField.HOSTNAME_OLD: None,
     ARDdnsField.IP_ADDRESS: IpAddress.from_value_safe("192.0.2.10"),
     ARDdnsField.REPLACE_STATUS: False,
+    ARDdnsField.ACTIVE: True,
     ARDdnsField.SERVER: ARDdnsServer.ASUS,
     ARDdnsField.STATE: True,
     ARDdnsField.STATUS: ARDdnsStatus.SUCCESS,
@@ -55,21 +56,14 @@ def test_supported(is_router: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    ("state", "status", "expected"),
-    [
-        (True, ARDdnsStatus.REGISTERED_NEW, True),
-        (True, ARDdnsStatus.REGISTERED_ORIGINAL, True),
-        (True, ARDdnsStatus.SUCCESS, True),
-        (True, ARDdnsStatus.AUTH_FAILED, False),
-        (True, ARDdnsStatus.NONE, False),
-        # Disabled with a registration left over
-        (False, ARDdnsStatus.SUCCESS, False),
-    ],
+    ("active", "expected"),
+    [(True, True), (False, False), (None, False)],
+    ids=["active", "inactive", "missing"],
 )
-def test_value(state: bool, status: ARDdnsStatus, expected: bool) -> None:
-    """Test that the DDNS is on only when enabled and registered."""
+def test_value(active: bool | None, expected: bool) -> None:
+    """Test that the DDNS is on when the library reports it active."""
 
-    data = {**DDNS, ARDdnsField.STATE: state, ARDdnsField.STATUS: status}
+    data = {**DDNS, ARDdnsField.ACTIVE: active}
 
     assert DESCRIPTION.value_fn(data) is expected
 
@@ -90,21 +84,22 @@ def test_attributes() -> None:
     }
 
 
-@pytest.mark.parametrize(
-    ("server", "status"),
-    [
-        (None, ARDdnsStatus.NONE),
-        (ARDdnsServer.UNKNOWN, ARDdnsStatus.UNKNOWN),
-    ],
-)
-def test_attributes_unset(
-    server: ARDdnsServer | None, status: ARDdnsStatus
-) -> None:
-    """Test that an unset or unknown server and status report nothing."""
+@pytest.mark.parametrize("status", [ARDdnsStatus.NONE, ARDdnsStatus.UNKNOWN])
+def test_attributes_unset(status: ARDdnsStatus) -> None:
+    """Test that an unset server and status report nothing."""
 
-    data = {**DDNS, ARDdnsField.SERVER: server, ARDdnsField.STATUS: status}
+    data = {**DDNS, ARDdnsField.SERVER: None, ARDdnsField.STATUS: status}
 
     assert DESCRIPTION.attributes_fn is not None
     attributes = DESCRIPTION.attributes_fn(data)
     assert attributes["server"] is None
     assert attributes["status"] is None
+
+
+def test_attributes_unlisted_server() -> None:
+    """Test that a provider the library does not list keeps its name."""
+
+    data = {**DDNS, ARDdnsField.SERVER: "DDNS.EXAMPLE.TEST"}
+
+    assert DESCRIPTION.attributes_fn is not None
+    assert DESCRIPTION.attributes_fn(data)["server"] == "DDNS.EXAMPLE.TEST"
