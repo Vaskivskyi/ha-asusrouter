@@ -30,8 +30,6 @@ TO_REDACT_DATA = {
     "public_key",
     "serial",
     "ssid",
-    "ssid_fh",
-    "ssid_parent",
     "username",
 }
 

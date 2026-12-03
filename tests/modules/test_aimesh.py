@@ -36,7 +36,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _get_latest,
     _get_link_rate,
     _get_link_rate_attributes,
-    _get_online,
     _get_rssi,
     _has_link_rate,
     _has_rssi,
@@ -207,22 +206,6 @@ def test_get_link_rate_attributes(
     assert _get_link_rate_attributes(node) == expected
 
 
-@pytest.mark.parametrize(
-    ("nodes", "expected"),
-    [
-        ([ROUTER, NODE], 1),
-        ([NODE, ARAiMeshNode(mac=ROUTER_MAC, online=True)], 2),
-        ([], 0),
-    ],
-)
-def test_get_online(nodes: list[ARAiMeshNode], expected: int) -> None:
-    """Test that only the online devices are counted."""
-
-    topology = ARAiMeshTopology(nodes={node.mac: node for node in nodes})
-
-    assert _get_online(topology) == expected
-
-
 @pytest.mark.parametrize(("node", "expected"), [(NODE, RSSI), (ROUTER, None)])
 def test_get_rssi(node: ARAiMeshNode, expected: int | None) -> None:
     """Test that the backhaul signal strength is read."""
@@ -281,6 +264,10 @@ def test_aimesh_sensor() -> None:
     assert description.unique_id_name == "AiMesh"
     assert description.data_fn is get_whole
     assert description.attributes_fn is _get_aimesh_attributes
+    topology = ARAiMeshTopology(
+        nodes={node.mac: node for node in (ROUTER, NODE)}
+    )
+    assert description.value_fn(topology) == topology.online == 1
     # Only the router counts its mesh
     assert description.on_device is True
     assert description.node_source is None
