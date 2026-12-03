@@ -10,7 +10,6 @@ from asusrouter.modules.aura import (
     ARAuraScheme,
     ARAuraSourceUniversal,
 )
-from asusrouter.modules.aura.enums import AURA_COLOR_SCHEMES
 from asusrouter.modules.aura.support import aura_supported
 from asusrouter.tools.color import Color
 from homeassistant.components.light import (
@@ -72,11 +71,7 @@ def _get_color(data: dict[ARAuraField, Any], zone: int | None) -> Color | None:
         color: Color | None = data.get(ARAuraField.COLOR)
         return color
 
-    # Only the schemes with colors set by the user report them
-    scheme = data.get(ARAuraField.SCHEME)
-    if scheme not in AURA_COLOR_SCHEMES:
-        return None
-    colors = data.get(ARAuraField.COLORS, {}).get(scheme, [])
+    colors = data.get(ARAuraField.ZONE_COLORS) or []
     return colors[zone] if zone < len(colors) else None
 
 

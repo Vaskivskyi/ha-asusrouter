@@ -39,6 +39,7 @@ DATA: dict[ARAuraField, Any] = {
         ARAuraScheme.GRADIENT: [GREEN, GREEN],
     },
     ARAuraField.COLOR: Color(0, 128, 0, 255),
+    ARAuraField.ZONE_COLORS: [GREEN, RED],
     ARAuraField.NIGHT_MODE: False,
 }
 
@@ -178,14 +179,10 @@ def test_color() -> None:
 @pytest.mark.parametrize(
     "data",
     [
-        # Only the schemes with colors set by the user report them
-        {**DATA, ARAuraField.SCHEME: ARAuraScheme.RAINBOW},
-        # A zone without a stored color
-        {**DATA, ARAuraField.SCHEME: ARAuraScheme.BREATHING},
-        {
-            **DATA,
-            ARAuraField.COLORS: {ARAuraScheme.STATIC: [GREEN]},
-        },
+        # A scheme without user colors
+        {**DATA, ARAuraField.ZONE_COLORS: [None, None]},
+        # Fewer colors than zones
+        {**DATA, ARAuraField.ZONE_COLORS: [GREEN]},
         {ARAuraField.STATE: True, ARAuraField.ZONES: 2},
     ],
 )
