@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
+from asusrouter.modules.firmware import ARFirmware
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.helpers.device_registry import DeviceInfo
 import pytest
@@ -16,6 +17,7 @@ from custom_components.asusrouter.const import DOMAIN
 from custom_components.asusrouter.topology import (
     async_register_devices,
     async_remove_stale_devices,
+    async_sync_firmware,
     async_sync_topology,
     can_remove_device,
 )
@@ -193,6 +195,42 @@ def test_sync_topology_updates_devices() -> None:
     register.assert_called_once_with(
         hass, entry, list(coordinator.data.nodes.values()), owned.return_value
     )
+
+
+FIRMWARE = ARFirmware.from_string("3.0.0.6_102_37000")
+
+
+@pytest.mark.parametrize(
+    ("success", "firmware", "expected"),
+    [
+        (True, FIRMWARE, str(FIRMWARE)),
+        # Failed read
+        (False, FIRMWARE, None),
+        # No firmware reported
+        (True, None, None),
+    ],
+    ids=["updated", "failed", "unknown"],
+)
+def test_sync_firmware(
+    registry: Mock,
+    success: bool,
+    firmware: ARFirmware | None,
+    expected: str | None,
+) -> None:
+    """Test that the device follows its firmware version."""
+
+    entry = _get_entry()
+    entry.runtime_data.bridge.identity.firmware = firmware
+
+    async_sync_firmware(
+        Mock(), entry, Mock(last_update_success=success), "device"
+    )
+
+    update = registry.async_get.return_value.async_update_device
+    if expected is None:
+        update.assert_not_called()
+    else:
+        update.assert_called_once_with("device", sw_version=expected)
 
 
 @pytest.mark.parametrize(

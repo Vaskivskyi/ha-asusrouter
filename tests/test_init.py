@@ -10,6 +10,7 @@ from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.endpoint.error import ARAccessError
+from asusrouter.modules.firmware import ARFirmwareSourceUniversal
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
@@ -288,6 +289,44 @@ async def test_setup_entry_follows_topology(
     sync_topology.assert_called_once_with(hass, entry, coordinator)
     entry.async_on_unload.assert_any_call(
         coordinator.async_add_listener.return_value
+    )
+
+
+@pytest.mark.parametrize(
+    "topology", [True, False], ids=["topology", "no_topology"]
+)
+async def test_setup_entry_follows_firmware(
+    setup_coordinators: AsyncMock, register_devices: Mock, topology: bool
+) -> None:
+    """Test that the firmware is followed only when no topology is."""
+
+    firmware = Mock()
+    coordinators: dict[ARDataSource, Any] = {
+        ARFirmwareSourceUniversal: firmware
+    }
+    if topology:
+        coordinators[ARAiMeshSourceUniversal] = Mock(
+            spec=ARTopologyCoordinator
+        )
+    setup_coordinators.return_value = coordinators
+
+    with patch(
+        "custom_components.asusrouter.async_sync_firmware"
+    ) as sync_firmware:
+        hass, entry, _ = await _async_setup()
+
+        if topology:
+            firmware.async_add_listener.assert_not_called()
+            return
+
+        listener = firmware.async_add_listener.call_args.args[0]
+        listener()
+
+    sync_firmware.assert_called_once_with(
+        hass, entry, firmware, register_devices.return_value.id
+    )
+    entry.async_on_unload.assert_any_call(
+        firmware.async_add_listener.return_value
     )
 
 

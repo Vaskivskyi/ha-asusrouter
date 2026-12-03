@@ -10,12 +10,14 @@ from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
-from .helpers import is_client_device, to_identifier
+from .helpers import is_client_device, to_identifier, to_version
 from .ownership import get_device_info, get_owned_devices
 
 if TYPE_CHECKING:
+    from asusrouter.modules.firmware import ARFirmwareState
+
     from . import ARConfigEntry
-    from .coordinator import ARTopologyCoordinator
+    from .coordinator import ARCoordinator, ARTopologyCoordinator
 
 
 @callback
@@ -99,6 +101,24 @@ def async_sync_topology(
     async_register_devices(
         hass, config_entry, nodes, get_owned_devices(hass, config_entry, macs)
     )
+
+
+@callback
+def async_sync_firmware(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+    coordinator: ARCoordinator[ARFirmwareState],
+    device_id: str,
+) -> None:
+    """Follow the firmware of a device no topology follows."""
+
+    # Listeners are called on failures too, with nothing new to follow
+    if not coordinator.last_update_success:
+        return
+
+    version = to_version(config_entry.runtime_data.bridge.identity.firmware)
+    if version is not None:
+        dr.async_get(hass).async_update_device(device_id, sw_version=version)
 
 
 def can_remove_device(
