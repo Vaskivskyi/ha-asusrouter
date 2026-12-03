@@ -27,7 +27,7 @@ DESCRIPTIONS: dict[str, Any] = {
     description.key: description for description in (*SENSORS, *SWITCHES)
 }
 
-# A VPN Fusion client, placed by its position with its unit as the server
+# A VPN Fusion client, placed by its unit
 FUSION_CLIENT: dict[ARVpnClientField, Any] = {
     ARVpnClientField.ADDRESS: IpInterface.from_value("10.0.0.2/32"),
     ARVpnClientField.ALLOWED_IPS: [IpInterface.from_value("0.0.0.0/0")],
@@ -37,10 +37,10 @@ FUSION_CLIENT: dict[ARVpnClientField, Any] = {
     ARVpnClientField.ENDPOINT_PORT: 51820,
     ARVpnClientField.NAME: "Example",
     ARVpnClientField.PRIVATE_KEY: "secret",
+    ARVpnClientField.POSITION: 0,
     ARVpnClientField.PROTOCOL: ARVpnProtocol.WIREGUARD,
-    ARVpnClientField.SERVER: 2,
     ARVpnClientField.STATE: ARVpnState.CONNECTED,
-    ARVpnClientField.UNIT: 0,
+    ARVpnClientField.UNIT: 2,
     ARVpnClientField.VPNC_INDEX: 5,
 }
 # A classic client, placed by its unit with its server host
