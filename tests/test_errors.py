@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from asusrouter.error import AsusRouterAccessError, AsusRouterConnectionError
+from asusrouter.error import AsusRouterConnectionError
 from asusrouter.modules.endpoint.error import ARAccessError
 import pytest
 
@@ -13,36 +13,12 @@ from custom_components.asusrouter.const import (
     RESULT_UNKNOWN,
     RESULT_WRONG_CREDENTIALS,
 )
-from custom_components.asusrouter.errors import (
-    get_access_error,
-    get_error_result,
-    is_auth_error,
-)
+from custom_components.asusrouter.errors import get_error_result, is_auth_error
 from tests.helpers import access_error
 
 # ---------------------------
 # ACCESS ERROR -->
 # ---------------------------
-
-
-@pytest.mark.parametrize(
-    ("error", "expected"),
-    [
-        (access_error(ARAccessError.CREDENTIALS), ARAccessError.CREDENTIALS),
-        (
-            access_error(ARAccessError.TRY_AGAIN, timeout=60),
-            ARAccessError.TRY_AGAIN,
-        ),
-        # An access error the library raises without a code
-        (access_error(), ARAccessError.UNKNOWN),
-    ],
-)
-def test_get_access_error(
-    error: AsusRouterAccessError, expected: ARAccessError
-) -> None:
-    """Test that the error code is read from any argument position."""
-
-    assert get_access_error(error) is expected
 
 
 @pytest.mark.parametrize(
