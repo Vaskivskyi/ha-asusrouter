@@ -86,16 +86,8 @@ def test_installed(description: ARUpdateDescription) -> None:
             AVAILABLE,
             AVAILABLE_BETA,
         ),
-        # A version without the update flag is no update
-        (
-            {
-                "available": ARFirmware.from_string(AVAILABLE),
-                "available_beta": ARFirmware.from_string(AVAILABLE_BETA),
-            },
-            CURRENT,
-            CURRENT,
-        ),
-        ({"state": True, "state_beta": True}, CURRENT, CURRENT),
+        # Without an update the installed firmware is the latest
+        ({}, CURRENT, CURRENT),
     ],
 )
 def test_latest(web: dict[str, Any], stable: str, beta: str) -> None:

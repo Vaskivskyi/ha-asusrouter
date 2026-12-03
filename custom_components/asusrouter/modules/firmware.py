@@ -23,16 +23,6 @@ def _get_firmware(data: Any) -> ARFirmwareState | None:
     return data if isinstance(data, ARFirmwareState) else None
 
 
-def _get_latest(firmware: ARFirmwareState, *, beta: bool) -> str | None:
-    """Get the latest version, the installed one without an update."""
-
-    web = firmware.web
-    available = web.available_beta if beta else web.available
-    state = web.state_beta if beta else web.state
-
-    return to_version(available if state and available else firmware.current)
-
-
 UPDATES: tuple[ARUpdateDescription, ...] = (
     ARUpdateDescription(
         key="firmware",
@@ -43,7 +33,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
         value_fn=lambda firmware: to_version(firmware.current),
-        latest_fn=lambda firmware: _get_latest(firmware, beta=False),
+        latest_fn=lambda firmware: to_version(firmware.latest),
         release_notes_fn=lambda firmware: firmware.web.release_note,
         device_class=UpdateDeviceClass.FIRMWARE,
     ),
@@ -56,7 +46,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
         value_fn=lambda firmware: to_version(firmware.current),
-        latest_fn=lambda firmware: _get_latest(firmware, beta=True),
+        latest_fn=lambda firmware: to_version(firmware.latest_beta),
         device_class=UpdateDeviceClass.FIRMWARE,
         entity_registry_enabled_default=False,
     ),

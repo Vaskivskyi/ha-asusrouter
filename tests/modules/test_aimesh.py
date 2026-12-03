@@ -33,7 +33,6 @@ from custom_components.asusrouter.modules.aimesh import (
     _get_backhaul,
     _get_backhaul_attributes,
     _get_event_attributes,
-    _get_latest,
     _get_link_rate,
     _get_link_rate_attributes,
     _get_rssi,
@@ -351,10 +350,12 @@ AVAILABLE = ARFirmware.from_string("3.0.0.4.388.25000_0")
         (ARAiMeshNode(mac=NODE_MAC), None),
     ],
 )
-def test_get_latest(node: ARAiMeshNode, expected: str | None) -> None:
+def test_latest(node: ARAiMeshNode, expected: str | None) -> None:
     """Test that the latest firmware is the available one on an update."""
 
-    assert _get_latest(node) == expected
+    (description,) = UPDATES
+
+    assert description.latest_fn(node) == expected
 
 
 def test_firmware_update() -> None:
@@ -366,7 +367,6 @@ def test_firmware_update() -> None:
     assert description.value_fn(
         ARAiMeshNode(mac=NODE_MAC, firmware=CURRENT)
     ) == ("3.0.0.4.388.24000_0")
-    assert description.latest_fn is _get_latest
     # The router reads its own firmware, a node with its own entry too
     assert description.on_device is False
     assert description.covers_mesh is False

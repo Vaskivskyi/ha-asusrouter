@@ -170,14 +170,6 @@ def _is_online(node: ARAiMeshNode) -> bool:
     return node.online
 
 
-def _get_latest(node: ARAiMeshNode) -> str | None:
-    """Get the latest firmware of the node, installed one when up to date."""
-
-    return to_version(
-        node.firmware_available if node.firmware_update else node.firmware
-    )
-
-
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     ARBinarySensorDescription(
         key="connected",
@@ -301,7 +293,7 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         # The same entity a node gets from its own entry
         unique_id_name="Firmware update",
         value_fn=lambda node: to_version(node.firmware),
-        latest_fn=_get_latest,
+        latest_fn=lambda node: to_version(node.latest),
         # The router reads its own firmware
         on_device=False,
         device_class=UpdateDeviceClass.FIRMWARE,
