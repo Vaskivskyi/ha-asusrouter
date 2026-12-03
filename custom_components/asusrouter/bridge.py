@@ -9,7 +9,11 @@ from typing import Any
 import aiohttp
 from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.config import ARConfigKey
-from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
+from asusrouter.modules.aimesh import (
+    ARAiMeshNode,
+    ARAiMeshRole,
+    ARAiMeshTopology,
+)
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
 from asusrouter.modules.source import ARDataSource
@@ -130,9 +134,11 @@ class ARBridge:
         if not self.serves_mesh:
             return []
 
-        mac = self.identity.mac
-        # An offline node is reported as a router, so the role is not used
-        return [node for node in topology.nodes.values() if node.mac != mac]
+        return [
+            node
+            for node in topology.nodes.values()
+            if node.role is ARAiMeshRole.NODE
+        ]
 
     # ---------------------------
     # <-- AiMesh

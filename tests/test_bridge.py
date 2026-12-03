@@ -195,8 +195,7 @@ def _get_topology() -> ARAiMeshTopology:
     nodes = [
         _get_node(MAC, ARAiMeshRole.ROUTER),
         _get_node(NODE_MAC),
-        # An offline node is reported as a router
-        _get_node(ROOT_MAC, ARAiMeshRole.ROUTER),
+        _get_node(ROOT_MAC),
     ]
 
     return ARAiMeshTopology(nodes={node.mac: node for node in nodes})
@@ -212,7 +211,7 @@ def _get_topology() -> ARAiMeshTopology:
     ],
 )
 def test_get_nodes(mode: AROperationMode, expected: list[MacAddress]) -> None:
-    """Test that every node but the device itself is served through it."""
+    """Test that every node but the router is served through the device."""
 
     bridge = _get_bridge(_get_identity(mode=mode))
 

@@ -141,12 +141,6 @@ def _get_link_rate_attributes(node: ARAiMeshNode) -> dict[str, Any]:
     return {"port": None if node.backhaul is None else node.backhaul.port}
 
 
-def _get_online(topology: ARAiMeshTopology) -> int:
-    """Get the number of online AiMesh devices, the router included."""
-
-    return sum(node.online for node in topology.nodes.values())
-
-
 def _get_rssi(node: ARAiMeshNode) -> int | None:
     """Get the backhaul signal strength of the node."""
 
@@ -236,7 +230,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         translation_key="aimesh",
         unique_id_name="AiMesh",
         data_fn=get_whole,
-        value_fn=_get_online,
+        value_fn=attrgetter("online"),
         attributes_fn=_get_aimesh_attributes,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
