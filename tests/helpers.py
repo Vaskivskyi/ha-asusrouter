@@ -34,15 +34,13 @@ ENTRY_DATA: dict[str, Any] = {
 
 
 def access_error(
-    error: ARAccessError | None = None, **attributes: Any
+    error: ARAccessError = ARAccessError.UNKNOWN, **attributes: Any
 ) -> AsusRouterAccessError:
     """Create an access error as the library raises it."""
 
-    if error is None:
-        # The library omits the code for a plain HTTP error status
-        return AsusRouterAccessError("Access error")
-
-    return AsusRouterAccessError("Access error", error, attributes)
+    return AsusRouterAccessError(
+        "Access error", error=error, attributes=attributes
+    )
 
 
 async def assert_setup_entry(

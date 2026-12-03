@@ -33,26 +33,15 @@ AUTH_ERRORS: frozenset[ARAccessError] = frozenset(
 )
 
 
-def get_access_error(error: AsusRouterAccessError) -> ARAccessError:
-    """Read the access error code the exception carries."""
-
-    for arg in error.args:
-        if isinstance(arg, ARAccessError):
-            return arg
-
-    return ARAccessError.UNKNOWN
-
-
 def get_error_result(error: AsusRouterAccessError) -> str:
     """Get the string shown to the user for an access error."""
 
-    return ACCESS_ERRORS.get(get_access_error(error), RESULT_ACCESS_ERROR)
+    return ACCESS_ERRORS.get(error.error, RESULT_ACCESS_ERROR)
 
 
 def is_auth_error(error: Exception) -> bool:
     """Check whether an error can only be cleared by new credentials."""
 
     return (
-        isinstance(error, AsusRouterAccessError)
-        and get_access_error(error) in AUTH_ERRORS
+        isinstance(error, AsusRouterAccessError) and error.error in AUTH_ERRORS
     )
