@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
+from asusrouter.modules.firmware import ARFirmwareSourceUniversal
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.traffic import ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
@@ -33,6 +34,7 @@ from .ownership import async_hand_back, async_take_over, get_owned_devices
 from .topology import (
     async_register_devices,
     async_remove_stale_devices,
+    async_sync_firmware,
     async_sync_topology,
     can_remove_device,
 )
@@ -133,6 +135,21 @@ async def async_setup_entry(
         config_entry.async_on_unload(
             coordinator.async_add_listener(
                 partial(async_sync_topology, hass, config_entry, coordinator)
+            )
+        )
+    # The topology refreshes the whole device, else follow the firmware
+    elif (
+        firmware := runtime_data.coordinators.get(ARFirmwareSourceUniversal)
+    ) is not None:
+        config_entry.async_on_unload(
+            firmware.async_add_listener(
+                partial(
+                    async_sync_firmware,
+                    hass,
+                    config_entry,
+                    firmware,
+                    device.id,
+                )
             )
         )
 
