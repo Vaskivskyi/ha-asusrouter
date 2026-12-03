@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from asusrouter.modules.common.connection import (
-    ARConnectionMethod,
-    ARConnectionStatus,
-)
+from asusrouter.modules.common.connection import ARConnectionMethod
 from asusrouter.modules.wan import (
     ARDualWanMode,
     ARWan,
@@ -54,7 +51,7 @@ def _has_dual_wan(wan: ARWan) -> bool:
 def _get_internet_attributes(wan: ARWan) -> dict[str, Any]:
     """Get the attributes of the internet connection."""
 
-    unit = None if wan.active_unit is None else wan.units.get(wan.active_unit)
+    unit = wan.active
 
     return {
         "ip_address": None if unit is None else to_str(unit.main.ip),
@@ -91,13 +88,10 @@ def _get_unit_sensor(
         key=f"wan{key}",
         translation_key=f"wan{key}",
         unique_id_name=f"WAN{label}",
-        value_fn=lambda wan: (
-            wan.units[index].status is ARConnectionStatus.CONNECTED
-        ),
+        value_fn=lambda wan: wan.units[index].connected is True,
         attributes_fn=lambda wan: _get_unit_attributes(wan.units[index]),
         available_fn=lambda wan: (
-            index in wan.units
-            and wan.units[index].status is not ARConnectionStatus.UNKNOWN
+            index in wan.units and wan.units[index].connected is not None
         ),
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_registry_enabled_default=False,
@@ -149,13 +143,9 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         key="internet",
         translation_key="internet",
         unique_id_name="Internet",
-        value_fn=lambda wan: (
-            wan.internet_status is ARConnectionStatus.CONNECTED
-        ),
+        value_fn=lambda wan: wan.internet is True,
         attributes_fn=_get_internet_attributes,
-        available_fn=lambda wan: (
-            wan.internet_status is not ARConnectionStatus.UNKNOWN
-        ),
+        available_fn=lambda wan: wan.internet is not None,
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         **_WAN,
     ),
