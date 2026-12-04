@@ -8,7 +8,7 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 from asusrouter.error import AsusRouterAccessError
-from asusrouter.modules.endpoint.error import ARAccessError
+from asusrouter.modules.common.access import ARAccessError
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import (
     CONF_HOST,

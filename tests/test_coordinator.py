@@ -17,7 +17,7 @@ from asusrouter.modules.clients import (
     ARClientsCount,
     ARClientsCountSourceUniversal,
 )
-from asusrouter.modules.endpoint.error import ARAccessError
+from asusrouter.modules.common.access import ARAccessError
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,

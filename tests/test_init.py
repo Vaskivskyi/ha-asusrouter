@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
+from asusrouter.modules.common.access import ARAccessError
 from asusrouter.modules.common.device import AROperationMode
-from asusrouter.modules.endpoint.error import ARAccessError
 from asusrouter.modules.firmware import ARFirmwareSourceUniversal
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
