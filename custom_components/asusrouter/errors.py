@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from asusrouter.error import AsusRouterAccessError
-from asusrouter.modules.endpoint.error import ARAccessError
+from asusrouter.modules.common.access import ARAccessError
 
 from .const import (
     RESULT_ACCESS_ERROR,

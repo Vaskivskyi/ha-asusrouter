@@ -14,7 +14,7 @@ from asusrouter.error import (
     AsusRouterSSLCertificateError,
     AsusRouterTimeoutError,
 )
-from asusrouter.modules.endpoint.error import ARAccessError
+from asusrouter.modules.common.access import ARAccessError
 from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
