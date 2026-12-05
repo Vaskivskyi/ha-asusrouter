@@ -123,7 +123,7 @@ def test_description(link: Any, metric: ARMetricType, counter: bool) -> None:
     assert description.translation_placeholders == {
         "link": description.unique_id_name.split(" ")[0]
     }
-    assert description.source == ARTrafficSource(link)
+    assert description.source == ARTrafficSource(link=link)
     assert description.on_demand is True
     assert description.device_class is (
         SensorDeviceClass.DATA_SIZE if counter else SensorDeviceClass.DATA_RATE
@@ -173,7 +173,7 @@ def test_node_source(metric: ARMetricType, node_source: bool) -> None:
         return
     assert description.node_source is not None
     assert description.node_source(NODE_MAC) == ARTrafficSource(
-        ARWiFiBand.BAND_5G1, NODE_MAC
+        link=ARWiFiBand.BAND_5G1, target=NODE_MAC
     )
 
 
