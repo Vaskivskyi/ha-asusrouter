@@ -34,13 +34,11 @@ ENTRY_DATA: dict[str, Any] = {
 
 
 def access_error(
-    error: ARAccessError = ARAccessError.UNKNOWN, **attributes: Any
+    error: ARAccessError = ARAccessError.UNKNOWN, timeout: int | None = None
 ) -> AsusRouterAccessError:
     """Create an access error as the library raises it."""
 
-    return AsusRouterAccessError(
-        "Access error", error=error, attributes=attributes
-    )
+    return AsusRouterAccessError("Access error", error=error, timeout=timeout)
 
 
 async def assert_setup_entry(

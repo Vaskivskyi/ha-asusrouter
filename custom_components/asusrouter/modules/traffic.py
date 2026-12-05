@@ -115,12 +115,12 @@ def _get_sensor(
         key=f"traffic_{link.value}_{metric.value}",
         translation_key=f"traffic_{metric.value}",
         translation_placeholders={"link": label},
-        source=ARTrafficSource(link),
+        source=ARTrafficSource(link=link),
         on_demand=True,
         node_source=(
             None
             if metric not in _AIMESH
-            else lambda mac: ARTrafficSource(link, mac)
+            else lambda mac: ARTrafficSource(link=link, target=mac)
         ),
         present_fn=lambda runtime_data, mac: (
             metric in _get_metrics(runtime_data, mac, link)
