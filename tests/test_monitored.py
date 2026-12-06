@@ -499,6 +499,8 @@ def test_get_monitored_client(
     result = get_monitored_client(entry, clients, _get_subentry([PHONE]))
 
     assert result.node == expected
+    assert result.macs == (MacAddress.from_value(PHONE),)
+    assert result.name == "Phone"
     assert result.group.online is (
         clients[MacAddress.from_value(PHONE)].online
     )

@@ -14,7 +14,13 @@ from asusrouter.modules.clients import (
 )
 from asusrouter.modules.common.connection import ARConnectionType
 from asusrouter.modules.common.internet import ARInternetMode
+from asusrouter.modules.common.parental_control import ARParentalControlType
 from asusrouter.modules.network import ARNetworkType
+from asusrouter.modules.parental_control import (
+    ARParentalControlAction,
+    ARParentalControlCommand,
+    ARParentalControlField,
+)
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress, Ssid
 import pytest
@@ -22,14 +28,19 @@ import pytest
 from custom_components.asusrouter.const import SUBENTRY_CLIENT
 from custom_components.asusrouter.entity import AREntityDescription
 from custom_components.asusrouter.helpers import WIRELESS_OPTIONS
-from custom_components.asusrouter.modules.monitored import SENSORS, TRACKERS
+from custom_components.asusrouter.modules.monitored import (
+    SELECTS,
+    SENSORS,
+    TRACKERS,
+)
 from custom_components.asusrouter.monitored import (
     ARMonitoredClient,
     get_monitored_client,
 )
 
 DESCRIPTIONS = {
-    description.key: description for description in (*SENSORS, *TRACKERS)
+    description.key: description
+    for description in (*SELECTS, *SENSORS, *TRACKERS)
 }
 SINCE = datetime(2026, 12, 6, tzinfo=UTC)
 WIRED = ARMonitoredClient(
@@ -84,7 +95,7 @@ OFFLINE = ARMonitoredClient(ARClientGroupState())
 
 @pytest.mark.parametrize(
     "description",
-    [*SENSORS, *TRACKERS],
+    [*SELECTS, *SENSORS, *TRACKERS],
     ids=lambda description: description.key,
 )
 def test_descriptions(description: AREntityDescription) -> None:
@@ -185,3 +196,66 @@ def test_tracker(item: ARMonitoredClient, expected: Any) -> None:
     (tracker,) = TRACKERS
 
     assert (tracker.ip_fn(item), tracker.hostname_fn(item)) == expected
+
+
+def _get_rule_item(
+    rule: ARParentalControlType | None,
+) -> ARMonitoredClient:
+    """Create a monitored client whose MACs share the given rule type."""
+
+    return ARMonitoredClient(ARClientGroupState(parental_control=rule))
+
+
+@pytest.mark.parametrize(
+    ("rule", "expected"),
+    [
+        (None, "off"),
+        (ARParentalControlType.DISABLE, "off"),
+        (ARParentalControlType.BLOCK, "block"),
+        (ARParentalControlType.TIME, "schedule"),
+        # The MACs differ
+        (ARParentalControlType.UNKNOWN, None),
+    ],
+)
+def test_parental_control(
+    rule: ARParentalControlType | None, expected: str | None
+) -> None:
+    """Test that the select shows the rule type every MAC shares."""
+
+    (parental_control,) = SELECTS
+
+    assert parental_control.options == ["off", "block", "schedule"]
+    assert parental_control.value_fn(_get_rule_item(rule)) == expected
+
+
+@pytest.mark.parametrize(
+    ("option", "rule"),
+    [
+        ("off", ARParentalControlType.DISABLE),
+        ("block", ARParentalControlType.BLOCK),
+        ("schedule", ARParentalControlType.TIME),
+    ],
+)
+def test_parental_control_select(
+    option: str, rule: ARParentalControlType
+) -> None:
+    """Test that selecting writes the rule type of every MAC at once."""
+
+    (parental_control,) = SELECTS
+    macs = (
+        MacAddress.from_value("AA:BB:CC:DD:EE:10"),
+        MacAddress.from_value("AA:BB:CC:DD:EE:11"),
+    )
+    item = ARMonitoredClient(ARClientGroupState(), macs, "Laptop")
+
+    assert parental_control.select_fn(option, item) == ARParentalControlAction(
+        command=ARParentalControlCommand.MODE,
+        rules=[
+            {
+                ARParentalControlField.MAC: mac,
+                ARParentalControlField.TYPE: rule,
+                ARParentalControlField.NAME: "Laptop",
+            }
+            for mac in macs
+        ],
+    )

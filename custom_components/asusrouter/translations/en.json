@@ -453,6 +453,16 @@
         "name": "LED"
       }
     },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Parental control",
+        "state": {
+          "block": "Block",
+          "off": "Off",
+          "schedule": "Schedule"
+        }
+      }
+    },
     "sensor": {
       "aimesh": {
         "name": "AiMesh",

@@ -39,29 +39,25 @@ DATA: dict[ARParentalControlField, Any] = {
 
 
 @pytest.mark.parametrize(
-    ("description", "unique_id_name", "source", "enabled"),
+    ("description", "unique_id_name", "source"),
     [
-        (BLOCK, "Block Internet", ARBlockAllSourceUniversal, True),
+        (BLOCK, "Block Internet", ARBlockAllSourceUniversal),
         (
             PARENTAL_CONTROL,
             "Parental control",
             ARParentalControlSourceUniversal,
-            False,
         ),
     ],
 )
 def test_description(
-    description: ARSwitchDescription,
-    unique_id_name: str,
-    source: Any,
-    enabled: bool,
+    description: ARSwitchDescription, unique_id_name: str, source: Any
 ) -> None:
-    """Test that every switch keeps its unique_id and default."""
+    """Test that every switch keeps its unique_id and is enabled."""
 
     assert description.unique_id_name == unique_id_name
     assert description.source is source
     assert description.entity_category is EntityCategory.CONFIG
-    assert description.entity_registry_enabled_default is enabled
+    assert description.entity_registry_enabled_default is True
 
 
 @pytest.mark.parametrize("is_router", [True, False])

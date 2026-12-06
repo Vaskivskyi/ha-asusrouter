@@ -237,6 +237,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *clients.SENSORS,
         *clients.TRACKERS,
         *ddns.BINARY_SENSORS,
+        *monitored.SELECTS,
         *monitored.SENSORS,
         *monitored.TRACKERS,
         *network.BINARY_SENSORS,
