@@ -149,6 +149,37 @@
       "load_average_5": {
         "default": "mdi:cpu-32-bit"
       },
+      "monitored_connected_since": {
+        "default": "mdi:clock-start"
+      },
+      "monitored_connection": {
+        "default": "mdi:wifi",
+        "state": {
+          "wired": "mdi:ethernet"
+        }
+      },
+      "monitored_internet_access": {
+        "default": "mdi:web",
+        "state": {
+          "block": "mdi:web-off",
+          "schedule": "mdi:web-clock"
+        }
+      },
+      "monitored_network": {
+        "default": "mdi:wifi"
+      },
+      "monitored_node": {
+        "default": "mdi:router-wireless"
+      },
+      "monitored_rx_rate": {
+        "default": "mdi:download-network"
+      },
+      "monitored_signal": {
+        "default": "mdi:wifi-strength-2"
+      },
+      "monitored_tx_rate": {
+        "default": "mdi:upload-network"
+      },
       "openvpn_client_state": {
         "default": "mdi:close-network-outline",
         "state": {

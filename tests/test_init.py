@@ -4,13 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
+from asusrouter.modules.clients import ARClientsSourceUniversal
 from asusrouter.modules.common.access import ARAccessError
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.firmware import ARFirmwareSourceUniversal
+from asusrouter.modules.parental_control import (
+    ARParentalControlSourceUniversal,
+)
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
@@ -34,6 +38,7 @@ from custom_components.asusrouter.modules import (
     aimesh,
     clients,
     ddns,
+    monitored,
     network,
     parental_control,
     port_forwarding,
@@ -89,6 +94,22 @@ def remove_stale_devices() -> Iterator[Mock]:
     with patch(
         "custom_components.asusrouter.async_remove_stale_devices", Mock()
     ) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def sync_monitored() -> Iterator[Mock]:
+    """Mock the sync of the monitored client devices."""
+
+    with patch("custom_components.asusrouter.async_sync_monitored") as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def adopt_rules() -> Iterator[Mock]:
+    """Mock the adoption of the parental control rules."""
+
+    with patch("custom_components.asusrouter.async_adopt_rules") as mock:
         yield mock
 
 
@@ -216,6 +237,8 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *clients.SENSORS,
         *clients.TRACKERS,
         *ddns.BINARY_SENSORS,
+        *monitored.SENSORS,
+        *monitored.TRACKERS,
         *network.BINARY_SENSORS,
         *network.SWITCHES,
         *parental_control.SWITCHES,
@@ -337,9 +360,51 @@ async def test_setup_entry_registers_stop_listener() -> None:
 
     hass, entry, _ = await _async_setup()
 
-    entry.async_on_unload.assert_called_once_with(
+    entry.async_on_unload.assert_any_call(
         hass.bus.async_listen_once.return_value
     )
+
+
+async def test_setup_entry_syncs_monitored(sync_monitored: Mock) -> None:
+    """Test that the monitored clients follow every change of the entry."""
+
+    hass, entry, _ = await _async_setup()
+
+    sync_monitored.assert_called_once_with(hass, entry)
+    entry.async_on_unload.assert_any_call(
+        entry.add_update_listener.return_value
+    )
+    listener = entry.add_update_listener.call_args.args[0]
+
+    clients = Mock()
+    entry.runtime_data.coordinators = {ARClientsSourceUniversal: clients}
+    await listener(hass, entry)
+
+    assert sync_monitored.call_args_list == [call(hass, entry)] * 2
+    # A new monitored client gets its entities at once
+    clients.async_update_listeners.assert_called_once_with()
+
+    entry.runtime_data.coordinators = {}
+    await listener(hass, entry)
+
+
+async def test_setup_entry_adopts_rules(
+    setup_coordinators: AsyncMock, adopt_rules: Mock
+) -> None:
+    """Test that the rules are adopted at setup and on every read."""
+
+    rules = Mock()
+    setup_coordinators.return_value = {ARParentalControlSourceUniversal: rules}
+
+    hass, entry, _ = await _async_setup()
+
+    adopt_rules.assert_called_once_with(hass, entry, rules)
+    adopt = rules.async_add_listener.call_args.args[0]
+    entry.async_on_unload.assert_any_call(
+        rules.async_add_listener.return_value
+    )
+    adopt()
+    assert adopt_rules.call_args_list == [call(hass, entry, rules)] * 2
 
 
 @pytest.mark.parametrize(

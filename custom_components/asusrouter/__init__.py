@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
+from asusrouter.modules.clients import ARClientsSourceUniversal
 from asusrouter.modules.firmware import ARFirmwareSourceUniversal
+from asusrouter.modules.parental_control import (
+    ARParentalControlSourceUniversal,
+)
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.traffic import ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
@@ -30,6 +34,7 @@ from .entity import get_supported
 from .errors import is_auth_error
 from .helpers import is_client_device
 from .modules import DESCRIPTIONS
+from .monitored import async_adopt_rules, async_sync_monitored
 from .ownership import async_hand_back, async_take_over, get_owned_devices
 from .topology import (
     async_register_devices,
@@ -130,6 +135,18 @@ async def async_setup_entry(
         async_remove_stale_devices(hass, config_entry, device, nodes)
     await async_take_over(hass, config_entry, device)
 
+    # Rules adopted and devices synced before the platforms add the
+    # entities of monitored clients to their devices
+    rules = runtime_data.coordinators.get(ARParentalControlSourceUniversal)
+    if rules is not None:
+        adopt = partial(async_adopt_rules, hass, config_entry, rules)
+        adopt()
+        config_entry.async_on_unload(rules.async_add_listener(adopt))
+    async_sync_monitored(hass, config_entry)
+    config_entry.async_on_unload(
+        config_entry.add_update_listener(_async_update_listener)
+    )
+
     coordinator = runtime_data.coordinators.get(ARAiMeshSourceUniversal)
     if isinstance(coordinator, ARTopologyCoordinator):
         config_entry.async_on_unload(
@@ -169,6 +186,20 @@ async def async_setup_entry(
     )
 
     return True
+
+
+async def _async_update_listener(
+    hass: HomeAssistant, config_entry: ARConfigEntry
+) -> None:
+    """Follow the monitored clients, no reload needed."""
+
+    async_sync_monitored(hass, config_entry)
+    # A new monitored client gets its entities without waiting for a read
+    clients = config_entry.runtime_data.coordinators.get(
+        ARClientsSourceUniversal
+    )
+    if clients is not None:
+        clients.async_update_listeners()
 
 
 async def async_unload_entry(

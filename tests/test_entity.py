@@ -192,6 +192,71 @@ def test_device_info_fn() -> None:
     assert entity.device_info is device_info
 
 
+def test_subentry_device() -> None:
+    """Test that the key of a subentry belongs to the subentry device."""
+
+    device_info_fn = Mock()
+    subentry_fn = Mock(return_value="subentry")
+    coordinator = _get_coordinator({MAC: {"a": "item"}})
+    description = _get_keyed_description(
+        device_info_fn=device_info_fn, subentry_fn=subentry_fn
+    )
+
+    device = Mock()
+    with patch.object(
+        entity_module, "get_subentry_device", return_value=device
+    ) as get_device:
+        entity = AREntity(coordinator, description, MAC, "a")
+
+    subentry_fn.assert_called_once_with(coordinator.config_entry, "a")
+    get_device.assert_called_once_with(
+        coordinator.hass, coordinator.config_entry, "subentry"
+    )
+    assert entity.subentry_id == "subentry"
+    assert entity.device_entry is device
+    assert entity.device_info is None
+    device_info_fn.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("subentry_id", "expected"), [("sub", "item"), ("x", None)]
+)
+def test_subentry_item(subentry_id: str, expected: Any) -> None:
+    """Test that an entity of a subentry reads the current subentry."""
+
+    subentry = Mock()
+    subentry_item_fn = Mock(return_value="item")
+    coordinator = _get_coordinator({MAC: "data"})
+    coordinator.config_entry.subentries = {"sub": subentry}
+    description = _get_description(
+        unique_id_name="",
+        subentry_type="client",
+        subentry_item_fn=subentry_item_fn,
+        unique_id_fn=lambda key: key,
+    )
+
+    with patch.object(entity_module, "get_subentry_device"):
+        entity = AREntity(coordinator, description, MAC, subentry_id)
+
+    assert entity.subentry_id == subentry_id
+    assert entity._device_data == expected
+    if expected is not None:
+        subentry_item_fn.assert_called_with(
+            coordinator.config_entry, "data", subentry
+        )
+
+
+async def test_will_remove() -> None:
+    """Test that an entity leaving Home Assistant is marked removed."""
+
+    entity = _get_entity()
+    assert entity.removed is False
+
+    await entity.async_will_remove_from_hass()
+
+    assert entity.removed is True
+
+
 def test_keyed_init() -> None:
     """Test that a keyed entity builds its unique_id and name from its key."""
 
@@ -468,10 +533,17 @@ def _get_entry(
     return entry
 
 
+class _EntityArgs(tuple[Any, ...]):
+    """Stand in for an entity, keeping what it was created with."""
+
+    subentry_id: str | None = None
+    removed = False
+
+
 def _get_entity_args(*args: Any) -> Any:
     """Stand in for an entity, keeping what it was created with."""
 
-    return args
+    return _EntityArgs(args)
 
 
 def _setup_entities(
@@ -607,7 +679,9 @@ def test_setup_entities_unread() -> None:
 
     coordinator.data = {MAC: DEVICE_DATA}
     listener()
-    add_entities.assert_called_once_with([(coordinator, reported, MAC)])
+    add_entities.assert_called_once_with(
+        [(coordinator, reported, MAC)], config_subentry_id=None
+    )
     # Nothing waits any more
     coordinator.async_add_listener.return_value.assert_called_once_with()
 
@@ -628,13 +702,17 @@ def test_setup_entities_node_offline() -> None:
 
     async_setup_entities(entry, [description], _get_entity_args, add_entities)
 
-    add_entities.assert_called_once_with([(coordinator, description, MAC)])
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC)], config_subentry_id=None
+    )
     listener = _get_listener(coordinator)
 
     coordinator.data[NODE_MAC] = DEVICE_DATA
     listener()
 
-    add_entities.assert_called_with([(coordinator, description, NODE_MAC)])
+    add_entities.assert_called_with(
+        [(coordinator, description, NODE_MAC)], config_subentry_id=None
+    )
     coordinator.async_add_listener.return_value.assert_called_once_with()
 
 
@@ -715,7 +793,9 @@ def test_setup_entities_keyed() -> None:
 
     coordinator.data[MAC]["c"] = 3
     listener()
-    add_entities.assert_called_with([(coordinator, description, MAC, "c")])
+    add_entities.assert_called_with(
+        [(coordinator, description, MAC, "c")], config_subentry_id=None
+    )
 
     # Known keys are not added twice, and the listener stays for new ones
     add_entities.reset_mock()
@@ -747,8 +827,76 @@ def test_setup_entities_keyed_unread() -> None:
     coordinator.data = {MAC: {"a": 1}}
     listener()
     add_entities.assert_called_once_with(
-        [(coordinator, description, MAC, "a")]
+        [(coordinator, description, MAC, "a")], config_subentry_id=None
     )
+
+
+def test_setup_entities_keyed_removed() -> None:
+    """Test that the entity of a key removed elsewhere is added again."""
+
+    description = _get_keyed_description()
+    coordinator, add_entities, listener, _ = _setup_keyed(
+        description, {"a": 1}
+    )
+    (entity,) = add_entities.call_args.args[0]
+    entity.removed = True
+    add_entities.reset_mock()
+
+    listener()
+
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC, "a")], config_subentry_id=None
+    )
+
+
+def test_setup_entities_subentry_keyed() -> None:
+    """Test that every subentry of the type gets its entity."""
+
+    entry = _get_entry(data={MAC: {}})
+    entry.subentries = {
+        "a": Mock(subentry_type="client"),
+        "b": Mock(subentry_type="other"),
+    }
+    coordinator = entry.runtime_data.coordinators[SOURCE]
+    coordinator.last_update_success = True
+    coordinator.config_entry = entry
+    description = _get_description(
+        unique_id_name="",
+        subentry_type="client",
+        subentry_item_fn=Mock(),
+        unique_id_fn=lambda key: key,
+    )
+
+    assert _setup_entities(entry, [description]) == [
+        [(coordinator, description, MAC, "a")]
+    ]
+
+
+def test_setup_entities_by_subentry() -> None:
+    """Test that the entities of each subentry are added apart."""
+
+    entry = _get_entry(data={MAC: {"a": 1, "b": 2, "c": 3}})
+    coordinator = entry.runtime_data.coordinators[SOURCE]
+    coordinator.last_update_success = True
+    description = _get_keyed_description()
+    add_entities = Mock()
+
+    def _get_entity(*args: Any) -> Any:
+        """Stand in for an entity, of a subentry by its key."""
+
+        entity = _EntityArgs(args)
+        entity.subentry_id = None if args[-1] == "a" else "subentry"
+        return entity
+
+    async_setup_entities(entry, [description], _get_entity, add_entities)
+
+    calls = {
+        call.kwargs["config_subentry_id"]: sorted(
+            entity[-1] for entity in call.args[0]
+        )
+        for call in add_entities.call_args_list
+    }
+    assert calls == {None: ["a"], "subentry": ["b", "c"]}
 
 
 @pytest.mark.parametrize(

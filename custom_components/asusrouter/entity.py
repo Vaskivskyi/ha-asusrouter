@@ -21,6 +21,7 @@ from homeassistant.components.light import LightEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.update import UpdateEntityDescription
+from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -33,7 +34,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, UPDATE_INTERVAL
 from .coordinator import ARCoordinator, get_sources
-from .helpers import to_identifier, to_mac, to_unique_id
+from .helpers import get_subentry_device, to_identifier, to_mac, to_unique_id
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -86,6 +87,15 @@ class AREntityDescription(EntityDescription):
     # Builds the device of a key linked to the device id, from the key and
     # its data, the device itself when None
     device_info_fn: Callable[[str, Any, Any], DeviceInfo] | None = None
+    # Gets the subentry a key belongs to, then the entity belongs to the
+    # device of the subentry, the entry itself when None
+    subentry_fn: Callable[[ARConfigEntry, Any], str | None] | None = None
+    # An entity for each subentry of this type, keyed by the subentry id
+    subentry_type: str | None = None
+    # Reads the data of the current subentry of the key
+    subentry_item_fn: (
+        Callable[[ARConfigEntry, Any, ConfigSubentry], Any] | None
+    ) = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -233,6 +243,17 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         self.entity_description = description
         self._mac = mac
         self._key = key
+        # Set once the entity leaves Home Assistant
+        self.removed = False
+        config_entry = coordinator.config_entry
+        subentry_fn = description.subentry_fn
+        self.subentry_id: str | None = (
+            key
+            if description.subentry_type is not None
+            else None
+            if subentry_fn is None
+            else subentry_fn(config_entry, key)
+        )
 
         unique_id_fn = description.unique_id_fn
         unique_id_name = (
@@ -243,11 +264,17 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         identifier = to_identifier(mac)
         self._attr_unique_id = to_unique_id(f"{to_mac(mac)}_{unique_id_name}")
         self._attr_device_info = DeviceInfo(identifiers={identifier})
-        if (device_info_fn := description.device_info_fn) is not None:
+        if self.subentry_id is not None:
+            # The subentry names its device, never the key
+            self._attr_device_info = None
+            self.device_entry = get_subentry_device(
+                coordinator.hass, config_entry, self.subentry_id
+            )
+        elif (device_info_fn := description.device_info_fn) is not None:
             via_device_id = dr.async_get_device_id_by_identifier(
                 coordinator.hass,
                 identifier,
-                config_entry_id=coordinator.config_entry.entry_id,
+                config_entry_id=config_entry.entry_id,
             )
             self._attr_device_info = device_info_fn(
                 via_device_id, key, self._device_data
@@ -282,12 +309,22 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
     def _device_data(self) -> Any:
         """Return the data of this entity, of its key when it has one."""
 
-        data = _get_data(self.coordinator, self.entity_description, self._mac)
-        item_fn = self.entity_description.item_fn
-        if item_fn is None or data is None:
-            return data
+        description = self.entity_description
+        data = _get_data(self.coordinator, description, self._mac)
+        if data is None:
+            return None
 
-        return item_fn(data, self._key)
+        if (subentry_item_fn := description.subentry_item_fn) is not None:
+            config_entry = self.coordinator.config_entry
+            subentry = config_entry.subentries.get(self._key)
+            return (
+                None
+                if subentry is None
+                else subentry_item_fn(config_entry, data, subentry)
+            )
+
+        item_fn = description.item_fn
+        return data if item_fn is None else item_fn(data, self._key)
 
     def _update_name(self) -> None:
         """Fill the name placeholder from its data, when it names itself."""
@@ -303,6 +340,12 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
                 **self._placeholders,
                 "name": name,
             }
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Mark the entity removed, so its key can be added again."""
+
+        await super().async_will_remove_from_hass()
+        self.removed = True
 
     async def async_added_to_hass(self) -> None:
         """Read an on-demand source as soon as an entity needs it."""
@@ -449,14 +492,14 @@ def async_setup_entities[DescriptionT: AREntityDescription, EntityT: AREntity](
     runtime_data = config_entry.runtime_data
     device_mac = runtime_data.bridge.identity.mac
     targets = _get_targets(runtime_data, descriptions)
-    pending = [target for target in targets if target[1].keys_fn is None]
+    pending = [target for target in targets if not _is_keyed(target[1])]
     # The entities of every key read so far, by the target reading them
     keyed: list[
         tuple[
             tuple[ARCoordinator[Any], DescriptionT, MacAddress],
             dict[Any, EntityT],
         ]
-    ] = [(target, {}) for target in targets if target[1].keys_fn is not None]
+    ] = [(target, {}) for target in targets if _is_keyed(target[1])]
     # New keys can appear on every update
     keyed_coordinators = {target[0] for target, _ in keyed}
     listeners: dict[ARCoordinator[Any], CALLBACK_TYPE] = {}
@@ -477,8 +520,7 @@ def async_setup_entities[DescriptionT: AREntityDescription, EntityT: AREntity](
                 entities.append(entity_type(*target))
         pending = waiting
 
-        if entities:
-            async_add_entities(entities)
+        _async_add_by_subentry(async_add_entities, entities)
 
         # Stop listening to the coordinators nothing waits for
         waited = {target[0] for target in pending} | keyed_coordinators
@@ -504,6 +546,29 @@ def async_setup_entities[DescriptionT: AREntityDescription, EntityT: AREntity](
     config_entry.async_on_unload(_async_remove_listeners)
 
 
+@callback
+def _async_add_by_subentry(
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    entities: Iterable[AREntity],
+) -> None:
+    """Add the entities of each subentry apart, else their devices move."""
+
+    groups: dict[str | None, list[AREntity]] = {}
+    for entity in entities:
+        groups.setdefault(entity.subentry_id, []).append(entity)
+    for subentry_id, group in groups.items():
+        async_add_entities(group, config_subentry_id=subentry_id)
+
+
+def _is_keyed(description: AREntityDescription) -> bool:
+    """Check whether the description has an entity for each key."""
+
+    return (
+        description.keys_fn is not None
+        or description.subentry_type is not None
+    )
+
+
 def _get_keys(
     coordinator: ARCoordinator[Any],
     description: AREntityDescription,
@@ -511,17 +576,24 @@ def _get_keys(
 ) -> set[Any] | None:
     """Get the keys the device with the given MAC reports, None unread."""
 
-    keys_fn = description.keys_fn
     # A failed read keeps the entities, as an offline node does
     if (
-        keys_fn is None
+        not _is_keyed(description)
         or coordinator.data is None
         or not coordinator.last_update_success
         or (data := _get_data(coordinator, description, mac)) is None
     ):
         return None
 
-    return set(keys_fn(data))
+    if (keys_fn := description.keys_fn) is not None:
+        return set(keys_fn(data))
+
+    subentries = coordinator.config_entry.subentries
+    return {
+        subentry_id
+        for subentry_id, subentry in subentries.items()
+        if subentry.subentry_type == description.subentry_type
+    }
 
 
 @callback
@@ -543,6 +615,9 @@ def _async_update_keys[DescriptionT: AREntityDescription, EntityT: AREntity](
         if keys is None:
             continue
 
+        # Removed with its subentry, the key comes back on its own
+        for key in [key for key, entity in known.items() if entity.removed]:
+            del known[key]
         for key in keys - known.keys():
             known[key] = entity_type(*target, key)
             entities.append(known[key])

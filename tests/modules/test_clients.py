@@ -27,6 +27,7 @@ from custom_components.asusrouter.helpers import (
     get_connected,
     get_disconnected,
     get_filled,
+    get_monitored_subentry,
     get_new,
     get_whole,
 )
@@ -210,6 +211,7 @@ def test_tracker() -> None:
     assert TRACKER.entity_registry_enabled_default is False
     assert TRACKER.remove_missing is False
     assert TRACKER.device_info_fn is get_client_device_info
+    assert TRACKER.subentry_fn is get_monitored_subentry
     assert TRACKER.data_fn is get_whole
     assert TRACKER.keys_fn is not None
     assert TRACKER.item_fn is not None

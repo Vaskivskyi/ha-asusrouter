@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.device_tracker import ScannerEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import (
+    CONNECTION_NETWORK_MAC,
+    DeviceInfo,
+)
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
 
 from . import ARConfigEntry
+from .coordinator import ARCoordinator
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
 from .helpers import to_mac
 from .modules import TRACKERS
@@ -31,6 +39,26 @@ class ARTracker(AREntity, ScannerEntity):
     _attr_name = None
 
     entity_description: ARTrackerDescription
+
+    def __init__(
+        self,
+        coordinator: ARCoordinator[Any],
+        description: ARTrackerDescription,
+        mac: MacAddress,
+        key: Any = None,
+    ) -> None:
+        """Initialize the tracker, a monitored one found by its MAC."""
+
+        super().__init__(coordinator, description, mac, key)
+
+        # The monitored device holds the MAC, else Home Assistant builds a
+        # device of its own for the tracker
+        if self.subentry_id is not None and description.subentry_type is None:
+            self._attr_device_info = DeviceInfo(
+                connections={(CONNECTION_NETWORK_MAC, to_mac(key))}
+            )
+            # The whole client is named after the device, a MAC by itself
+            self._attr_name = to_mac(key)
 
     @property
     def unique_id(self) -> str | None:
@@ -57,9 +85,12 @@ class ARTracker(AREntity, ScannerEntity):
         return self._read(self.entity_description.ip_fn)
 
     @property
-    def mac_address(self) -> str:
-        """Return the MAC address of the client."""
+    def mac_address(self) -> str | None:
+        """Return the MAC address of the client, none of a whole one."""
 
+        # A changing MAC would move the device Home Assistant links to it
+        if self.entity_description.subentry_type is not None:
+            return None
         return to_mac(self._key)
 
     @property

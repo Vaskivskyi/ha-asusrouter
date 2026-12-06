@@ -39,7 +39,7 @@ def _get_entry(
         else data,
         last_update_success=success,
     )
-    entry = Mock(entry_id=ENTRY_ID)
+    entry = Mock(entry_id=ENTRY_ID, subentries={})
     entry.runtime_data.coordinators = {ARClientsSourceUniversal: coordinator}
     entry.runtime_data.bridge.identity.mac = mac
 
@@ -212,15 +212,33 @@ def test_can_remove_client(mac: str, expected: bool) -> None:
     """Test that only a client the device no longer reports can be removed."""
 
     device = Mock(
-        connections={(CONNECTION_NETWORK_MAC, mac), ("other", "connection")}
+        connections={(CONNECTION_NETWORK_MAC, mac), ("other", "connection")},
+        config_subentry_id=None,
     )
 
     assert can_remove_client(_get_entry(), device) is expected
 
 
+def test_can_remove_client_monitored() -> None:
+    """Test that the device of a monitored client is never removed."""
+
+    device = Mock(
+        connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)},
+        config_subentry_id="subentry",
+    )
+
+    with pytest.raises(HomeAssistantError) as raised:
+        can_remove_client(_get_entry(), device)
+
+    assert raised.value.translation_key == "monitored_client"
+
+
 def test_can_remove_client_unread() -> None:
     """Test that no client is removed before the clients are read."""
 
-    device = Mock(connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)})
+    device = Mock(
+        connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)},
+        config_subentry_id=None,
+    )
 
     assert can_remove_client(_get_entry(success=False), device) is False

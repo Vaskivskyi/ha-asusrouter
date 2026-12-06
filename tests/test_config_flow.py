@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 import socket
+from types import MappingProxyType
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -14,9 +15,13 @@ from asusrouter.error import (
     AsusRouterSSLCertificateError,
     AsusRouterTimeoutError,
 )
+from asusrouter.modules.clients import ARClient, ARClientsSourceUniversal
 from asusrouter.modules.common.access import ARAccessError
+from asusrouter.tools.identifiers import MacAddress
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.const import (
     CONF_HOST,
+    CONF_NAME,
     CONF_PASSWORD,
     CONF_PORT,
     CONF_SSL,
@@ -26,6 +31,7 @@ import pytest
 
 from custom_components.asusrouter import config_flow
 from custom_components.asusrouter.config_flow import (
+    ARClientSubentryFlow,
     ARFlowHandler,
     _async_check_connection,
     _check_host,
@@ -36,6 +42,12 @@ from custom_components.asusrouter.config_flow import (
 )
 from custom_components.asusrouter.const import (
     BASE,
+    CLIENT_RESULT_INVALID_MAC,
+    CLIENT_RESULT_MAC_MONITORED,
+    CLIENT_RESULT_NO_MACS,
+    CLIENT_STEP_RECONFIGURE,
+    CLIENT_STEP_USER,
+    CONF_MACS,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -46,6 +58,7 @@ from custom_components.asusrouter.const import (
     STEP_FIND,
     STEP_REAUTH_CONFIRM,
     STEP_RECONFIGURE,
+    SUBENTRY_CLIENT,
 )
 from tests.helpers import ENTRY_DATA, HOST, SERIAL, access_error
 
@@ -509,4 +522,200 @@ async def test_flow_step_reconfigure_success(
 
 # ---------------------------
 # <-- RECONFIGURE
+# ---------------------------
+
+
+# ---------------------------
+# MONITORED CLIENTS -->
+# ---------------------------
+
+PHONE = "aa:bb:cc:dd:ee:10"
+PHONE_5G = "aa:bb:cc:dd:ee:11"
+LAPTOP = "aa:bb:cc:dd:ee:12"
+
+
+def _get_client_subentry(
+    macs: list[str], subentry_id: str = "phone", title: str = "Phone"
+) -> ConfigSubentry:
+    """Create the subentry of a monitored client."""
+
+    return ConfigSubentry(
+        data=MappingProxyType({CONF_MACS: macs}),
+        subentry_id=subentry_id,
+        subentry_type=SUBENTRY_CLIENT,
+        title=title,
+        unique_id=None,
+    )
+
+
+@dataclass
+class ClientFlowMocks:
+    """The mocked results of a monitored client flow."""
+
+    form: Mock
+    create: Mock
+    update: Mock
+
+
+@contextmanager
+def _client_flow(
+    *subentries: ConfigSubentry,
+    state: ConfigEntryState = ConfigEntryState.LOADED,
+    reconfigure: ConfigSubentry | None = None,
+) -> Iterator[tuple[ARClientSubentryFlow, Mock, ClientFlowMocks]]:
+    """Create a subentry flow of an entry with the given subentries."""
+
+    entry = Mock(
+        state=state,
+        subentries={subentry.subentry_id: subentry for subentry in subentries},
+    )
+    entry.runtime_data.coordinators = {
+        ARClientsSourceUniversal: Mock(
+            data={
+                MacAddress.from_value(PHONE): ARClient(
+                    mac=MacAddress.from_value(PHONE), name="Phone"
+                ),
+                MacAddress.from_value(LAPTOP): ARClient(
+                    mac=MacAddress.from_value(LAPTOP)
+                ),
+            }
+        )
+    }
+    handler = ARClientSubentryFlow()
+    handler.hass = Mock()
+
+    with (
+        patch.object(handler, "_get_entry", return_value=entry),
+        patch.object(
+            handler, "_get_reconfigure_subentry", return_value=reconfigure
+        ),
+        patch.object(handler, "async_show_form") as form,
+        patch.object(handler, "async_create_entry") as create,
+        patch.object(handler, "async_update_and_abort") as update,
+    ):
+        yield handler, entry, ClientFlowMocks(form, create, update)
+
+
+def test_supported_subentry_types() -> None:
+    """Test that monitored clients are offered as subentries."""
+
+    assert ARFlowHandler.async_get_supported_subentry_types(Mock()) == {
+        SUBENTRY_CLIENT: ARClientSubentryFlow
+    }
+
+
+async def test_client_step_user_form() -> None:
+    """Test that the reported clients are offered by name."""
+
+    with _client_flow() as (handler, _, mocks):
+        await handler.async_step_user()
+
+    kwargs = mocks.form.call_args.kwargs
+    assert kwargs["step_id"] == CLIENT_STEP_USER
+    assert kwargs["errors"] == {}
+    selector = kwargs["data_schema"].schema[CONF_MACS]
+    assert selector.config["options"] == [
+        {"value": LAPTOP, "label": f"{LAPTOP} ({LAPTOP})"},
+        {"value": PHONE, "label": f"Phone ({PHONE})"},
+    ]
+    assert selector.config["multiple"] is True
+    assert selector.config["custom_value"] is True
+
+
+async def test_client_step_user_not_loaded() -> None:
+    """Test that a device not set up offers typed MACs only."""
+
+    with _client_flow(state=ConfigEntryState.NOT_LOADED) as (
+        handler,
+        _,
+        mocks,
+    ):
+        await handler.async_step_user()
+
+    schema = mocks.form.call_args.kwargs["data_schema"]
+    assert schema.schema[CONF_MACS].config["options"] == []
+
+
+@pytest.mark.parametrize(
+    ("user_input", "macs", "title"),
+    [
+        # Normalised, deduplicated and named after the reported client
+        (
+            {CONF_MACS: ["AA-BB-CC-DD-EE-11", PHONE, PHONE]},
+            [PHONE, PHONE_5G],
+            "Phone",
+        ),
+        ({CONF_MACS: [PHONE_5G]}, [PHONE_5G], PHONE_5G),
+        ({CONF_MACS: [PHONE], CONF_NAME: "Tablet"}, [PHONE], "Tablet"),
+    ],
+)
+async def test_client_step_user_create(
+    user_input: dict[str, Any], macs: list[str], title: str
+) -> None:
+    """Test that a valid client is created."""
+
+    with _client_flow() as (handler, _, mocks):
+        await handler.async_step_user(user_input)
+
+    mocks.create.assert_called_once_with(title=title, data={CONF_MACS: macs})
+
+
+@pytest.mark.parametrize(
+    ("macs", "error"),
+    [
+        (["not a MAC"], CLIENT_RESULT_INVALID_MAC),
+        ([], CLIENT_RESULT_NO_MACS),
+        ([LAPTOP], CLIENT_RESULT_MAC_MONITORED),
+    ],
+)
+async def test_client_step_user_errors(macs: list[str], error: str) -> None:
+    """Test that invalid or taken MACs are refused, the input kept."""
+
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(laptop) as (handler, _, mocks):
+        await handler.async_step_user({CONF_MACS: macs, CONF_NAME: "Name"})
+
+    mocks.create.assert_not_called()
+    kwargs = mocks.form.call_args.kwargs
+    assert kwargs["errors"] == {CONF_MACS: error}
+    schema = kwargs["data_schema"].schema
+    defaults = {str(key): key for key in schema}
+    assert defaults[CONF_MACS].default() == macs
+    assert defaults[CONF_NAME].description == {"suggested_value": "Name"}
+
+
+async def test_client_step_reconfigure_form() -> None:
+    """Test that reconfiguring shows the current MACs and name."""
+
+    subentry = _get_client_subentry([PHONE])
+    with _client_flow(subentry, reconfigure=subentry) as (handler, _, mocks):
+        await handler.async_step_reconfigure()
+
+    kwargs = mocks.form.call_args.kwargs
+    assert kwargs["step_id"] == CLIENT_STEP_RECONFIGURE
+    defaults = {str(key): key for key in kwargs["data_schema"].schema}
+    assert defaults[CONF_MACS].default() == [PHONE]
+    assert defaults[CONF_NAME].description == {"suggested_value": "Phone"}
+
+
+async def test_client_step_reconfigure_update() -> None:
+    """Test that a client keeps its own MACs when reconfigured."""
+
+    subentry = _get_client_subentry([PHONE])
+    with _client_flow(subentry, reconfigure=subentry) as (
+        handler,
+        entry,
+        mocks,
+    ):
+        await handler.async_step_reconfigure(
+            {CONF_MACS: [PHONE, PHONE_5G], CONF_NAME: "Phone"}
+        )
+
+    mocks.update.assert_called_once_with(
+        entry, subentry, title="Phone", data={CONF_MACS: [PHONE, PHONE_5G]}
+    )
+
+
+# ---------------------------
+# <-- MONITORED CLIENTS
 # ---------------------------

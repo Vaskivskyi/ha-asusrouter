@@ -7,12 +7,20 @@ from enum import Enum, StrEnum
 import re
 from typing import Any
 
+from asusrouter.modules.common.connection import ARConnectionType
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress, Serial
-from homeassistant.helpers.device_registry import DeviceEntry, format_mac
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.device_registry import (
+    CONNECTION_NETWORK_MAC,
+    DeviceEntry,
+    format_mac,
+)
 
-from .const import DOMAIN
+from .const import CONF_MACS, DOMAIN, SUBENTRY_CLIENT
 
 # Label of every band in the unique_id names
 BAND_LABELS: dict[ARWiFiBand, str] = {
@@ -23,6 +31,20 @@ BAND_LABELS: dict[ARWiFiBand, str] = {
     ARWiFiBand.BAND_6G1: "6 GHz",
     ARWiFiBand.BAND_6G2: "6 GHz-2",
 }
+
+
+def get_wireless_option(band: ARWiFiBand) -> str:
+    """Get the option of a wireless connection on a band."""
+
+    return f"{ARConnectionType.WIRELESS.value}_{band.value}"
+
+
+# Wireless options carry the band, so a band switch changes the state
+WIRELESS_OPTIONS = [
+    get_wireless_option(band)
+    for band in ARWiFiBand
+    if band is not ARWiFiBand.UNKNOWN
+]
 
 
 def get_filled(data: Any) -> Any:
@@ -163,3 +185,47 @@ def is_client_device(device: DeviceEntry) -> bool:
     """Check whether the device is a client, not a device of ours."""
 
     return all(domain != DOMAIN for domain, *_ in device.identifiers)
+
+
+def get_device_macs(device: DeviceEntry) -> set[str]:
+    """Get the MACs a device holds as connections."""
+
+    return {
+        value
+        for kind, value in device.connections
+        if kind == CONNECTION_NETWORK_MAC
+    }
+
+
+def get_monitored(config_entry: ConfigEntry) -> dict[str, str]:
+    """Get the subentry of every monitored client MAC."""
+
+    return {
+        mac: subentry_id
+        for subentry_id, subentry in config_entry.subentries.items()
+        if subentry.subentry_type == SUBENTRY_CLIENT
+        for mac in subentry.data[CONF_MACS]
+    }
+
+
+def get_monitored_subentry(config_entry: ConfigEntry, key: Any) -> str | None:
+    """Get the subentry monitoring a client MAC, None when not monitored."""
+
+    return get_monitored(config_entry).get(to_mac(key))
+
+
+def get_subentry_device(
+    hass: HomeAssistant, config_entry: ConfigEntry, subentry_id: str
+) -> DeviceEntry | None:
+    """Get the device of a subentry, None when it has none."""
+
+    return next(
+        (
+            device
+            for device in dr.async_entries_for_config_entry(
+                dr.async_get(hass), config_entry.entry_id
+            )
+            if device.config_subentry_id == subentry_id
+        ),
+        None,
+    )
