@@ -9,7 +9,7 @@ from typing import Any
 
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.wifi import ARWiFiBand
-from asusrouter.tools.identifiers import MacAddress
+from asusrouter.tools.identifiers import MacAddress, Serial
 from homeassistant.helpers.device_registry import DeviceEntry, format_mac
 
 from .const import DOMAIN
@@ -95,6 +95,12 @@ def to_mac(mac: MacAddress) -> str:
     """Convert a MAC to its Home Assistant format."""
 
     return format_mac(str(mac))
+
+
+def to_serial(serial: Serial | None) -> str | None:
+    """Convert a serial number to plain text, None when missing."""
+
+    return str(serial) if serial is not None else None
 
 
 def to_option(value: Any, enum: type[Enum]) -> str | None:

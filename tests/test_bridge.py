@@ -19,6 +19,7 @@ from asusrouter.modules.firmware.version import ARFirmware
 from asusrouter.modules.support import ARSupportType
 from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficType
 from asusrouter.modules.wifi import ARWiFiBand
+from asusrouter.tools.identifiers import Serial
 from asusrouter.tools.identifiers.mac import MacAddress
 from homeassistant.const import (
     CONF_HOST,
@@ -89,7 +90,7 @@ def _get_identity(
     identity._mac = mac
     identity._model = model
     identity._model_original = "MODEL_ORIGINAL"
-    identity._serial = serial
+    identity._serial = Serial.from_value_safe(serial)
     identity._support = {ARSupportType.AIMESH: True}
     if mode is not None:
         identity._operation_mode = mode
