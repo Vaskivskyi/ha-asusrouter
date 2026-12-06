@@ -146,6 +146,8 @@ def _get_bridge(
     # The device lists itself among the nodes
     bridge.identity.aimesh.nodes = {"device": Mock()}
     bridge.identity.wifi = {band: unit for unit, band in enumerate(BANDS)}
+    # Every boolean support flag set
+    bridge.identity.support = Mock(get=Mock(return_value=True))
 
     return bridge
 
