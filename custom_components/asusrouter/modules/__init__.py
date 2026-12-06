@@ -22,6 +22,7 @@ from . import (
     dsl,
     firmware,
     led,
+    monitored,
     network,
     parental_control,
     port_forwarding,
@@ -53,6 +54,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *clients.SENSORS,
     *clock.SENSORS,
     *dsl.SENSORS,
+    *monitored.SENSORS,
     *ports.SENSORS,
     *sysinfo.SENSORS,
     *system_status.SENSORS,
@@ -69,7 +71,10 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
     *vpn.SWITCHES,
     *wifi.SWITCHES,
 )
-TRACKERS: tuple[ARTrackerDescription, ...] = (*clients.TRACKERS,)
+TRACKERS: tuple[ARTrackerDescription, ...] = (
+    *clients.TRACKERS,
+    *monitored.TRACKERS,
+)
 UPDATES: tuple[ARUpdateDescription, ...] = (
     *aimesh.UPDATES,
     *firmware.UPDATES,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.clients import ARClient, ARClientsSourceUniversal
 from asusrouter.tools.identifiers import MacAddress
@@ -15,14 +15,14 @@ from homeassistant.helpers.device_registry import (
 )
 
 from .const import DOMAIN
-from .helpers import to_mac
+from .helpers import get_monitored, to_mac
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
 
 
 def get_client_device_info(
-    via_device_id: str, key: MacAddress, client: ARClient | None
+    via_device_id: str | None, key: Any, client: ARClient | None
 ) -> DeviceInfo:
     """Get the device of a client, linked to the device reporting it."""
 
@@ -63,7 +63,7 @@ def _get_client_mac(unique_id: str, prefix: str) -> str | None:
     return None if mac is None else to_mac(mac)
 
 
-def _get_client_entries(
+def get_client_entries(
     hass: HomeAssistant, config_entry: ARConfigEntry
 ) -> dict[str, list[er.RegistryEntry]]:
     """Get the registry entries of the entities of every client."""
@@ -98,10 +98,14 @@ def async_clean_up_clients(
 
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
-    for client_mac, entries in _get_client_entries(hass, config_entry).items():
-        # A client with an enabled entity is kept until it returns
-        if client_mac in reported or any(
-            entry.disabled_by is None for entry in entries
+    monitored = get_monitored(config_entry)
+    for client_mac, entries in get_client_entries(hass, config_entry).items():
+        # A client with an enabled entity is kept until it returns, a
+        # monitored one for good
+        if (
+            client_mac in reported
+            or client_mac in monitored
+            or any(entry.disabled_by is None for entry in entries)
         ):
             continue
 
@@ -120,6 +124,12 @@ def can_remove_client(
     config_entry: ARConfigEntry, device: dr.DeviceEntry
 ) -> bool:
     """Check whether a client device is no longer reported."""
+
+    # Its subentry owns the device of a monitored client
+    if device.config_subentry_id is not None:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN, translation_key="monitored_client"
+        )
 
     reported = _get_reported(config_entry)
     if reported is None:

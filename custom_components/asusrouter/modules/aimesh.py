@@ -13,7 +13,6 @@ from asusrouter.modules.aimesh import (
     ARAiMeshTopology,
 )
 from asusrouter.modules.ports import ARPortSpeed
-from asusrouter.modules.wifi import ARWiFiBand
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.components.update import UpdateDeviceClass
@@ -30,10 +29,12 @@ from ..entity import (
     ARUpdateDescription,
 )
 from ..helpers import (
+    WIRELESS_OPTIONS,
     get_connected,
     get_disconnected,
     get_new,
     get_whole,
+    get_wireless_option,
     to_mac,
     to_str,
     to_version,
@@ -51,24 +52,13 @@ _NODE: dict[str, Any] = {
 }
 
 
-def _get_wireless(band: ARWiFiBand) -> str:
-    """Get the backhaul option of a wireless band."""
-
-    return f"{ARAiMeshMedium.WIRELESS.value}_{band.value}"
-
-
-# Wireless options carry the band, so a band switch changes the state
 _BACKHAUL_OPTIONS = [
     *(
         medium.value
         for medium in ARAiMeshMedium
         if medium not in (ARAiMeshMedium.UNKNOWN, ARAiMeshMedium.WIRELESS)
     ),
-    *(
-        _get_wireless(band)
-        for band in ARWiFiBand
-        if band is not ARWiFiBand.UNKNOWN
-    ),
+    *WIRELESS_OPTIONS,
 ]
 
 
@@ -89,7 +79,7 @@ def _get_backhaul(node: ARAiMeshNode) -> str | None:
     elif backhaul.band is None:
         return None
     else:
-        value = _get_wireless(backhaul.band)
+        value = get_wireless_option(backhaul.band)
 
     return value if value in _BACKHAUL_OPTIONS else None
 

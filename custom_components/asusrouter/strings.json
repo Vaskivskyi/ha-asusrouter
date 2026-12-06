@@ -56,6 +56,48 @@
       "unique_id_mismatch": "This is a different device. Operation aborted"
     }
   },
+  "config_subentries": {
+    "client": {
+      "entry_type": "Monitored client",
+      "initiate_flow": {
+        "user": "Add monitored client"
+      },
+      "step": {
+        "user": {
+          "title": "Monitored client",
+          "description": "One device, with every MAC it connects with",
+          "data": {
+            "macs": "Clients",
+            "name": "Name"
+          },
+          "data_description": {
+            "macs": "Pick reported clients or type MAC addresses",
+            "name": "Leave empty to use the name the device reports"
+          }
+        },
+        "reconfigure": {
+          "title": "Monitored client",
+          "description": "One device, with every MAC it connects with",
+          "data": {
+            "macs": "Clients",
+            "name": "Name"
+          },
+          "data_description": {
+            "macs": "Pick reported clients or type MAC addresses",
+            "name": "Leave empty to use the name the device reports"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Not a valid MAC address",
+        "mac_monitored": "A MAC already belongs to another monitored client",
+        "no_macs": "Add at least one MAC address"
+      },
+      "abort": {
+        "reconfigure_successful": "The monitored client was updated"
+      }
+    }
+  },
   "entity": {
     "binary_sensor": {
       "backhaul_network": {
@@ -484,6 +526,52 @@
       "load_average_5": {
         "name": "Load average (5 min)"
       },
+      "monitored_connected_since": {
+        "name": "Connected since"
+      },
+      "monitored_connection": {
+        "name": "Connection",
+        "state": {
+          "wired": "Wired",
+          "wireless_2g1": "Wireless 2.4 GHz",
+          "wireless_2g2": "Wireless 2.4 GHz-2",
+          "wireless_5g1": "Wireless 5 GHz",
+          "wireless_5g2": "Wireless 5 GHz-2",
+          "wireless_6g1": "Wireless 6 GHz",
+          "wireless_6g2": "Wireless 6 GHz-2"
+        }
+      },
+      "monitored_internet_access": {
+        "name": "Internet access",
+        "state": {
+          "allow": "Allowed",
+          "block": "Blocked",
+          "schedule": "Schedule"
+        }
+      },
+      "monitored_network": {
+        "name": "Network",
+        "state_attributes": {
+          "guest": {
+            "name": "Guest"
+          },
+          "sdn": {
+            "name": "Network type"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Node"
+      },
+      "monitored_rx_rate": {
+        "name": "Link rate RX"
+      },
+      "monitored_signal": {
+        "name": "Signal"
+      },
+      "monitored_tx_rate": {
+        "name": "Link rate TX"
+      },
       "openvpn_client_state": {
         "name": "OpenVPN client {name} state",
         "state": {
@@ -891,6 +979,9 @@
     },
     "clients_unread": {
       "message": "Cannot clean up clients before they are read"
+    },
+    "monitored_client": {
+      "message": "Remove the monitored client of this device first"
     }
   }
 }

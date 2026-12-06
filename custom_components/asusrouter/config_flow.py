@@ -13,24 +13,45 @@ from asusrouter.error import (
     AsusRouterError,
     AsusRouterTimeoutError,
 )
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from asusrouter.tools.identifiers import MacAddress
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentry,
+    ConfigSubentryFlow,
+    SubentryFlowResult,
+)
 from homeassistant.const import (
     CONF_HOST,
+    CONF_NAME,
     CONF_PASSWORD,
     CONF_PORT,
     CONF_SSL,
     CONF_USERNAME,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+)
 import probatio
 
 from .bridge import ARBridge
 from .const import (
     BASE,
+    CLIENT_RESULT_INVALID_MAC,
+    CLIENT_RESULT_MAC_MONITORED,
+    CLIENT_RESULT_NO_MACS,
+    CLIENT_STEP_RECONFIGURE,
+    CLIENT_STEP_USER,
     CONF_DEFAULT_PORT,
     CONF_DEFAULT_SSL,
     CONF_DEFAULT_USERNAME,
+    CONF_MACS,
     DOMAIN,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
@@ -41,9 +62,11 @@ from .const import (
     STEP_FIND,
     STEP_REAUTH_CONFIRM,
     STEP_RECONFIGURE,
+    SUBENTRY_CLIENT,
 )
 from .errors import get_error_result
-from .helpers import to_serial
+from .helpers import get_monitored, to_mac, to_serial
+from .monitored import get_reported_clients
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -196,6 +219,25 @@ def _create_form_reconfigure(
     )
 
 
+def _create_form_client(
+    options: list[SelectOptionDict], macs: list[str], name: str
+) -> probatio.Schema:
+    """Create a form for a monitored client."""
+
+    return probatio.Schema(
+        {
+            probatio.Required(CONF_MACS, default=macs): SelectSelector(
+                SelectSelectorConfig(
+                    options=options, multiple=True, custom_value=True
+                )
+            ),
+            probatio.Optional(
+                CONF_NAME, description={"suggested_value": name}
+            ): cv.string,
+        }
+    )
+
+
 # ---------------------------
 # <-- FORMS
 # ---------------------------
@@ -211,6 +253,15 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
 
     # Connection settings live in the entry data, options are unused
     VERSION = 6
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Return the subentry types, the monitored clients."""
+
+        return {SUBENTRY_CLIENT: ARClientSubentryFlow}
 
     def __init__(self) -> None:
         """Initialise config flow."""
@@ -349,6 +400,117 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
             data_schema=_create_form_reconfigure(user_input or entry.data),
             errors=errors,
         )
+
+
+class ARClientSubentryFlow(ConfigSubentryFlow):
+    """Handle a monitored client: one or more MACs of one device."""
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Add a monitored client."""
+
+        return self._async_step_client(CLIENT_STEP_USER, user_input, None)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Change the MACs or the name of a monitored client."""
+
+        return self._async_step_client(
+            CLIENT_STEP_RECONFIGURE,
+            user_input,
+            self._get_reconfigure_subentry(),
+        )
+
+    def _async_step_client(
+        self,
+        step_id: str,
+        user_input: dict[str, Any] | None,
+        subentry: ConfigSubentry | None,
+    ) -> SubentryFlowResult:
+        """Show or save the form of a monitored client."""
+
+        entry: ConfigEntry = self._get_entry()
+        # The clients of a device not set up are not known
+        clients = (
+            get_reported_clients(entry)
+            if entry.state is ConfigEntryState.LOADED
+            else {}
+        )
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            macs, error = _check_macs(
+                entry, subentry, user_input.get(CONF_MACS, [])
+            )
+            if error is not None:
+                errors[CONF_MACS] = error
+            else:
+                client = clients.get(macs[0])
+                title = (
+                    user_input.get(CONF_NAME)
+                    or (client.name if client is not None else None)
+                    or macs[0]
+                )
+                if subentry is None:
+                    return self.async_create_entry(
+                        title=title, data={CONF_MACS: macs}
+                    )
+                return self.async_update_and_abort(
+                    entry, subentry, title=title, data={CONF_MACS: macs}
+                )
+
+        options = sorted(
+            (
+                SelectOptionDict(
+                    value=mac, label=f"{client.name or mac} ({mac})"
+                )
+                for mac, client in clients.items()
+            ),
+            key=lambda option: option["label"].lower(),
+        )
+        macs = [] if subentry is None else list(subentry.data[CONF_MACS])
+        name = "" if subentry is None else subentry.title
+        if user_input is not None:
+            macs = list(user_input.get(CONF_MACS, macs))
+            name = user_input.get(CONF_NAME, name)
+
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=_create_form_client(options, macs, name),
+            errors=errors,
+        )
+
+
+def _check_macs(
+    entry: ConfigEntry, subentry: ConfigSubentry | None, values: list[str]
+) -> tuple[list[str], str | None]:
+    """Check the MACs of a monitored client.
+
+    Returns the MACs in Home Assistant format, or the error.
+    """
+
+    macs: set[str] = set()
+    for value in values:
+        mac = MacAddress.from_value_safe(value)
+        if mac is None:
+            return [], CLIENT_RESULT_INVALID_MAC
+        macs.add(to_mac(mac))
+
+    if not macs:
+        return [], CLIENT_RESULT_NO_MACS
+
+    own = None if subentry is None else subentry.subentry_id
+    # A MAC belongs to a single monitored client
+    if any(
+        subentry_id != own
+        for mac, subentry_id in get_monitored(entry).items()
+        if mac in macs
+    ):
+        return [], CLIENT_RESULT_MAC_MONITORED
+
+    return sorted(macs), None
 
 
 # ---------------------------

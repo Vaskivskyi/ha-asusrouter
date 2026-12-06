@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from typing import Any
 from unittest.mock import Mock, patch
@@ -10,13 +11,20 @@ from asusrouter.modules.clients import ARClient, ARClientConnection
 from asusrouter.tools.identifiers import IpAddress, MacAddress
 from homeassistant.helpers.device_registry import DeviceInfo
 
-from custom_components.asusrouter import device_tracker
+from custom_components.asusrouter import (
+    device_tracker,
+    entity as entity_module,
+)
 from custom_components.asusrouter.device_tracker import ARTracker
 from custom_components.asusrouter.modules import TRACKERS
+from custom_components.asusrouter.modules.monitored import (
+    TRACKERS as MONITORED_TRACKERS,
+)
 from tests.helpers import COMPONENT, assert_setup_entry
 
 ROUTER = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
+(MONITORED_TRACKER,) = MONITORED_TRACKERS
 CLIENT = ARClient(
     mac=CLIENT_MAC,
     online=True,
@@ -35,6 +43,7 @@ def _get_tracker(data: Any, success: bool = True) -> ARTracker:
     """Create the tracker of the test client."""
 
     coordinator = Mock(data=data, last_update_success=success)
+    coordinator.config_entry.subentries = {}
     with patch(
         "custom_components.asusrouter.entity.dr."
         "async_get_device_id_by_identifier",
@@ -98,3 +107,40 @@ def test_tracker_icons() -> None:
         "default": "mdi:lan-disconnect",
         "state": {"home": "mdi:lan-connect"},
     }
+
+
+def test_tracker_monitored() -> None:
+    """Test that the tracker of a monitored MAC is named by its MAC."""
+
+    coordinator = Mock(data={CLIENT_MAC: CLIENT})
+    with patch.object(
+        entity_module, "get_subentry_device", return_value=Mock(id="monitored")
+    ):
+        tracker = ARTracker(
+            coordinator,
+            replace(TRACKERS[0], subentry_fn=lambda *_: "subentry"),
+            ROUTER,
+            CLIENT_MAC,
+        )
+
+    assert tracker.subentry_id == "subentry"
+    # Only the MAC, so the device is never renamed
+    assert tracker.device_info == DeviceInfo(
+        connections={("mac", "aa:bb:cc:dd:ee:10")}
+    )
+    assert tracker.name == "aa:bb:cc:dd:ee:10"
+    # The whole client is the one turned on
+    assert tracker.entity_registry_enabled_default is False
+
+
+def test_tracker_whole_client() -> None:
+    """Test that the tracker of a whole monitored client has no MAC."""
+
+    coordinator = Mock(data={CLIENT_MAC: CLIENT})
+    coordinator.config_entry.subentries = {}
+    with patch.object(entity_module, "get_subentry_device"):
+        tracker = ARTracker(coordinator, MONITORED_TRACKER, ROUTER, "sub")
+
+    assert tracker.mac_address is None
+    assert tracker.device_info is None
+    assert tracker.unique_id == "aa:bb:cc:dd:ee:01_sub"

@@ -1,0 +1,187 @@
+"""Tests for the monitored clients module."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any
+
+from asusrouter.modules.clients import (
+    ARClient,
+    ARClientConnection,
+    ARClientGroupState,
+    ARClientLink,
+    ARClientsSourceUniversal,
+)
+from asusrouter.modules.common.connection import ARConnectionType
+from asusrouter.modules.common.internet import ARInternetMode
+from asusrouter.modules.network import ARNetworkType
+from asusrouter.modules.wifi import ARWiFiBand
+from asusrouter.tools.identifiers import IpAddress, MacAddress, Ssid
+import pytest
+
+from custom_components.asusrouter.const import SUBENTRY_CLIENT
+from custom_components.asusrouter.entity import AREntityDescription
+from custom_components.asusrouter.helpers import WIRELESS_OPTIONS
+from custom_components.asusrouter.modules.monitored import SENSORS, TRACKERS
+from custom_components.asusrouter.monitored import (
+    ARMonitoredClient,
+    get_monitored_client,
+)
+
+DESCRIPTIONS = {
+    description.key: description for description in (*SENSORS, *TRACKERS)
+}
+SINCE = datetime(2026, 12, 6, tzinfo=UTC)
+WIRED = ARMonitoredClient(
+    ARClientGroupState(
+        client=ARClient(
+            mac=MacAddress.from_value("AA:BB:CC:DD:EE:10"),
+            online=True,
+            name="Laptop",
+            internet_mode=ARInternetMode.TIME,
+            connection=ARClientConnection(
+                type=ARConnectionType.WIRED,
+                ip=IpAddress.from_value("192.168.1.10"),
+                connected_since=SINCE,
+            ),
+        )
+    ),
+    node="Office",
+)
+LINK = ARClientLink(
+    band=ARWiFiBand.BAND_5G1, rssi=-52, rx_speed=866e6, tx_speed=650e6
+)
+WIRELESS = ARMonitoredClient(
+    ARClientGroupState(
+        client=ARClient(
+            mac=MacAddress.from_value("AA:BB:CC:DD:EE:11"),
+            online=True,
+            internet_mode=ARInternetMode.BLOCK,
+            connection=ARClientConnection(
+                type=ARConnectionType.WIRELESS,
+                ssid=Ssid.from_value("Home"),
+                guest=True,
+                sdn=ARNetworkType.GUEST,
+                links=[LINK],
+            ),
+        ),
+        link=LINK,
+    )
+)
+# Wireless, but without a link of a known band
+UNLINKED = ARMonitoredClient(
+    ARClientGroupState(
+        client=ARClient(
+            mac=MacAddress.from_value("AA:BB:CC:DD:EE:12"),
+            online=True,
+            connection=ARClientConnection(type=ARConnectionType.WIRELESS),
+        ),
+        link=ARClientLink(),
+    )
+)
+OFFLINE = ARMonitoredClient(ARClientGroupState())
+
+
+@pytest.mark.parametrize(
+    "description",
+    [*SENSORS, *TRACKERS],
+    ids=lambda description: description.key,
+)
+def test_descriptions(description: AREntityDescription) -> None:
+    """Test that every entity is one of each monitored client."""
+
+    assert description.source is ARClientsSourceUniversal
+    assert description.subentry_type == SUBENTRY_CLIENT
+    assert description.subentry_item_fn is get_monitored_client
+    assert description.unique_id_fn is not None
+
+
+def test_unique_ids() -> None:
+    """Test that the unique_ids are built from the subentry."""
+
+    unique_ids = {
+        key: description.unique_id_fn("sub")
+        for key, description in DESCRIPTIONS.items()
+        if description.unique_id_fn is not None
+    }
+
+    assert unique_ids["monitored_client"] == "sub"
+    assert unique_ids["monitored_connection"] == "sub Connection"
+
+
+@pytest.mark.parametrize(
+    ("key", "item", "expected"),
+    [
+        ("monitored_client", WIRED, True),
+        ("monitored_client", OFFLINE, False),
+        ("monitored_connection", WIRED, "wired"),
+        ("monitored_connection", WIRELESS, "wireless_5g1"),
+        ("monitored_connection", UNLINKED, None),
+        ("monitored_connection", OFFLINE, None),
+        ("monitored_node", WIRED, "Office"),
+        ("monitored_internet_access", WIRED, "schedule"),
+        ("monitored_internet_access", WIRELESS, "block"),
+        ("monitored_internet_access", UNLINKED, None),
+        ("monitored_internet_access", OFFLINE, None),
+        ("monitored_ip_address", WIRED, "192.168.1.10"),
+        ("monitored_ip_address", OFFLINE, None),
+        ("monitored_connected_since", WIRED, SINCE),
+        ("monitored_connected_since", OFFLINE, None),
+        ("monitored_network", WIRELESS, "Home"),
+        ("monitored_network", OFFLINE, None),
+        ("monitored_signal", WIRELESS, -52),
+        ("monitored_signal", WIRED, None),
+        ("monitored_rx_rate", WIRELESS, 866e6),
+        ("monitored_tx_rate", WIRELESS, 650e6),
+        ("monitored_rx_rate", WIRED, None),
+    ],
+)
+def test_values(key: str, item: ARMonitoredClient, expected: Any) -> None:
+    """Test that every entity reads the active MAC of the client."""
+
+    assert DESCRIPTIONS[key].value_fn(item) == expected
+
+
+def test_connection_options() -> None:
+    """Test that a connection is wired or the band of the wireless one."""
+
+    (connection,) = (
+        description
+        for description in SENSORS
+        if description.key == "monitored_connection"
+    )
+
+    assert connection.options == ["wired", *WIRELESS_OPTIONS]
+
+
+@pytest.mark.parametrize(
+    ("key", "item", "expected"),
+    [
+        ("monitored_network", WIRELESS, {"guest": True, "sdn": "guest"}),
+        ("monitored_network", OFFLINE, {"guest": None, "sdn": None}),
+        (
+            "monitored_client",
+            WIRED,
+            {"active_mac": "aa:bb:cc:dd:ee:10"},
+        ),
+        ("monitored_client", OFFLINE, {"active_mac": None}),
+    ],
+)
+def test_attributes(key: str, item: ARMonitoredClient, expected: Any) -> None:
+    """Test that the attributes come from the active MAC."""
+
+    attributes_fn = DESCRIPTIONS[key].attributes_fn
+    assert attributes_fn is not None
+    assert attributes_fn(item) == expected
+
+
+@pytest.mark.parametrize(
+    ("item", "expected"),
+    [(WIRED, ("192.168.1.10", "Laptop")), (OFFLINE, (None, None))],
+)
+def test_tracker(item: ARMonitoredClient, expected: Any) -> None:
+    """Test that the tracker reports the active MAC."""
+
+    (tracker,) = TRACKERS
+
+    assert (tracker.ip_fn(item), tracker.hostname_fn(item)) == expected

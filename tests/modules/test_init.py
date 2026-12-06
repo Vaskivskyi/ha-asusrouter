@@ -37,7 +37,26 @@ def test_keyed(description: AREntityDescription) -> None:
 
 @pytest.mark.parametrize(
     "description",
-    [description for description in DESCRIPTIONS if not description.keys_fn],
+    [description for description in DESCRIPTIONS if description.subentry_type],
+    ids=lambda description: description.key,
+)
+def test_subentry_keyed(description: AREntityDescription) -> None:
+    """Test that an entity of each subentry builds its unique_id."""
+
+    assert description.subentry_item_fn is not None
+    assert description.unique_id_fn is not None
+    assert not description.unique_id_name
+    assert description.keys_fn is None
+    assert description.item_fn is None
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        description
+        for description in DESCRIPTIONS
+        if not description.keys_fn and not description.subentry_type
+    ],
     ids=lambda description: description.key,
 )
 def test_single(description: AREntityDescription) -> None:

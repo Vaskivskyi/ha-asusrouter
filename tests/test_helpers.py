@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.port_forwarding import ARPortForwardingProtocol
@@ -14,15 +14,25 @@ from asusrouter.tools.identifiers import (
     MacAddress,
     Serial,
 )
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 import pytest
 
-from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter import helpers
+from custom_components.asusrouter.const import (
+    CONF_MACS,
+    DOMAIN,
+    SUBENTRY_CLIENT,
+)
 from custom_components.asusrouter.helpers import (
     get_connected,
+    get_device_macs,
     get_disconnected,
     get_filled,
     get_item,
+    get_monitored,
+    get_monitored_subentry,
     get_new,
+    get_subentry_device,
     get_whole,
     is_client_device,
     to_identifier,
@@ -263,3 +273,71 @@ def test_get_disconnected() -> None:
 
     assert get_disconnected(PREVIOUS, current) == [gone_offline, GONE]
     assert get_disconnected(PREVIOUS, PREVIOUS) == []
+
+
+def test_get_device_macs() -> None:
+    """Test that only the MAC connections of a device are read."""
+
+    device = Mock(
+        connections={
+            (CONNECTION_NETWORK_MAC, "aa:bb:cc:dd:ee:10"),
+            ("other", "connection"),
+        }
+    )
+
+    assert get_device_macs(device) == {"aa:bb:cc:dd:ee:10"}
+
+
+def _get_monitored_entry() -> Mock:
+    """Create an entry with a monitored client and another subentry."""
+
+    return Mock(
+        subentries={
+            "phone": Mock(
+                subentry_type=SUBENTRY_CLIENT,
+                data={CONF_MACS: ["aa:bb:cc:dd:ee:10", "aa:bb:cc:dd:ee:11"]},
+            ),
+            "other": Mock(subentry_type="other", data={}),
+        }
+    )
+
+
+def test_get_monitored() -> None:
+    """Test that every MAC of a monitored client maps to its subentry."""
+
+    assert get_monitored(_get_monitored_entry()) == {
+        "aa:bb:cc:dd:ee:10": "phone",
+        "aa:bb:cc:dd:ee:11": "phone",
+    }
+
+
+@pytest.mark.parametrize(
+    ("mac", "expected"),
+    [
+        (MacAddress.from_value("AA:BB:CC:DD:EE:11"), "phone"),
+        (MacAddress.from_value("AA:BB:CC:DD:EE:12"), None),
+    ],
+)
+def test_get_monitored_subentry(mac: MacAddress, expected: str | None) -> None:
+    """Test that a client MAC finds the subentry monitoring it."""
+
+    assert get_monitored_subentry(_get_monitored_entry(), mac) == expected
+
+
+@pytest.mark.parametrize(
+    ("subentry_id", "found"), [("phone", True), ("x", False)]
+)
+def test_get_subentry_device(subentry_id: str, found: bool) -> None:
+    """Test that the device of a subentry is found by its subentry."""
+
+    device = Mock(config_subentry_id="phone")
+    entry = Mock(entry_id="entry")
+
+    with patch.object(helpers, "dr") as dr:
+        dr.async_entries_for_config_entry.return_value = [
+            Mock(config_subentry_id=None),
+            device,
+        ]
+        result = get_subentry_device(Mock(), entry, subentry_id)
+
+    assert result is (device if found else None)
