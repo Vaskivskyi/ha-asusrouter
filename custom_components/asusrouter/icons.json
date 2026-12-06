@@ -103,6 +103,15 @@
         }
       }
     },
+    "select": {
+      "monitored_parental_control": {
+        "default": "mdi:web",
+        "state": {
+          "block": "mdi:web-off",
+          "schedule": "mdi:web-clock"
+        }
+      }
+    },
     "sensor": {
       "aimesh": {
         "default": "mdi:devices"

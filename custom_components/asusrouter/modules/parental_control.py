@@ -41,6 +41,5 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
         ),
         supported_fn=attrgetter("is_router"),
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=False,
     ),
 )

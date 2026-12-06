@@ -18,6 +18,7 @@ from homeassistant.components.button import ButtonEntityDescription
 from homeassistant.components.device_tracker import ScannerEntityDescription
 from homeassistant.components.event import EventEntityDescription
 from homeassistant.components.light import LightEntityDescription
+from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.update import UpdateEntityDescription
@@ -152,6 +153,14 @@ class ARLightDescription(ARToggleDescription, LightEntityDescription):
     # Builds the action turning the light on with the requested settings,
     # the plain action when None
     turn_on_fn: Callable[[dict[str, Any], Any], ARAction] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ARSelectDescription(AREntityDescription, SelectEntityDescription):
+    """AsusRouter select description, the value is the current option."""
+
+    # Builds the action selecting an option from the data
+    select_fn: Callable[[str, Any], ARAction]
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -13,7 +13,13 @@ from asusrouter.modules.clients import (
 )
 from asusrouter.modules.common.connection import ARConnectionType
 from asusrouter.modules.common.internet import ARInternetMode
+from asusrouter.modules.common.parental_control import ARParentalControlType
 from asusrouter.modules.network import ARNetworkType
+from asusrouter.modules.parental_control import (
+    ARParentalControlAction,
+    ARParentalControlCommand,
+    ARParentalControlField,
+)
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -22,7 +28,11 @@ from homeassistant.const import (
 )
 
 from ..const import SUBENTRY_CLIENT
-from ..entity import ARSensorDescription, ARTrackerDescription
+from ..entity import (
+    ARSelectDescription,
+    ARSensorDescription,
+    ARTrackerDescription,
+)
 from ..helpers import (
     WIRELESS_OPTIONS,
     get_whole,
@@ -47,6 +57,13 @@ _INTERNET_OPTIONS: dict[ARInternetMode, str] = {
     ARInternetMode.ALLOW: "allow",
     ARInternetMode.BLOCK: "block",
     ARInternetMode.TIME: "schedule",
+}
+
+# The rule type each option writes
+_RULE_TYPES: dict[str, ARParentalControlType] = {
+    "off": ARParentalControlType.DISABLE,
+    "block": ARParentalControlType.BLOCK,
+    "schedule": ARParentalControlType.TIME,
 }
 
 
@@ -105,6 +122,35 @@ def _get_internet(item: ARMonitoredClient) -> str | None:
     client = _get_client(item)
     return (
         None if client is None else _INTERNET_OPTIONS.get(client.internet_mode)
+    )
+
+
+def _get_rule(item: ARMonitoredClient) -> str | None:
+    """Get the rule type every MAC shares, None when they differ."""
+
+    rule = item.group.parental_control
+    # No rule disables it the same way
+    if rule is None:
+        return "off"
+    return next(
+        (option for option, value in _RULE_TYPES.items() if value is rule),
+        None,
+    )
+
+
+def _set_rule(option: str, item: ARMonitoredClient) -> ARParentalControlAction:
+    """Build the action writing the rule type of every MAC."""
+
+    return ARParentalControlAction(
+        command=ARParentalControlCommand.MODE,
+        rules=[
+            {
+                ARParentalControlField.MAC: mac,
+                ARParentalControlField.TYPE: _RULE_TYPES[option],
+                ARParentalControlField.NAME: item.name,
+            }
+            for mac in item.macs
+        ],
     )
 
 
@@ -169,6 +215,19 @@ _RATE: dict[str, Any] = {
     "entity_category": EntityCategory.DIAGNOSTIC,
     "entity_registry_enabled_default": False,
 }
+
+SELECTS: tuple[ARSelectDescription, ...] = (
+    ARSelectDescription(
+        key="monitored_parental_control",
+        translation_key="monitored_parental_control",
+        unique_id_fn=_unique_id("Parental control"),
+        value_fn=_get_rule,
+        select_fn=_set_rule,
+        options=list(_RULE_TYPES),
+        entity_category=EntityCategory.CONFIG,
+        **{**_MONITORED, "supported_fn": attrgetter("is_router")},
+    ),
+)
 
 SENSORS: tuple[ARSensorDescription, ...] = (
     ARSensorDescription(

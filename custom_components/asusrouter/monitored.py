@@ -44,6 +44,10 @@ class ARMonitoredClient:
     """The state of a monitored client, from its active MAC."""
 
     group: ARClientGroupState
+    # Every MAC of the client, written together
+    macs: tuple[MacAddress, ...] = ()
+    # Title of the subentry, names a new parental control rule
+    name: str | None = None
     # Name of the AiMesh node the active MAC is connected to
     node: str | None = None
 
@@ -66,21 +70,21 @@ def get_monitored_client(
 ) -> ARMonitoredClient:
     """Get the state of a monitored client from the reported clients."""
 
-    group = summarize_client_group(
-        clients,
-        (MacAddress.from_value(mac) for mac in subentry.data[CONF_MACS]),
+    macs = tuple(
+        MacAddress.from_value(mac) for mac in subentry.data[CONF_MACS]
     )
-    client = group.client
+    item = ARMonitoredClient(
+        summarize_client_group(clients, macs), macs, subentry.title
+    )
+    client = item.group.client
     connection = None if client is None else client.connection
     if connection is None or connection.node is None:
-        return ARMonitoredClient(group)
+        return item
 
     node = _get_topology(config_entry).get(connection.node)
-    if node is None:
-        return ARMonitoredClient(group)
-
-    _, name = config_entry.runtime_data.bridge.get_node_naming(node)
-    return ARMonitoredClient(group, name)
+    if node is not None:
+        _, item.node = config_entry.runtime_data.bridge.get_node_naming(node)
+    return item
 
 
 def get_reported_clients(config_entry: ARConfigEntry) -> dict[str, ARClient]:
