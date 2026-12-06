@@ -43,6 +43,7 @@ from .const import (
     STEP_RECONFIGURE,
 )
 from .errors import get_error_result
+from .helpers import to_serial
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,7 +85,7 @@ async def _async_check_connection(
         # API provides it all the time for all the devices.
         # MAC as an alternative might not be used / found on some
         # older devices and some Merlin-builds of FW
-        serial = bridge.identity.serial
+        serial = to_serial(bridge.identity.serial)
     except AsusRouterAccessError as ex:
         error = get_error_result(ex)
         _LOGGER.debug(

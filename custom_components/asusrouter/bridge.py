@@ -32,7 +32,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import CONF_DEFAULT_PORT, DEFAULT_IDENTITY_NAME, DOMAIN
-from .helpers import to_identifier, to_version
+from .helpers import to_identifier, to_serial, to_version
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -82,7 +82,7 @@ class ARBridge:
         if identity.mac is not None:
             identifiers.add(to_identifier(identity.mac))
         if identity.serial is not None:
-            identifiers.add((DOMAIN, identity.serial))
+            identifiers.add((DOMAIN, str(identity.serial)))
 
         return identifiers
 
@@ -219,7 +219,7 @@ class ARBridge:
             model=model,
             model_id=identity.model,
             name=self._get_name(model, mesh_node.alias if mesh_node else None),
-            serial_number=identity.serial,
+            serial_number=to_serial(identity.serial),
             sw_version=to_version(identity.firmware),
         )
 

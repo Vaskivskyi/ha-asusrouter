@@ -8,7 +8,12 @@ from unittest.mock import Mock
 
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.port_forwarding import ARPortForwardingProtocol
-from asusrouter.tools.identifiers import Hostname, IpAddress, MacAddress
+from asusrouter.tools.identifiers import (
+    Hostname,
+    IpAddress,
+    MacAddress,
+    Serial,
+)
 import pytest
 
 from custom_components.asusrouter.const import DOMAIN
@@ -24,6 +29,7 @@ from custom_components.asusrouter.helpers import (
     to_mac,
     to_option,
     to_options,
+    to_serial,
     to_str,
     to_unique_id,
     to_value,
@@ -90,6 +96,20 @@ def test_to_mac() -> None:
     mac = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 
     assert to_mac(mac) == "aa:bb:cc:dd:ee:01"
+
+
+@pytest.mark.parametrize(
+    ("serial", "expected"),
+    [(Serial("R2FAKE000000ABC"), "R2FAKE000000ABC"), (None, None)],
+    ids=["serial", "missing"],
+)
+def test_to_serial(serial: Serial | None, expected: str | None) -> None:
+    """Test that a serial is converted to plain text."""
+
+    result = to_serial(serial)
+
+    assert result == expected
+    assert result is None or type(result) is str
 
 
 @pytest.mark.parametrize(
