@@ -17,7 +17,7 @@ classifiers     = [
 ]
 dependencies    = [
     "asusrouter",
-    "homeassistant==2026.11.3",
+    "homeassistant==2026.12.0",
 ]
 
 [tool.uv.sources]
