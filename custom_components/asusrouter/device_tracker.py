@@ -116,15 +116,18 @@ class ARDeviceEntity(ScannerEntity):
     ) -> DeviceInfo:
         """Compile device info."""
 
-        device_info = DeviceInfo(
-            connections={(dr.CONNECTION_NETWORK_MAC, mac_address)},
-            via_device_id=self._router.device_id,
-        )
+        connections = {(dr.CONNECTION_NETWORK_MAC, mac_address)}
         # An empty name would overwrite the existing device name
         if name:
-            device_info["name"] = name
-
-        return device_info
+            return DeviceInfo(
+                connections=connections,
+                name=name,
+                via_device_id=self._router.device_id,
+            )
+        return DeviceInfo(
+            connections=connections,
+            via_device_id=self._router.device_id,
+        )
 
     @property
     def device_info(self) -> DeviceInfo:
