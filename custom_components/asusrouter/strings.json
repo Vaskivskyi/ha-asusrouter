@@ -98,6 +98,14 @@
       }
     }
   },
+  "device": {
+    "openvpn_server": {
+      "name": "OpenVPN server"
+    },
+    "wireguard_server": {
+      "name": "WireGuard server"
+    }
+  },
   "entity": {
     "binary_sensor": {
       "backhaul_network": {
@@ -198,6 +206,9 @@
           }
         }
       },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -233,6 +244,9 @@
             "name": "Protocol"
           }
         }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
       }
     },
     "button": {
@@ -599,8 +613,14 @@
           }
         }
       },
+      "openvpn_peer_address": {
+        "name": "{name} address"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "{name} remote address"
+      },
       "openvpn_server_state": {
-        "name": "OpenVPN server {unit} state",
+        "name": "Server {unit} state",
         "state": {
           "connected": "Connected",
           "connecting": "Connecting",
@@ -784,6 +804,9 @@
             "name": "State reason"
           }
         }
+      },
+      "wireguard_peer_address": {
+        "name": "{name} address"
       }
     },
     "switch": {
@@ -836,7 +859,7 @@
         "name": "OpenVPN client {name}"
       },
       "openvpn_server": {
-        "name": "OpenVPN server {unit}"
+        "name": "Server {unit}"
       },
       "parental_control": {
         "name": "Parental control"
@@ -968,7 +991,7 @@
         "name": "WireGuard client {name}"
       },
       "wireguard_server": {
-        "name": "WireGuard server {unit}"
+        "name": "Server"
       }
     },
     "update": {

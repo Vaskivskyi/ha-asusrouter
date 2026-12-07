@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.modules.firmware import ARFirmware
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
 from custom_components.asusrouter import topology
@@ -108,15 +108,33 @@ def test_register_devices(registry: Mock) -> None:
 def test_remove_stale_devices(registry: Mock) -> None:
     """Test that only the nodes that left the AiMesh are removed."""
 
+    registry.DeviceEntryType = DeviceEntryType
     device = Mock(id="device")
     registry.async_entries_for_config_entry.return_value = [
         device,
-        Mock(id="node", via_device_id="device", identifiers={NODE_IDENTIFIER}),
-        Mock(id="left", via_device_id="device", identifiers={(DOMAIN, "x")}),
+        Mock(
+            id="node",
+            via_device_id="device",
+            identifiers={NODE_IDENTIFIER},
+            entry_type=None,
+        ),
+        Mock(
+            id="left",
+            via_device_id="device",
+            identifiers={(DOMAIN, "x")},
+            entry_type=None,
+        ),
         # Linked to a device of another integration
         Mock(id="other", via_device_id="other", identifiers={(DOMAIN, "y")}),
         # A client of the device, which has no identifier of ours
         Mock(id="client", via_device_id="device", identifiers=set()),
+        # A service of the device, e.g. its VPN server
+        Mock(
+            id="service",
+            via_device_id="device",
+            identifiers={(DOMAIN, "z")},
+            entry_type=DeviceEntryType.SERVICE,
+        ),
     ]
 
     async_remove_stale_devices(Mock(), _get_entry(), device, [_get_node()])

@@ -25,6 +25,12 @@
           "on": "mdi:web"
         }
       },
+      "openvpn_peer": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      },
       "wan": {
         "default": "mdi:wan"
       },
@@ -33,6 +39,12 @@
       },
       "wan_secondary": {
         "default": "mdi:wan"
+      },
+      "wireguard_peer": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
       }
     },
     "button": {
@@ -195,6 +207,12 @@
           "connected": "mdi:check-network-outline"
         }
       },
+      "openvpn_peer_address": {
+        "default": "mdi:ip-network"
+      },
+      "openvpn_peer_remote_address": {
+        "default": "mdi:ip-network-outline"
+      },
       "openvpn_server_state": {
         "default": "mdi:close-network-outline",
         "state": {
@@ -278,6 +296,9 @@
         "state": {
           "connected": "mdi:check-network-outline"
         }
+      },
+      "wireguard_peer_address": {
+        "default": "mdi:ip-network"
       }
     },
     "switch": {

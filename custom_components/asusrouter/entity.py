@@ -85,9 +85,11 @@ class AREntityDescription(EntityDescription):
     # Removes the entity of a key the device stops reporting, otherwise it
     # stays unavailable
     remove_missing: bool = False
-    # Builds the device of a key linked to the device id, from the key and
-    # its data, the device itself when None
-    device_info_fn: Callable[[str, Any, Any], DeviceInfo] | None = None
+    # Builds the device of a key linked to the device id, from the MAC of the
+    # device, the key and its data, the device itself when None
+    device_info_fn: (
+        Callable[[MacAddress, str | None, Any, Any], DeviceInfo] | None
+    ) = None
     # Gets the subentry a key belongs to, then the entity belongs to the
     # device of the subentry, the entry itself when None
     subentry_fn: Callable[[ARConfigEntry, Any], str | None] | None = None
@@ -286,7 +288,7 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
                 config_entry_id=config_entry.entry_id,
             )
             self._attr_device_info = device_info_fn(
-                via_device_id, key, self._device_data
+                mac, via_device_id, key, self._device_data
             )
 
         self._placeholders = dict(description.translation_placeholders or {})

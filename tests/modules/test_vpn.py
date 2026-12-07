@@ -16,15 +16,23 @@ from asusrouter.modules.vpn import (
     ARVpnServerSourceUniversal,
     ARVpnState,
 )
-from asusrouter.tools.identifiers import IpAddress, IpInterface
+from asusrouter.tools.identifiers import IpAddress, IpInterface, MacAddress
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
-from custom_components.asusrouter.modules.vpn import SENSORS, SWITCHES
+from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter.modules.vpn import (
+    BINARY_SENSORS,
+    SENSORS,
+    SWITCHES,
+)
 
 DESCRIPTIONS: dict[str, Any] = {
-    description.key: description for description in (*SENSORS, *SWITCHES)
+    description.key: description
+    for description in (*BINARY_SENSORS, *SENSORS, *SWITCHES)
 }
 
 # A VPN Fusion client, placed by its unit
@@ -70,13 +78,22 @@ PEER: dict[ARVpnPeerField, Any] = {
 }
 SERVER: dict[ARVpnServerField, Any] = {
     ARVpnServerField.ADDRESS: IpInterface.from_value("10.6.0.1/24"),
-    ARVpnServerField.CLIENTS: [PEER],
+    ARVpnServerField.CLIENTS: {1: PEER},
     ARVpnServerField.ENABLED: True,
     ARVpnServerField.PORT: 51820,
     ARVpnServerField.PRIVATE_KEY: "secret",
     ARVpnServerField.STATE: ARVpnState.UNKNOWN,
 }
+# A connected account and one which is not
+OPENVPN_PEER: dict[ARVpnPeerField, Any] = {
+    ARVpnPeerField.ADDRESS: [IpInterface.from_value("10.8.0.2")],
+    ARVpnPeerField.NAME: "dave",
+    ARVpnPeerField.REMOTE_ADDRESS: IpAddress.from_value("203.0.113.5"),
+    ARVpnPeerField.STATE: ARVpnState.CONNECTED,
+}
+OPENVPN_ACCOUNT: dict[ARVpnPeerField, Any] = {ARVpnPeerField.NAME: "erin"}
 OPENVPN_SERVER: dict[ARVpnServerField, Any] = {
+    ARVpnServerField.CLIENTS: {"dave": OPENVPN_PEER, "erin": OPENVPN_ACCOUNT},
     ARVpnServerField.ERRNO: 1,
     ARVpnServerField.STATE: ARVpnState.CONNECTED,
 }
@@ -167,10 +184,15 @@ def test_descriptions() -> None:
     assert set(DESCRIPTIONS) == {
         "openvpn_client",
         "openvpn_client_state",
+        "openvpn_peer",
+        "openvpn_peer_address",
+        "openvpn_peer_remote_address",
         "openvpn_server",
         "openvpn_server_state",
         "wireguard_client",
         "wireguard_client_state",
+        "wireguard_peer",
+        "wireguard_peer_address",
         "wireguard_server",
     }
 
@@ -376,3 +398,184 @@ def test_state_attributes(
 
     assert description.attributes_fn is not None
     assert description.attributes_fn(_get_item(key, data, unit)) == attributes
+
+
+_PEER_KEYS = (
+    "openvpn_peer",
+    "openvpn_peer_address",
+    "openvpn_peer_remote_address",
+    "wireguard_peer",
+    "wireguard_peer_address",
+)
+
+
+@pytest.mark.parametrize(
+    ("key", "unique_id_name", "category"),
+    [
+        ("openvpn_peer", "OpenVPN Server Peer dave", None),
+        (
+            "openvpn_peer_address",
+            "OpenVPN Server Peer dave Address",
+            EntityCategory.DIAGNOSTIC,
+        ),
+        (
+            "openvpn_peer_remote_address",
+            "OpenVPN Server Peer dave Remote address",
+            EntityCategory.DIAGNOSTIC,
+        ),
+        ("wireguard_peer", "WireGuard Server Peer dave", None),
+        (
+            "wireguard_peer_address",
+            "WireGuard Server Peer dave Address",
+            EntityCategory.DIAGNOSTIC,
+        ),
+    ],
+)
+def test_peer_description(
+    key: str, unique_id_name: str, category: EntityCategory | None
+) -> None:
+    """Test that every peer entity is keyed and disabled by default."""
+
+    description = DESCRIPTIONS[key]
+
+    assert description.unique_id_fn("dave") == unique_id_name
+    assert description.placeholders_fn(1) == {"name": "1"}
+    assert description.source is ARVpnServerSourceUniversal
+    assert description.remove_missing is True
+    assert description.entity_category is category
+    assert description.entity_registry_enabled_default is False
+
+
+@pytest.mark.parametrize(
+    ("protocol", "keys"),
+    [
+        ("openvpn", {"dave", "erin"}),
+        ("wireguard", {1}),
+    ],
+)
+def test_peer_keys(protocol: str, keys: set[Any]) -> None:
+    """Test that the peers are keyed by the key the server reports."""
+
+    for key in _PEER_KEYS:
+        if not key.startswith(protocol):
+            continue
+        description = DESCRIPTIONS[key]
+        assert set(description.keys_fn(description.data_fn(SERVERS))) == keys
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        None,
+        {ARVpnProtocol.WIREGUARD: {1: {ARVpnServerField.ENABLED: True}}},
+        {ARVpnProtocol.WIREGUARD: {1: {ARVpnServerField.CLIENTS: None}}},
+    ],
+)
+def test_peer_keys_none(data: Any) -> None:
+    """Test that a server without peers has no peer keys."""
+
+    description = DESCRIPTIONS["wireguard_peer"]
+
+    assert set(description.keys_fn(description.data_fn(data))) == set()
+
+
+@pytest.mark.parametrize(
+    ("key", "peer_key", "peer"),
+    [
+        ("openvpn_peer", "dave", OPENVPN_PEER),
+        ("openvpn_peer", "erin", OPENVPN_ACCOUNT),
+        ("wireguard_peer", 1, PEER),
+    ],
+)
+def test_peer_item(key: str, peer_key: Any, peer: Any) -> None:
+    """Test that every peer key finds its peer and names it."""
+
+    description = DESCRIPTIONS[key]
+    item = _get_item(key, SERVERS, peer_key)
+
+    assert item is peer
+    assert description.name_fn(item) == peer[ARVpnPeerField.NAME]
+    assert _get_item(key, SERVERS, 9) is None
+
+
+@pytest.mark.parametrize(
+    ("key", "peer_key", "state"),
+    [
+        ("openvpn_peer", "dave", True),
+        # An account reports no state until it connects
+        ("openvpn_peer", "erin", False),
+        ("wireguard_peer", 1, False),
+    ],
+)
+def test_peer_connected(key: str, peer_key: Any, state: bool) -> None:
+    """Test that a peer is connected only in the connected state."""
+
+    description = DESCRIPTIONS[key]
+
+    assert description.device_class is BinarySensorDeviceClass.CONNECTIVITY
+    assert description.value_fn(_get_item(key, SERVERS, peer_key)) is state
+
+
+@pytest.mark.parametrize(
+    ("key", "peer_key", "value"),
+    [
+        ("openvpn_peer_address", "dave", "10.8.0.2"),
+        ("openvpn_peer_address", "erin", None),
+        ("openvpn_peer_remote_address", "dave", "203.0.113.5"),
+        ("openvpn_peer_remote_address", "erin", None),
+        ("wireguard_peer_address", 1, "10.6.0.2"),
+    ],
+)
+def test_peer_sensor(key: str, peer_key: Any, value: str | None) -> None:
+    """Test that the peer sensors report the address without its prefix."""
+
+    item = _get_item(key, SERVERS, peer_key)
+
+    assert DESCRIPTIONS[key].value_fn(item) == value
+
+
+@pytest.mark.parametrize(
+    ("protocol", "keys"),
+    [
+        (
+            "openvpn",
+            (
+                "openvpn_peer",
+                "openvpn_peer_address",
+                "openvpn_peer_remote_address",
+                "openvpn_server",
+                "openvpn_server_state",
+            ),
+        ),
+        (
+            "wireguard",
+            (
+                "wireguard_peer",
+                "wireguard_peer_address",
+                "wireguard_server",
+            ),
+        ),
+    ],
+)
+def test_server_device(protocol: str, keys: tuple[str, ...]) -> None:
+    """Test that a server and its peers share a service device."""
+
+    mac = MacAddress.from_value("AA:BB:CC:DD:EE:01")
+    expected = DeviceInfo(
+        entry_type=DeviceEntryType.SERVICE,
+        identifiers={(DOMAIN, f"aa:bb:cc:dd:ee:01_{protocol}_server")},
+        translation_key=f"{protocol}_server",
+        via_device_id="router",
+    )
+
+    for key in keys:
+        device_info_fn = DESCRIPTIONS[key].device_info_fn
+        assert device_info_fn is not None
+        assert device_info_fn(mac, "router", 1, None) == expected
+
+
+def test_client_device() -> None:
+    """Test that a client stays on the device of its router."""
+
+    for key in ("openvpn_client", "wireguard_client_state"):
+        assert DESCRIPTIONS[key].device_info_fn is None

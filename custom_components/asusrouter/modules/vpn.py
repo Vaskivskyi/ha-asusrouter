@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from operator import attrgetter
 from typing import Any, NamedTuple
 
@@ -10,17 +10,33 @@ from asusrouter.modules.vpn import (
     ARVpnClientAction,
     ARVpnClientField,
     ARVpnClientSourceUniversal,
+    ARVpnPeerField,
     ARVpnProtocol,
     ARVpnServerAction,
     ARVpnServerField,
     ARVpnServerSourceUniversal,
     ARVpnState,
 )
+from asusrouter.tools.identifiers import MacAddress
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
-from ..entity import ARSensorDescription, ARSwitchDescription
-from ..helpers import get_item, get_whole, to_option, to_options, to_str
+from ..const import DOMAIN
+from ..entity import (
+    ARBinarySensorDescription,
+    ARSensorDescription,
+    ARSwitchDescription,
+)
+from ..helpers import (
+    get_item,
+    get_whole,
+    to_mac,
+    to_option,
+    to_options,
+    to_str,
+)
 
 # Names of the protocols in the unique_id names
 _LABELS: dict[ARVpnProtocol, str] = {
@@ -85,6 +101,43 @@ def _get_servers(data: Any, protocol: ARVpnProtocol) -> dict[int, _Unit]:
     }
 
 
+def _get_peers(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:
+    """Get the peers of the servers of the protocol by their key."""
+
+    peers: dict[Any, Any] = {}
+    for profile in _get_profiles(data, protocol).values():
+        if isinstance(clients := profile.get(ARVpnServerField.CLIENTS), dict):
+            peers.update(clients)
+    return peers
+
+
+def _get_peer_address(peer: dict[Any, Any]) -> str | None:
+    """Get the first VPN address of a peer."""
+
+    addresses = peer.get(ARVpnPeerField.ADDRESS)
+    return to_str(addresses[0].ip) if addresses else None
+
+
+def _get_server_device(
+    protocol: ARVpnProtocol,
+) -> Callable[[MacAddress, str | None, Any, Any], DeviceInfo]:
+    """Get the builder of the device of the servers of the protocol."""
+
+    def _get_device_info(
+        mac: MacAddress, via_device_id: str | None, *_: Any
+    ) -> DeviceInfo:
+        """Get the device of the servers, a service of the router."""
+
+        return DeviceInfo(
+            entry_type=DeviceEntryType.SERVICE,
+            identifiers={(DOMAIN, f"{to_mac(mac)}_{protocol.value}_server")},
+            translation_key=f"{protocol.value}_server",
+            via_device_id=via_device_id,
+        )
+
+    return _get_device_info
+
+
 def _get_client_args(protocol: ARVpnProtocol) -> dict[str, Any]:
     """Get the arguments shared by the entities of the clients."""
 
@@ -113,6 +166,25 @@ def _get_server_args(protocol: ARVpnProtocol) -> dict[str, Any]:
         "keys_fn": lambda data: _get_servers(data, protocol),
         "item_fn": lambda data, unit: _get_servers(data, protocol).get(unit),
         "placeholders_fn": lambda unit: {"unit": str(unit)},
+        "device_info_fn": _get_server_device(protocol),
+        "remove_missing": True,
+        "supported_fn": attrgetter("is_router"),
+        "entity_registry_enabled_default": False,
+    }
+
+
+def _get_peer_args(protocol: ARVpnProtocol) -> dict[str, Any]:
+    """Get the arguments shared by the entities of the server peers."""
+
+    return {
+        "source": ARVpnServerSourceUniversal,
+        "data_fn": get_whole,
+        "keys_fn": lambda data: _get_peers(data, protocol),
+        "item_fn": lambda data, key: _get_peers(data, protocol).get(key),
+        # The key names a peer until its name is read
+        "placeholders_fn": lambda key: {"name": str(key)},
+        "name_fn": lambda peer: to_str(peer.get(ARVpnPeerField.NAME)),
+        "device_info_fn": _get_server_device(protocol),
         "remove_missing": True,
         "supported_fn": attrgetter("is_router"),
         "entity_registry_enabled_default": False,
@@ -193,9 +265,54 @@ def _get_server_state(protocol: ARVpnProtocol) -> ARSensorDescription:
     )
 
 
+def _get_peer_connected(protocol: ARVpnProtocol) -> ARBinarySensorDescription:
+    """Get the description of the connected sensors of the server peers."""
+
+    label = _LABELS[protocol]
+    return ARBinarySensorDescription(
+        key=f"{protocol.value}_peer",
+        translation_key=f"{protocol.value}_peer",
+        unique_id_fn=lambda key: f"{label} Server Peer {key}",
+        value_fn=lambda peer: (
+            peer.get(ARVpnPeerField.STATE) is ARVpnState.CONNECTED
+        ),
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        **_get_peer_args(protocol),
+    )
+
+
+def _get_peer_address_sensor(protocol: ARVpnProtocol) -> ARSensorDescription:
+    """Get the description of the VPN address sensors of the server peers."""
+
+    label = _LABELS[protocol]
+    return ARSensorDescription(
+        key=f"{protocol.value}_peer_address",
+        translation_key=f"{protocol.value}_peer_address",
+        unique_id_fn=lambda key: f"{label} Server Peer {key} Address",
+        value_fn=_get_peer_address,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        **_get_peer_args(protocol),
+    )
+
+
+# A WireGuard server reports no remote address of its peers
+_OPENVPN_PEER_REMOTE = ARSensorDescription(
+    key="openvpn_peer_remote_address",
+    translation_key="openvpn_peer_remote_address",
+    unique_id_fn=lambda key: f"OpenVPN Server Peer {key} Remote address",
+    value_fn=lambda peer: to_str(peer.get(ARVpnPeerField.REMOTE_ADDRESS)),
+    entity_category=EntityCategory.DIAGNOSTIC,
+    **_get_peer_args(ARVpnProtocol.OPENVPN),
+)
+
+BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = tuple(
+    _get_peer_connected(protocol) for protocol in _LABELS
+)
 SENSORS: tuple[ARSensorDescription, ...] = (
     *(_get_client_state(protocol) for protocol in _LABELS),
     *(_get_server_state(protocol) for protocol in _SERVER_ATTRIBUTES),
+    *(_get_peer_address_sensor(protocol) for protocol in _LABELS),
+    _OPENVPN_PEER_REMOTE,
 )
 SWITCHES: tuple[ARSwitchDescription, ...] = (
     *(_get_client_switch(protocol) for protocol in _LABELS),
