@@ -244,6 +244,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *network.SWITCHES,
         *parental_control.SWITCHES,
         *port_forwarding.SWITCHES,
+        *vpn.BINARY_SENSORS,
         *vpn.SENSORS,
         *vpn.SWITCHES,
     ]

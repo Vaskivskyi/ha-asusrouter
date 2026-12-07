@@ -203,7 +203,9 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         keys_fn=lambda clients: clients,
         item_fn=lambda clients, mac: clients.get(mac),
         unique_id_fn=to_mac,
-        device_info_fn=get_client_device_info,
+        device_info_fn=lambda _, via_device_id, mac, client: (
+            get_client_device_info(via_device_id, mac, client)
+        ),
         subentry_fn=get_monitored_subentry,
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,

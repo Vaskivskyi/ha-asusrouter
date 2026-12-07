@@ -210,7 +210,10 @@ def test_tracker() -> None:
     assert TRACKER.source is ARClientsSourceUniversal
     assert TRACKER.entity_registry_enabled_default is False
     assert TRACKER.remove_missing is False
-    assert TRACKER.device_info_fn is get_client_device_info
+    assert TRACKER.device_info_fn is not None
+    assert TRACKER.device_info_fn(
+        NODE_MAC, "router", CLIENT_MAC, client
+    ) == get_client_device_info("router", CLIENT_MAC, client)
     assert TRACKER.subentry_fn is get_monitored_subentry
     assert TRACKER.data_fn is get_whole
     assert TRACKER.keys_fn is not None

@@ -188,7 +188,7 @@ def test_device_info_fn() -> None:
         (DOMAIN, "aa:bb:cc:dd:ee:01"),
         config_entry_id=coordinator.config_entry.entry_id,
     )
-    device_info_fn.assert_called_once_with("device", "a", "item")
+    device_info_fn.assert_called_once_with(MAC, "device", "a", "item")
     assert entity.device_info is device_info
 
 

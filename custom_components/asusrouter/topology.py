@@ -68,10 +68,12 @@ def async_remove_stale_devices(
     for node_device in dr.async_entries_for_config_entry(
         registry, config_entry.entry_id
     ):
-        # A client device of the router has no identifier of ours
+        # A client device of the router has no identifier of ours, a service
+        # of the router is no node
         if (
             node_device.via_device_id == device.id
             and not is_client_device(node_device)
+            and node_device.entry_type is not dr.DeviceEntryType.SERVICE
             and node_device.identifiers.isdisjoint(identifiers)
         ):
             registry.async_remove_device(node_device.id)
