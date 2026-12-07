@@ -23,8 +23,6 @@ from homeassistant.components.button import ButtonDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.components.update import UpdateDeviceClass
 from homeassistant.const import (
-    ATTR_CONNECTIONS,
-    ATTR_IDENTIFIERS,
     CONF_DEVICES,
     CONF_PORT,
     CONF_SCAN_INTERVAL,
@@ -787,7 +785,8 @@ SENSORS_PARAM_NETWORK: dict[str, dict[str, Any]] = {
 # DIAGNOSTICS -->
 
 TO_REDACT: list[str] = [PASSWORD, CONF_UNIQUE_ID, CONF_USERNAME]
-TO_REDACT_DEV: list[str] = [ATTR_CONNECTIONS, ATTR_IDENTIFIERS]
+# Device info fields, the HA constants are deprecated since HA 2026.12
+TO_REDACT_DEV: list[str] = ["connections", "identifiers"]
 TO_REDACT_STATE: list[str] = ["WAN IP"]
 TO_REDACT_ATTRS: list[str] = [
     CONF_DEVICES,
