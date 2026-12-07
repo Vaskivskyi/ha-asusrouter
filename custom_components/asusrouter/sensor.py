@@ -28,16 +28,15 @@ async def async_setup_entry(
 
     sensors = STATIC_SENSORS.copy()
 
-    interfaces = config_entry.options.get(CONF_INTERFACES, [])
+    # An interface listed twice in options creates duplicate unique IDs
+    interfaces = list(
+        dict.fromkeys(config_entry.options.get(CONF_INTERFACES, []))
+    )
     if len(interfaces) > 0:
         _LOGGER.debug(
             "Interfaces selected: %s. Initializing sensors", interfaces
         )
-        sensors.extend(
-            list_sensors_network(
-                config_entry.options[CONF_INTERFACES],
-            )
-        )
+        sensors.extend(list_sensors_network(interfaces))
 
     await async_setup_ar_entry(
         hass, config_entry, async_add_entities, sensors, ARSensor
