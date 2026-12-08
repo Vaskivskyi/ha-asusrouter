@@ -400,9 +400,17 @@ class ARDevice:
         # Register the router device before the platforms, so that other
         # devices can link to it via `via_device_id`. After the cleanup above,
         # which would remove it while it has no entities on the first setup
+        # Unpacking device info is deprecated since HA 2026.12,
+        # `as_dict` does not exist before HA 2026.11
+        device_info = self.device_info
+        kwargs: dict[str, Any] = (
+            device_info.as_dict()
+            if hasattr(device_info, "as_dict")
+            else dict(device_info)
+        )
         self._device_id = device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
-            **self.device_info,
+            **kwargs,
         ).id
 
         for entry in tracked_entries:
