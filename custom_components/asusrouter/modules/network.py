@@ -9,7 +9,7 @@ from asusrouter.modules.network import (
     ARNetworkAction,
     ARNetworkBackend,
     ARNetworkField,
-    ARNetworkHandle,
+    ARNetworkKey,
     ARNetworkSchedule,
     ARNetworkSourceUniversal,
     ARNetworkType,
@@ -20,9 +20,6 @@ from homeassistant.const import EntityCategory
 from ..entity import ARBinarySensorDescription, ARSwitchDescription
 from ..helpers import get_item, get_whole, to_option, to_str, to_value
 
-_SDN = "sdn"
-_LEGACY = "legacy"
-
 
 class _Network(NamedTuple):
     """A network profile with its type."""
@@ -31,25 +28,20 @@ class _Network(NamedTuple):
     profile: dict[ARNetworkField, Any]
 
 
-def _get_key(handle: ARNetworkHandle) -> tuple[Any, ...] | None:
-    """Get the key of a network by its handle, None without a switch."""
+def _has_switch(key: ARNetworkKey) -> bool:
+    """Whether a network gets a switch, by its key."""
 
-    if handle.backend is ARNetworkBackend.SDN and handle.sdn_idx is not None:
-        return (_SDN, handle.sdn_idx)
-    # A legacy network is keyed by the first unit of its bands, its main
-    # network has no slot and is switched by its radio
-    if handle.backend is ARNetworkBackend.LEGACY and handle.units:
-        unit, slot = handle.units[0]
-        if slot is not None:
-            return (_LEGACY, unit, slot)
-
-    return None
+    if key.index is None:
+        return False
+    # The main network of the legacy firmware has no slot and is switched by
+    # its radio
+    return key.backend is ARNetworkBackend.SDN or key.slot is not None
 
 
-def _get_networks(data: Any) -> dict[tuple[Any, ...], _Network]:
+def _get_networks(data: Any) -> dict[ARNetworkKey, _Network]:
     """Get the networks with a switch by their key."""
 
-    networks: dict[tuple[Any, ...], _Network] = {}
+    networks: dict[ARNetworkKey, _Network] = {}
     if not isinstance(data, dict):
         return networks
 
@@ -57,23 +49,20 @@ def _get_networks(data: Any) -> dict[tuple[Any, ...], _Network]:
         # Turning the backhaul off breaks the AiMesh
         if network_type is ARNetworkType.MAINBH:
             continue
-        for profile in profiles:
-            handle = profile.get(ARNetworkField.HANDLE)
-            if isinstance(handle, ARNetworkHandle) and (
-                key := _get_key(handle)
-            ):
+        for key, profile in profiles.items():
+            if isinstance(key, ARNetworkKey) and _has_switch(key):
                 networks[key] = _Network(network_type, profile)
 
     return networks
 
 
-def _get_label(key: tuple[Any, ...]) -> str:
+def _get_label(key: ARNetworkKey) -> str:
     """Get the label of a network key."""
 
-    if key[0] == _SDN:
-        return f"SDN {key[1]}"
+    if key.backend is ARNetworkBackend.SDN:
+        return f"SDN {key.index}"
 
-    return f"{key[1]}.{key[2]}"
+    return f"{key.index}.{key.slot}"
 
 
 def _get_name(network: _Network) -> str | None:
@@ -86,7 +75,10 @@ def _get_backhaul(data: Any) -> _Network | None:
     """Get the backhaul network, None when not reported."""
 
     profiles = get_item(data, ARNetworkType.MAINBH)
-    return _Network(ARNetworkType.MAINBH, profiles[0]) if profiles else None
+    if not profiles:
+        return None
+
+    return _Network(ARNetworkType.MAINBH, next(iter(profiles.values())))
 
 
 def _get_attributes(network: _Network) -> dict[str, Any]:
