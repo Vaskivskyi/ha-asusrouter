@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from enum import Enum
 from operator import attrgetter
 from typing import Any, NamedTuple
 
@@ -69,9 +70,15 @@ class _Unit(NamedTuple):
 def _get_attributes(
     data: dict[Any, Any], fields: Iterable[Any]
 ) -> dict[str, Any]:
-    """Get the attributes of the fields."""
+    """Get the attributes of the fields, enums by their option."""
 
-    return {field.value: data.get(field) for field in fields}
+    return {field.value: _to_attribute(data.get(field)) for field in fields}
+
+
+def _to_attribute(value: Any) -> Any:
+    """Convert a value to an attribute, an enum to its option."""
+
+    return to_option(value, type(value)) if isinstance(value, Enum) else value
 
 
 def _get_profiles(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:
