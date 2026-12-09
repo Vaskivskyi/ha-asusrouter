@@ -10,6 +10,7 @@ from asusrouter.modules.network import (
     ARNetworkBackend,
     ARNetworkField,
     ARNetworkHandle,
+    ARNetworkKey,
     ARNetworkSchedule,
     ARNetworkSourceUniversal,
     ARNetworkType,
@@ -79,13 +80,26 @@ GUEST = _get_profile(
 BACKHAUL = _get_profile(BACKHAUL_HANDLE, "Example Backhaul")
 MAIN = _get_profile(MAIN_HANDLE, "Example Main")
 
-DATA: dict[ARNetworkType, list[dict[ARNetworkField, Any]]] = {
-    ARNetworkType.GUEST: [GUEST, {ARNetworkField.SSID: Ssid("No handle")}],
-    ARNetworkType.MAINBH: [BACKHAUL],
-    ARNetworkType.MAINFH: [SDN, MAIN],
+SDN_KEY = SDN_HANDLE.key
+GUEST_KEY = GUEST_HANDLE.key
+
+DATA: dict[ARNetworkType, dict[ARNetworkKey, dict[ARNetworkField, Any]]] = {
+    ARNetworkType.GUEST: {GUEST_KEY: GUEST},
+    ARNetworkType.MAINBH: {BACKHAUL_HANDLE.key: BACKHAUL},
+    ARNetworkType.MAINFH: {SDN_KEY: SDN, MAIN_HANDLE.key: MAIN},
 }
-SDN_KEY = ("sdn", 3)
-GUEST_KEY = ("legacy", 0, 1)
+
+
+def _sdn(index: int | None) -> ARNetworkKey:
+    """Create the key of an SDN network."""
+
+    return ARNetworkKey(backend=ARNetworkBackend.SDN, index=index)
+
+
+def _legacy(unit: int, slot: int | None = None) -> ARNetworkKey:
+    """Create the key of a legacy network."""
+
+    return ARNetworkKey(backend=ARNetworkBackend.LEGACY, index=unit, slot=slot)
 
 
 def _get_network(key: Any, data: Any = None) -> Any:
@@ -98,10 +112,10 @@ def _get_network(key: Any, data: Any = None) -> Any:
 @pytest.mark.parametrize(
     ("key", "unique_id_name", "name"),
     [
-        (("sdn", 1), "Network SDN 1", "SDN 1"),
-        (("sdn", 32), "Network SDN 32", "SDN 32"),
-        (("legacy", 0, 1), "Network 0.1", "0.1"),
-        (("legacy", 5, 7), "Network 5.7", "5.7"),
+        (_sdn(1), "Network SDN 1", "SDN 1"),
+        (_sdn(32), "Network SDN 32", "SDN 32"),
+        (_legacy(0, 1), "Network 0.1", "0.1"),
+        (_legacy(5, 7), "Network 5.7", "5.7"),
     ],
 )
 def test_unique_id(key: Any, unique_id_name: str, name: str) -> None:
@@ -145,7 +159,13 @@ def test_categories() -> None:
 
 @pytest.mark.parametrize(
     ("data", "keys"),
-    [(DATA, {SDN_KEY, GUEST_KEY}), (None, set()), ({}, set())],
+    [
+        (DATA, {SDN_KEY, GUEST_KEY}),
+        # A key without an index gets no switch
+        ({ARNetworkType.CUSTOMIZED: {_sdn(None): SDN}}, set()),
+        (None, set()),
+        ({}, set()),
+    ],
 )
 def test_keys(data: Any, keys: set[Any]) -> None:
     """Test that every network gets a switch, but the backhaul and main."""
@@ -161,8 +181,8 @@ def test_keys(data: Any, keys: set[Any]) -> None:
         (SDN_KEY, SDN),
         (GUEST_KEY, GUEST),
         # Only the first unit of its bands keys a network
-        (("legacy", 1, 1), None),
-        (("sdn", 1), None),
+        (_legacy(1, 1), None),
+        (_sdn(1), None),
     ],
 )
 def test_item(key: Any, expected: Any) -> None:
@@ -191,7 +211,11 @@ def test_switch(state: bool) -> None:
 
     network = _get_network(
         GUEST_KEY,
-        {ARNetworkType.GUEST: [{**GUEST, ARNetworkField.ENABLED: state}]},
+        {
+            ARNetworkType.GUEST: {
+                GUEST_KEY: {**GUEST, ARNetworkField.ENABLED: state}
+            }
+        },
     )
 
     assert SWITCH.value_fn(network) is state
@@ -207,7 +231,8 @@ def test_name_missing() -> None:
     """Test that a network without an SSID reports no name."""
 
     network = _get_network(
-        SDN_KEY, {ARNetworkType.MAINFH: [{ARNetworkField.HANDLE: SDN_HANDLE}]}
+        SDN_KEY,
+        {ARNetworkType.MAINFH: {SDN_KEY: {ARNetworkField.HANDLE: SDN_HANDLE}}},
     )
 
     assert SWITCH.name_fn is not None
@@ -254,7 +279,7 @@ def test_attributes_unknown() -> None:
     }
 
     attributes = SWITCH.attributes_fn(
-        _get_network(SDN_KEY, {ARNetworkType.UNKNOWN: [profile]})
+        _get_network(SDN_KEY, {ARNetworkType.UNKNOWN: {SDN_KEY: profile}})
     )
 
     assert attributes["bands"] == []
