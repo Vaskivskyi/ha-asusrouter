@@ -58,6 +58,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *clock.SENSORS,
     *dsl.SENSORS,
     *monitored.SENSORS,
+    *port_forwarding.SENSORS,
     *ports.SENSORS,
     *sysinfo.SENSORS,
     *system_status.SENSORS,

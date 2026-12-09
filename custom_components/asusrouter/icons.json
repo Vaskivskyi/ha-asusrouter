@@ -222,6 +222,9 @@
       "port": {
         "default": "mdi:ethernet"
       },
+      "port_forwarding_rule": {
+        "default": "mdi:router-network"
+      },
       "ram": {
         "default": "mdi:memory"
       },

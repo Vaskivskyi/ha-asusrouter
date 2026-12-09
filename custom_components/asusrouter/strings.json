@@ -102,6 +102,9 @@
     "openvpn_server": {
       "name": "OpenVPN server"
     },
+    "port_forwarding": {
+      "name": "Port forwarding"
+    },
     "wireguard_server": {
       "name": "WireGuard server"
     }
@@ -656,6 +659,9 @@
             }
           }
         }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
       },
       "ram": {
         "name": "RAM"
