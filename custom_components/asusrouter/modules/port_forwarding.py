@@ -9,6 +9,7 @@ from asusrouter.modules.port_forwarding import (
     ARPortForwardingAction,
     ARPortForwardingCommand,
     ARPortForwardingField,
+    ARPortForwardingRuleKey,
     ARPortForwardingSourceUniversal,
     read_external,
 )
@@ -34,7 +35,7 @@ def _get_device_info(
     )
 
 
-def _get_rules(data: Any) -> dict[str, Any]:
+def _get_rules(data: Any) -> dict[ARPortForwardingRuleKey, Any]:
     """Get the rules by their keys, empty when not reported."""
 
     rules = get_item(data, ARPortForwardingField.RULES)
