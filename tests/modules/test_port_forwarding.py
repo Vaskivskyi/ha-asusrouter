@@ -10,6 +10,7 @@ from asusrouter.modules.port_forwarding import (
     ARPortForwardingCommand,
     ARPortForwardingField,
     ARPortForwardingProtocol,
+    ARPortForwardingRuleKey,
     ARPortForwardingSourceUniversal,
 )
 from asusrouter.tools.identifiers import MacAddress
@@ -28,7 +29,9 @@ from custom_components.asusrouter.modules.port_forwarding import (
 DESCRIPTION = SWITCHES[0]
 RULE = SENSORS[0]
 
-KEY = "0_TCP_8080"
+KEY = ARPortForwardingRuleKey(
+    wan_unit=0, protocol=ARPortForwardingProtocol.TCP, external="8080"
+)
 
 DATA: dict[ARPortForwardingField, Any] = {
     ARPortForwardingField.STATE: True,
@@ -131,7 +134,7 @@ def test_rule_unique_id() -> None:
     """Test that a rule is identified by its key."""
 
     assert RULE.unique_id_fn is not None
-    assert RULE.unique_id_fn(KEY) == f"Port forwarding {KEY}"
+    assert RULE.unique_id_fn(KEY) == "Port forwarding 0_TCP_8080"
 
 
 @pytest.mark.parametrize(
@@ -143,7 +146,7 @@ def test_rule_unique_id() -> None:
         (None, set()),
     ],
 )
-def test_rule_keys(data: Any, expected: set[str]) -> None:
+def test_rule_keys(data: Any, expected: set[ARPortForwardingRuleKey]) -> None:
     """Test that the rules are found by their keys."""
 
     assert RULE.keys_fn is not None
@@ -151,9 +154,20 @@ def test_rule_keys(data: Any, expected: set[str]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("key", "expected"), [(KEY, RULE_DATA), ("0_UDP_53", None)]
+    ("key", "expected"),
+    [
+        (KEY, RULE_DATA),
+        (
+            ARPortForwardingRuleKey(
+                wan_unit=0,
+                protocol=ARPortForwardingProtocol.UDP,
+                external="53",
+            ),
+            None,
+        ),
+    ],
 )
-def test_rule_item(key: str, expected: Any) -> None:
+def test_rule_item(key: ARPortForwardingRuleKey, expected: Any) -> None:
     """Test that a rule is read by its key."""
 
     assert RULE.item_fn is not None
@@ -164,7 +178,7 @@ def test_rule_placeholder() -> None:
     """Test that the key names a rule until it is read."""
 
     assert RULE.placeholders_fn is not None
-    assert RULE.placeholders_fn(KEY) == {"name": KEY}
+    assert RULE.placeholders_fn(KEY) == {"name": "0_TCP_8080"}
 
 
 @pytest.mark.parametrize(
