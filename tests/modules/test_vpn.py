@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import Mock
 
+from asusrouter.modules.common.wan import ARWanStopReason
 from asusrouter.modules.vpn import (
     ARVpnClientAction,
     ARVpnClientField,
     ARVpnClientSourceUniversal,
+    ARVpnError,
     ARVpnPeerField,
     ARVpnProtocol,
     ARVpnServerAction,
@@ -24,6 +26,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
 from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter.modules import vpn
 from custom_components.asusrouter.modules.vpn import (
     BINARY_SENSORS,
     SENSORS,
@@ -58,7 +61,7 @@ CLASSIC_CLIENT: dict[ARVpnClientField, Any] = {
     ARVpnClientField.PROTOCOL: ARVpnProtocol.OPENVPN,
     ARVpnClientField.SERVER: "vpn.example.com",
     ARVpnClientField.STATE: ARVpnState.ERROR,
-    ARVpnClientField.STATE_REASON: 4,
+    ARVpnClientField.STATE_REASON: ARVpnError.SSL,
     ARVpnClientField.UNIT: 3,
 }
 # A client the device reports without a unit
@@ -94,7 +97,7 @@ OPENVPN_PEER: dict[ARVpnPeerField, Any] = {
 OPENVPN_ACCOUNT: dict[ARVpnPeerField, Any] = {ARVpnPeerField.NAME: "erin"}
 OPENVPN_SERVER: dict[ARVpnServerField, Any] = {
     ARVpnServerField.CLIENTS: {"dave": OPENVPN_PEER, "erin": OPENVPN_ACCOUNT},
-    ARVpnServerField.ERRNO: 1,
+    ARVpnServerField.ERRNO: ARVpnError.IP_CONFLICT,
     ARVpnServerField.STATE: ARVpnState.CONNECTED,
 }
 SERVERS: dict[ARVpnProtocol, dict[int, dict[ARVpnServerField, Any]]] = {
@@ -384,9 +387,9 @@ def test_state_unknown() -> None:
             "openvpn_client_state",
             CLIENTS,
             3,
-            {"connected_since": None, "state_reason": 4},
+            {"connected_since": None, "state_reason": "ssl"},
         ),
-        ("openvpn_server_state", SERVERS, 2, {"errno": 1}),
+        ("openvpn_server_state", SERVERS, 2, {"errno": "ip_conflict"}),
     ],
 )
 def test_state_attributes(
@@ -398,6 +401,20 @@ def test_state_attributes(
 
     assert description.attributes_fn is not None
     assert description.attributes_fn(_get_item(key, data, unit)) == attributes
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (ARWanStopReason.PPP_AUTH_FAIL, "ppp_auth_fail"),
+        (ARVpnError.UNKNOWN, None),
+        (None, None),
+    ],
+)
+def test_to_attribute(value: Any, expected: str | None) -> None:
+    """Test that an enum attribute is its option."""
+
+    assert vpn._to_attribute(value) == expected
 
 
 _PEER_KEYS = (
