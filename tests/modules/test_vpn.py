@@ -18,7 +18,12 @@ from asusrouter.modules.vpn import (
     ARVpnServerSourceUniversal,
     ARVpnState,
 )
-from asusrouter.tools.identifiers import IpAddress, IpInterface, MacAddress
+from asusrouter.tools.identifiers import (
+    IpAddress,
+    IpInterface,
+    MacAddress,
+    Username,
+)
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -96,7 +101,10 @@ OPENVPN_PEER: dict[ARVpnPeerField, Any] = {
 }
 OPENVPN_ACCOUNT: dict[ARVpnPeerField, Any] = {ARVpnPeerField.NAME: "erin"}
 OPENVPN_SERVER: dict[ARVpnServerField, Any] = {
-    ARVpnServerField.CLIENTS: {"dave": OPENVPN_PEER, "erin": OPENVPN_ACCOUNT},
+    ARVpnServerField.CLIENTS: {
+        Username("dave"): OPENVPN_PEER,
+        Username("erin"): OPENVPN_ACCOUNT,
+    },
     ARVpnServerField.ERRNO: ARVpnError.IP_CONFLICT,
     ARVpnServerField.STATE: ARVpnState.CONNECTED,
 }
@@ -455,8 +463,10 @@ def test_peer_description(
 
     description = DESCRIPTIONS[key]
 
+    assert description.unique_id_fn(Username("dave")) == unique_id_name
     assert description.unique_id_fn("dave") == unique_id_name
     assert description.placeholders_fn(1) == {"name": "1"}
+    assert description.placeholders_fn(Username("dave")) == {"name": "dave"}
     assert description.source is ARVpnServerSourceUniversal
     assert description.remove_missing is True
     assert description.entity_category is category
@@ -466,7 +476,7 @@ def test_peer_description(
 @pytest.mark.parametrize(
     ("protocol", "keys"),
     [
-        ("openvpn", {"dave", "erin"}),
+        ("openvpn", {Username("dave"), Username("erin")}),
         ("wireguard", {1}),
     ],
 )
@@ -499,8 +509,8 @@ def test_peer_keys_none(data: Any) -> None:
 @pytest.mark.parametrize(
     ("key", "peer_key", "peer"),
     [
-        ("openvpn_peer", "dave", OPENVPN_PEER),
-        ("openvpn_peer", "erin", OPENVPN_ACCOUNT),
+        ("openvpn_peer", Username("dave"), OPENVPN_PEER),
+        ("openvpn_peer", Username("erin"), OPENVPN_ACCOUNT),
         ("wireguard_peer", 1, PEER),
     ],
 )

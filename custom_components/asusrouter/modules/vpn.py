@@ -18,7 +18,7 @@ from asusrouter.modules.vpn import (
     ARVpnServerSourceUniversal,
     ARVpnState,
 )
-from asusrouter.tools.identifiers import MacAddress
+from asusrouter.tools.identifiers import MacAddress, Username
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -118,6 +118,12 @@ def _get_peers(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:
     return peers
 
 
+def _get_peer_key(key: Any) -> str:
+    """Get the text of a peer key, a username unredacted."""
+
+    return key.value if isinstance(key, Username) else str(key)
+
+
 def _get_peer_address(peer: dict[Any, Any]) -> str | None:
     """Get the first VPN address of a peer."""
 
@@ -189,7 +195,7 @@ def _get_peer_args(protocol: ARVpnProtocol) -> dict[str, Any]:
         "keys_fn": lambda data: _get_peers(data, protocol),
         "item_fn": lambda data, key: _get_peers(data, protocol).get(key),
         # The key names a peer until its name is read
-        "placeholders_fn": lambda key: {"name": str(key)},
+        "placeholders_fn": lambda key: {"name": _get_peer_key(key)},
         "name_fn": lambda peer: to_str(peer.get(ARVpnPeerField.NAME)),
         "device_info_fn": _get_server_device(protocol),
         "remove_missing": True,
@@ -279,7 +285,7 @@ def _get_peer_connected(protocol: ARVpnProtocol) -> ARBinarySensorDescription:
     return ARBinarySensorDescription(
         key=f"{protocol.value}_peer",
         translation_key=f"{protocol.value}_peer",
-        unique_id_fn=lambda key: f"{label} Server Peer {key}",
+        unique_id_fn=lambda key: f"{label} Server Peer {_get_peer_key(key)}",
         value_fn=lambda peer: (
             peer.get(ARVpnPeerField.STATE) is ARVpnState.CONNECTED
         ),
@@ -295,7 +301,9 @@ def _get_peer_address_sensor(protocol: ARVpnProtocol) -> ARSensorDescription:
     return ARSensorDescription(
         key=f"{protocol.value}_peer_address",
         translation_key=f"{protocol.value}_peer_address",
-        unique_id_fn=lambda key: f"{label} Server Peer {key} Address",
+        unique_id_fn=lambda key: (
+            f"{label} Server Peer {_get_peer_key(key)} Address"
+        ),
         value_fn=_get_peer_address,
         entity_category=EntityCategory.DIAGNOSTIC,
         **_get_peer_args(protocol),
@@ -306,7 +314,9 @@ def _get_peer_address_sensor(protocol: ARVpnProtocol) -> ARSensorDescription:
 _OPENVPN_PEER_REMOTE = ARSensorDescription(
     key="openvpn_peer_remote_address",
     translation_key="openvpn_peer_remote_address",
-    unique_id_fn=lambda key: f"OpenVPN Server Peer {key} Remote address",
+    unique_id_fn=lambda key: (
+        f"OpenVPN Server Peer {_get_peer_key(key)} Remote address"
+    ),
     value_fn=lambda peer: to_str(peer.get(ARVpnPeerField.REMOTE_ADDRESS)),
     entity_category=EntityCategory.DIAGNOSTIC,
     **_get_peer_args(ARVpnProtocol.OPENVPN),
