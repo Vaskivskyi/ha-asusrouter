@@ -273,13 +273,13 @@ def async_adopt_rules(
     if not coordinator.last_update_success or not coordinator.data:
         return
 
-    names: dict[str, str | None] = {}
-    for rule in coordinator.data.get(ARParentalControlField.RULES, []):
-        rule_mac = rule.get(ARParentalControlField.MAC)
-        if isinstance(rule_mac, MacAddress):
-            names.setdefault(
-                to_mac(rule_mac), rule.get(ARParentalControlField.NAME) or None
-            )
+    # The rules are keyed by the MAC of their client
+    names: dict[str, str | None] = {
+        to_mac(mac): rule.get(ARParentalControlField.NAME) or None
+        for mac, rule in coordinator.data.get(
+            ARParentalControlField.RULES, {}
+        ).items()
+    }
 
     adopted = config_entry.data.get(DATA_ADOPTED)
     # The first read adopts every rule, those of the previous version too
