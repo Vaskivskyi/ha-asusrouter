@@ -34,7 +34,7 @@ RULE: dict[ARParentalControlField, Any] = {
 }
 DATA: dict[ARParentalControlField, Any] = {
     ARParentalControlField.STATE: True,
-    ARParentalControlField.RULES: [RULE],
+    ARParentalControlField.RULES: {RULE[ARParentalControlField.MAC]: RULE},
 }
 
 

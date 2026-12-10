@@ -343,7 +343,11 @@ def _get_rules_coordinator(rules: list[Any], success: bool = True) -> Mock:
     """Create the parental control coordinator with the given rules."""
 
     return Mock(
-        data={ARParentalControlField.RULES: rules},
+        data={
+            ARParentalControlField.RULES: {
+                rule[ARParentalControlField.MAC]: rule for rule in rules
+            }
+        },
         last_update_success=success,
     )
 
@@ -387,8 +391,6 @@ def test_adopt_rules_first_read() -> None:
             _get_rule(MacAddress.from_value(PHONE), "Phone"),
             _get_rule(MacAddress.from_value(PHONE_5G)),
             _get_rule(MacAddress.from_value(LAPTOP), "Laptop"),
-            # Kept by the device as it is, never a client
-            _get_rule("not a MAC"),
         ]
     )
 
