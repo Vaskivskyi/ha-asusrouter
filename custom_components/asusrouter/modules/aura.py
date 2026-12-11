@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from asusrouter.modules.aura import (
+    AURA_READ_ONLY_SCHEMES,
     ARAuraAction,
     ARAuraField,
     ARAuraScheme,
@@ -25,11 +26,11 @@ from ..helpers import get_filled
 if TYPE_CHECKING:
     from ..bridge import ARBridge
 
-# Every scheme showing light, by its effect name
+# Every scheme showing light that can be set, by its effect name
 _EFFECTS = {
     scheme.name.lower(): scheme
     for scheme in ARAuraScheme
-    if scheme > ARAuraScheme.OFF
+    if scheme > ARAuraScheme.OFF and scheme not in AURA_READ_ONLY_SCHEMES
 }
 
 

@@ -439,7 +439,9 @@
         "state_attributes": {
           "effect": {
             "state": {
+              "blinking": "Blinking",
               "breathing": "Breathing",
+              "custom": "Custom",
               "evolution": "Evolution",
               "gradient": "Gradient",
               "marquee": "Marquee",
@@ -455,7 +457,9 @@
         "state_attributes": {
           "effect": {
             "state": {
+              "blinking": "Blinking",
               "breathing": "Breathing",
+              "custom": "Custom",
               "evolution": "Evolution",
               "gradient": "Gradient",
               "marquee": "Marquee",
