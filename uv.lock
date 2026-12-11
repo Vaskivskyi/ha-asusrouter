@@ -1004,7 +1004,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "asusrouter", git = "https://github.com/Vaskivskyi/asusrouter.git?branch=dev" },
-    { name = "homeassistant", specifier = "==2026.12.0" },
+    { name = "homeassistant", specifier = "==2026.12.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -1081,7 +1081,7 @@ wheels = [
 
 [[package]]
 name = "homeassistant"
-version = "2026.12.0"
+version = "2026.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiodns" },
@@ -1135,9 +1135,9 @@ dependencies = [
     { name = "yarl" },
     { name = "zeroconf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/58/ba/1e6e35c3287d929f28b43c356e2304d74d9fd5695322a87c48146a46b615/homeassistant-2026.12.0.tar.gz", hash = "sha256:6d43f624e72ece375d844c640a4f8e1a15869f29f65215f2b7503ba7043249df", size = 44907424, upload-time = "2026-12-02T19:19:45.705Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/ee/50988a0cb9dac503846d925c0bf24ce5e27011984e5f9f533404b1e06ff1/homeassistant-2026.12.1.tar.gz", hash = "sha256:4400357b9aef67d2f62a9dd3fac6527eac250f831ee2dfbad6036b27cefaab4a", size = 44998988, upload-time = "2026-12-07T19:02:05.373Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9a/82/7401c08f2157720a61d6273bfd6ad314567a1cc1584db4dd82f0f31464ab/homeassistant-2026.12.0-py3-none-any.whl", hash = "sha256:e7ed81f2a9e6176b7258ba1866291a6577a9dc1ae44ce191d6be512fe2dc232c", size = 71669283, upload-time = "2026-12-02T19:19:38.28Z" },
+    { url = "https://files.pythonhosted.org/packages/50/d0/cf8eb9569c96180699d0d43b12fc76771f6f038e9bc3a16467db617583ea/homeassistant-2026.12.1-py3-none-any.whl", hash = "sha256:05dde7e9b32bf022b8d15046034fd0b62e8b452205667a07be8d1b1df0541b1c", size = 71808550, upload-time = "2026-12-07T19:01:54.745Z" },
 ]
 
 [[package]]
