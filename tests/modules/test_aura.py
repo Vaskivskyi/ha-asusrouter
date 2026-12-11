@@ -150,6 +150,8 @@ def test_value(state: bool) -> None:
     [
         (ARAuraScheme.STATIC, "static"),
         (ARAuraScheme.WAVE, "wave"),
+        # A read-only scheme is shown, never offered
+        (ARAuraScheme.CUSTOM, "custom"),
         (ARAuraScheme.OFF, None),
         (ARAuraScheme.UNKNOWN, None),
         (None, None),
