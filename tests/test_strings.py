@@ -221,6 +221,8 @@ def test_entity_icons(platform: str, description: Any) -> None:
     ids=lambda value: getattr(value, "key", value),
 )
 def test_entity_names(platform: str, description: Any) -> None:
-    """Test that every named entity has a name."""
+    """Test that every entity has a name, or is named by its device."""
 
-    assert description.translation_key in _get_strings()["entity"][platform]
+    names = _get_strings()["entity"][platform]
+
+    assert description.translation_key in names or description.name is None

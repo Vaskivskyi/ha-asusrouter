@@ -442,7 +442,7 @@ def test_get_event_attributes() -> None:
 
     assert _get_event_attributes(node) == {
         "mac": "aa:bb:cc:dd:ee:02",
-        "ip": "192.0.2.2",
+        "ip_address": "192.0.2.2",
         "name": "Living room",
         "model": "RT-AX88U Pro",
     }
@@ -455,7 +455,7 @@ def test_get_event_attributes_unset() -> None:
 
     assert _get_event_attributes(node) == {
         "mac": "aa:bb:cc:dd:ee:02",
-        "ip": None,
+        "ip_address": None,
         "name": None,
         "model": "RT-AX88U",
     }

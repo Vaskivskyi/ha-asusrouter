@@ -285,7 +285,7 @@ def test_event_attributes(description: Any) -> None:
 
     assert description.event_attributes_fn(client) == {
         "mac": "aa:bb:cc:dd:ee:10",
-        "ip": "192.0.2.10",
+        "ip_address": "192.0.2.10",
         "name": "Phone",
         "connection_type": "wireless",
         "node": "aa:bb:cc:dd:ee:02",
@@ -299,7 +299,7 @@ def test_event_attributes_offline() -> None:
 
     assert NEW.event_attributes_fn(ARClient(mac=CLIENT_MAC)) == {
         "mac": "aa:bb:cc:dd:ee:10",
-        "ip": None,
+        "ip_address": None,
         "name": None,
         "connection_type": None,
         "node": None,

@@ -101,7 +101,7 @@ def _get_event_attributes(node: ARAiMeshNode) -> dict[str, Any]:
 
     return {
         "mac": to_mac(node.mac),
-        "ip": to_str(node.ip),
+        "ip_address": to_str(node.ip),
         "name": alias,
         "model": node.model_display or node.model,
     }
