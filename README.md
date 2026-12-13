@@ -1,28 +1,91 @@
 <!-- This file is generated from `readme/` by `scripts/build_readme.py`. Do not edit it directly. -->
 
+<!-- ha-marketplace:exclude-start -->
+
 [![GitHub Release](https://img.shields.io/github/release/Vaskivskyi/ha-asusrouter.svg?style=for-the-badge&color=blue)](https://github.com/Vaskivskyi/ha-asusrouter/releases) [![License](https://img.shields.io/github/license/Vaskivskyi/ha-asusrouter.svg?style=for-the-badge&color=yellow)](LICENSE)<a href="https://github.com/Vaskivskyi/ha-asusrouter/actions/workflows/build.yaml"><img src="https://img.shields.io/github/actions/workflow/status/Vaskivskyi/ha-asusrouter/build.yaml?branch=main&style=for-the-badge" alt="Build Status" align="right" /></a><br/>
-[![HACS Default](https://img.shields.io/badge/HACS-default-blue.svg?style=for-the-badge)](https://hacs.xyz) [![Community forum discussion](https://img.shields.io/badge/COMMUNITY-FORUM-success?style=for-the-badge&color=yellow)](https://community.home-assistant.io/t/custom-component-asusrouter-integration/416111)<a href="https://www.buymeacoffee.com/vaskivskyi" target="_blank"><img src="https://asusrouter.vaskivskyi.com/BuyMeACoffee.png" alt="Buy Me A Coffee" style="height: 28px !important;" align="right" /></a><br/>
+[![Marketplace](https://img.shields.io/badge/MARKETPLACE-AsusRouter-blue.svg?style=for-the-badge)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration) [![Community forum discussion](https://img.shields.io/badge/COMMUNITY-FORUM-success?style=for-the-badge&color=yellow)](https://community.home-assistant.io/t/custom-component-asusrouter-integration/416111)<br/>
 [![Installations](https://img.shields.io/endpoint?url=https://ha-analytics.vaskivskyi.com/badges/asusrouter/total.json&style=for-the-badge&color=blue)](https://github.com/Vaskivskyi/ha-custom-analytics)
 
-<div align=center><img src="https://asusrouter.vaskivskyi.com/logo.svg" width="300px"></div>
+<!-- ha-marketplace:exclude-end -->
 
-## Monitor and control your AsusWRT-powered router from Home Assistant
+<div align="center">
 
-`AsusRouter` is a custom integration for Home Assistant to monitor and control your AsusWRT (and [AsusWRT-Merlin](https://www.asuswrt-merlin.net/))-powered router using the [AsusRouter](https://github.com/Vaskivskyi/asusrouter) python library.
+![AsusRouter](https://asusrouter.vaskivskyi.com/logo-small.svg)
 
-The integration uses the native HTTP(S) API (the same way as WebUI) and relies on direct communication with your device.
+</div>
 
-## Documentation and tips
+[![Buy Me A Coffee](https://asusrouter.vaskivskyi.com/BuyMeACoffee-badge.png)](https://www.buymeacoffee.com/vaskivskyi) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | [📖 Documentation](https://asusrouter.vaskivskyi.com/integration/) | [⭐️ Star AsusRouter](https://github.com/Vaskivskyi/ha-asusrouter) | [⭐️ AsusRouter library](https://github.com/Vaskivskyi/asusrouter)
 
-You can find the full documentation on the [official webpage](https://asusrouter.vaskivskyi.com/).
+## AsusRouter
 
-### Use HTTPS connection
+**AsusRouter** is the Home Assistant integration of the AsusRouter project to monitor and control your network devices: routers, AiMesh nodes and repeaters running ASUSWRT, stock firmware, [ASUSWRT-Merlin](https://www.asuswrt-merlin.net/) or [Gnuton](https://gnuton.asuswrt-merlin.net/). It is built on the [AsusRouter library](https://github.com/Vaskivskyi/asusrouter)
 
-It is recommended to use an HTTPS connection to your router (SSL). While both the SSL and non-SSL connections are fully supported, some devices might have issues with disconnects on HTTP. In order to use SSL, you need to enable it in the router settings: `Administration -> System -> Local Access Config -> Authentication Method`. Put it to `BOTH` (recommended) or `HTTPS`. Make note of the port number (default is `8443`).
+The integration talks directly to the device API, the same way the ASUS Router mobile app does. Everything stays local; no cloud account is needed
 
-### Connected devices number
+## Documentation
 
-The integration might show a different number of connected devices compared to the WebUI network map. In this case, refer to the number of devices shown in the `AiMesh` section of the WebUI. Those two are different regardless of the actual use of AiMesh.
+The full documentation is on the [AsusRouter website](https://asusrouter.vaskivskyi.com/integration/): [Installation](https://asusrouter.vaskivskyi.com/integration/installation/), [Configuration](https://asusrouter.vaskivskyi.com/integration/configuration/), [Features](https://asusrouter.vaskivskyi.com/integration/features/) and [FAQ](https://asusrouter.vaskivskyi.com/integration/faq/)
+
+> [!IMPORTANT]
+> Updating from a 0.x version? Read [Migrating from 0.x](https://asusrouter.vaskivskyi.com/integration/migration/) first: entities, events and services have changed
+
+## Requirements
+
+- A device running ASUSWRT: stock firmware, [ASUSWRT-Merlin](https://www.asuswrt-merlin.net/) or [Gnuton](https://gnuton.asuswrt-merlin.net/)
+- Home Assistant `2026.11.0` or newer
+- Username and password you use to log in to the device
+
+Firmware `5.x.x` of some DSL models is **not supported**: it is not ASUSWRT. Tested devices and their firmware are listed on the [Devices](https://asusrouter.vaskivskyi.com/devices/) page
+
+> [!WARNING]
+> Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older
+
+## Features
+
+- System status: CPU, RAM, temperatures, uptime, load average
+- Clients: device trackers, client counts, connection events, monitored clients with combined trackers
+- AiMesh: every node as its own device, backhaul, node firmware, node events
+- WAN and internet status, including dual WAN and WAN aggregation
+- Traffic and speed of every link the device reports
+- WiFi radios and networks, including guest and SDN networks
+- VPN clients and servers, WireGuard and OpenVPN peers
+- Ports, port forwarding, parental control, DDNS
+- LED, Aura RGB, firmware updates, reboot and service restarts
+
+What is created depends on the device and its firmware: entities exist only for what the device reports. [Full list of features](https://asusrouter.vaskivskyi.com/integration/features/)
+
+## Setup
+
+Go to **Settings** > **Devices & services** > **Add integration** and select **AsusRouter**
+
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=asusrouter)
+<!-- ha-marketplace:exclude-end -->
+
+The setup asks for:
+
+- Hostname or IP address of the device
+- Username and password you use to log in to the device
+- Port, `0` for the default one (`8443` with SSL, `80` without)
+- Whether to use an SSL connection (on by default)
+
+The integration has no options: every entity is created from what the device reports. Connection settings can be changed later with **Reconfigure** in the entry menu
+
+<!-- ha-marketplace:exclude-start -->
+
+## Installation
+
+#### Marketplace
+
+On Home Assistant 2026.11 and newer, go to **Settings** > **Marketplace**, search for `AsusRouter` and select **Install**
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration)
+
+On older versions, use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
+
+#### Manual
+
+Copy `custom_components/asusrouter/` of the [latest release](https://github.com/Vaskivskyi/ha-asusrouter/releases/latest) to `custom_components/asusrouter/` in your Home Assistant configuration folder and restart Home Assistant
 
 ## :loudspeaker: Do you want to add AsusRouter to the default HA Core integrations?
 
@@ -30,66 +93,9 @@ The integration might show a different number of connected devices compared to t
 
 [Add AsusRouter integration to HA Core - Feature Requests - Home Assistant Community (home-assistant.io)](https://community.home-assistant.io/t/add-asusrouter-integration-to-ha-core/515756?u=vaskivskyi)
 
-## Firmware limitations
-
-Firmware versions `3.0.0.4.x` and `3.0.0.6.x` are fully supported (older versions might have a limited amount of sensors available). When talking about the FW, `3.0.0.4` might be missed since it is the same all the time. Important is only the last part, e.g. `386.48631` or `102.xxxxx` for the stock or `386.7` for Merlin FW.
-
-Firmware `5.x.x` (some DSL models) is **NOT supported** (not AsusWRT).
-
-[More about firmware versions](https://asusrouter.vaskivskyi.com/guide/faq/#firmware)
-
-## Installation
-
-#### HACS
-
-You can add this repository to your HACS:
-`HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
-
-#### Manual
-
-Copy content of the [stable branch](https://github.com/Vaskivskyi/ha-asusrouter/tree/stable) `custom_components/asusrouter/` to `custom_components/asusrouter/` in your Home Assistant folder.
-
-## Usage
-
-After AsusRouter is installed, you can add your device from Home Assistant UI.
-
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=asusrouter)
-
-To connect to the device you need to provide the following data:
-
-- IP address or hostname
-- Username (the one you use to log into the WebUI)
-- Password
-- Whether to use an SSL connection
-
-Almost all the integration settings can be reconfigured later via the `Configure` button on the Integrations' page without the need to remove your device and add it again.
-
-[![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
-
-## Features
-
-AsusRouter supports 14+ groups of features, including monitoring of:
-
-- connected device, CPU, guest WLAN, LED, Aura RGB, load average, network, OpenVPN, parental control, ports, RAM, temperature, WAN, WLAN.
-
-and control of:
-
-- guest WLAN, LED, Aura RGB, OpenVPN, parental control, WLAN.
-
-as well as the following HA platforms:
-
-- `binary_sensor`, `button`, `device_tracker`, `light`, `sensor`, `switch`, `update`
-
-and HA events and services.
-
-[Full list of features](https://asusrouter.vaskivskyi.com/features/)
-
 ## Supported devices
 
-AsusRouter supports virtually every AsusWRT-powered device. This list is purely based on the reports from the users. Other devices with the compatible firmware should work as well.
-
-> [!WARNING]
-> Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older
+AsusRouter supports virtually every ASUSWRT-powered device. The list below is based on reports from users: other devices with compatible firmware should work as well. Each model links to its page; the **find it** links point to Amazon[^amazon]
 
 <details>
 <summary><b>WiFi 7 | 802.11be</b> — 17 devices</summary>
@@ -132,41 +138,32 @@ AsusRouter supports virtually every AsusWRT-powered device. This list is purely 
 
 </details>
 
-## New features development
+## New features
 
-Here is the list of features being in process of development or considered for the future development. If you cannot find the feature you would like to have in the integration, please, open a [new feature request](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose).
+Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/). If you cannot find the feature you would like to have, open a [feature request](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose)
 
-<table>
-
-<tr><th>Group</th><th>Feature</th><th>Status</th></tr>
-
-<tr><td>Connected device</td><td><ol>
-<li>Per-device traffic monitoring (<a href="https://github.com/Vaskivskyi/ha-asusrouter/issues/220">#220</a>)</li>
-<li>Possibility to use DHCP `hostname` value for device tracking (<a href="https://github.com/Vaskivskyi/ha-asusrouter/issues/119">#119</a>)</li>
-</ol></td><td>
-<b>considered</b>
-</td></tr>
-
-</table>
+<!-- ha-marketplace:exclude-end -->
 
 ## Support the integration
 
-### Issues and Pull requests
+### Issues and pull requests
 
-If you have found an issue working with the integration or just want to ask for a new feature, please fill in a new [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose).
-
-You are also welcome to submit [pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) to the repository!
+If you have found an issue or want to ask for a new feature, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
-This integration is a free-time project. If you like it, you can support me by buying a coffee.
+This integration is a free-time project. If you like it, you can [buy me a coffee](https://www.buymeacoffee.com/vaskivskyi)
 
-<a href="https://www.buymeacoffee.com/vaskivskyi" target="_blank"><img src="https://asusrouter.vaskivskyi.com/BuyMeACoffee.png" alt="Buy Me A Coffee" style="height: 60px !important;"></a>
+<!-- ha-marketplace:exclude-start -->
+You can also support the integration by using the Amazon links in the device list. Any purchase, even one not related to the product, might bring a small commission to the project
+<!-- ha-marketplace:exclude-end -->
 
-Moreover, you can support the integration by using the Amazon links provided in the device lists. Any purchase (even not related to the exact product) might bring a small commission to the project.
+<!-- ha-marketplace:exclude-start -->
 
 ## Thanks to
 
-The initial codebase (from April 2022) for this integration is highly based on Home Assistant core integration [AsusWRT](https://www.home-assistant.io/integrations/asuswrt/) and [ollo69/ha_asuswrt_custom](https://github.com/ollo69/ha_asuswrt_custom).
+The first releases of the integration in April 2022 were influenced by the Home Assistant core integration [AsusWRT](https://www.home-assistant.io/integrations/asuswrt/) and [ollo69/ha_asuswrt_custom](https://github.com/ollo69/ha_asuswrt_custom). Thanks to their authors
 
 [^amazon]: As an Amazon Associate I earn from qualifying purchases. Not like I ever got anything yet (:
+
+<!-- ha-marketplace:exclude-end -->

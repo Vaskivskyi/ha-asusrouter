@@ -1,7 +1,7 @@
-## Firmware limitations
+## Requirements
 
-Firmware versions `3.0.0.4.x` and `3.0.0.6.x` are fully supported (older versions might have a limited amount of sensors available). When talking about the FW, `3.0.0.4` might be missed since it is the same all the time. Important is only the last part, e.g. `386.48631` or `102.xxxxx` for the stock or `386.7` for Merlin FW.
+- A device running ASUSWRT: stock firmware, [ASUSWRT-Merlin](https://www.asuswrt-merlin.net/) or [Gnuton](https://gnuton.asuswrt-merlin.net/)
+- Home Assistant `2026.11.0` or newer
+- Username and password you use to log in to the device
 
-Firmware `5.x.x` (some DSL models) is **NOT supported** (not AsusWRT).
-
-[More about firmware versions](https://asusrouter.vaskivskyi.com/guide/faq/#firmware)
+Firmware `5.x.x` of some DSL models is **not supported**: it is not ASUSWRT. Tested devices and their firmware are listed on the [Devices](https://asusrouter.vaskivskyi.com/devices/) page

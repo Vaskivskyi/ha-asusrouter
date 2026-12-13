@@ -1,15 +1,13 @@
 ## Support the integration
 
-### Issues and Pull requests
+### Issues and pull requests
 
-If you have found an issue working with the integration or just want to ask for a new feature, please fill in a new [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose).
-
-You are also welcome to submit [pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) to the repository!
+If you have found an issue or want to ask for a new feature, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
-This integration is a free-time project. If you like it, you can support me by buying a coffee.
+This integration is a free-time project. If you like it, you can [buy me a coffee](https://www.buymeacoffee.com/vaskivskyi)
 
-<a href="https://www.buymeacoffee.com/vaskivskyi" target="_blank"><img src="https://asusrouter.vaskivskyi.com/BuyMeACoffee.png" alt="Buy Me A Coffee" style="height: 60px !important;"></a>
-
-Moreover, you can support the integration by using the Amazon links provided in the device lists. Any purchase (even not related to the exact product) might bring a small commission to the project.
+<!-- ha-marketplace:exclude-start -->
+You can also support the integration by using the Amazon links in the device list. Any purchase, even one not related to the product, might bring a small commission to the project
+<!-- ha-marketplace:exclude-end -->
