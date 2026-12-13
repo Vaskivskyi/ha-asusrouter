@@ -20,18 +20,20 @@ from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
+from homeassistant.const import CONF_HOST
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 import pytest
 
 from custom_components.asusrouter import (
     PLATFORMS,
     ARRuntimeData,
+    async_migrate_entry,
     async_remove_config_entry_device,
     async_remove_entry,
     async_setup_entry,
     async_unload_entry,
 )
-from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter.const import DOMAIN, ENTRY_VERSION
 from custom_components.asusrouter.coordinator import ARTopologyCoordinator
 from custom_components.asusrouter.modules import (
     DESCRIPTIONS,
@@ -574,3 +576,58 @@ def test_get_node_macs(covers_mesh: bool, expected: set[MacAddress]) -> None:
     description = Mock(covers_mesh=covers_mesh)
 
     assert set(runtime_data.get_node_macs(description)) == expected
+
+
+async def test_migrate_entry_from_0x() -> None:
+    """A 0.x entry keeps its connection settings and drops the options."""
+
+    hass = Mock()
+    entry = Mock(
+        version=5,
+        data={CONF_HOST: HOST},
+        options={
+            **{
+                key: value
+                for key, value in ENTRY_DATA.items()
+                if key != CONF_HOST
+            },
+            "interval_network": 30,
+            "interfaces": ["WAN"],
+        },
+    )
+
+    assert await async_migrate_entry(hass, entry) is True
+
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry, data=ENTRY_DATA, options={}, version=ENTRY_VERSION
+    )
+
+
+async def test_migrate_entry_missing_settings() -> None:
+    """Settings a 0.x entry does not have are left to their defaults."""
+
+    hass = Mock()
+    entry = Mock(version=4, data={CONF_HOST: HOST}, options={})
+
+    assert await async_migrate_entry(hass, entry) is True
+
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry, data={CONF_HOST: HOST}, options={}, version=ENTRY_VERSION
+    )
+
+
+@pytest.mark.parametrize(
+    ("version", "result"),
+    [(ENTRY_VERSION, True), (ENTRY_VERSION + 1, False)],
+)
+async def test_migrate_entry_current_or_newer(
+    version: int, result: bool
+) -> None:
+    """A current entry is left as it is, a newer one is refused."""
+
+    hass = Mock()
+    entry = Mock(version=version)
+
+    assert await async_migrate_entry(hass, entry) is result
+
+    hass.config_entries.async_update_entry.assert_not_called()

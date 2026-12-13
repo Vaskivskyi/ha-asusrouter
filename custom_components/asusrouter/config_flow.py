@@ -53,6 +53,7 @@ from .const import (
     CONF_DEFAULT_USERNAME,
     CONF_MACS,
     DOMAIN,
+    ENTRY_VERSION,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -251,8 +252,7 @@ def _create_form_client(
 class ARFlowHandler(ConfigFlow, domain=DOMAIN):
     """Handle config flow for AsusRouter."""
 
-    # Connection settings live in the entry data, options are unused
-    VERSION = 6
+    VERSION = ENTRY_VERSION
 
     @classmethod
     @callback

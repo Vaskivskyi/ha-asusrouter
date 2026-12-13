@@ -4,6 +4,13 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from homeassistant.const import (
+    CONF_PASSWORD,
+    CONF_PORT,
+    CONF_SSL,
+    CONF_USERNAME,
+)
+
 # ---------------------------
 # INTEGRATION DATA -->
 # ---------------------------
@@ -23,6 +30,11 @@ DOMAIN = ASUSROUTER
 CONF_DEFAULT_PORT = 0
 CONF_DEFAULT_SSL = True
 CONF_DEFAULT_USERNAME = "admin"
+
+# Connection settings live in the entry data, options are unused
+ENTRY_VERSION = 6
+# Settings of a 0.x entry kept by the migration, read from its options
+ENTRY_KEPT_SETTINGS = (CONF_USERNAME, CONF_PASSWORD, CONF_PORT, CONF_SSL)
 
 DEFAULT_IDENTITY_NAME = "AsusRouter"
 
