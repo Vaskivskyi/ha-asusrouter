@@ -124,7 +124,8 @@ def render_devices(data: dict[str, Any]) -> str:
                 f"**{status['emoji']} {status['label']}:** {entries}"
             )
 
-        summary = f"<b>{generation['label']}</b> — {len(rows)} devices"
+        count = f"{len(rows)} device" + ("" if len(rows) == 1 else "s")
+        summary = f"<b>{generation['label']}</b> — {count}"
         body = "\n\n".join(groups)
         blocks.append(
             f"<details>\n<summary>{summary}</summary>\n\n{body}\n\n</details>"
