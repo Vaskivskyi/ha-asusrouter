@@ -77,6 +77,8 @@ SWITCHES: tuple[ARSwitchDescription, ...] = (
     ARSwitchDescription(
         key="port_forwarding",
         translation_key="port_forwarding",
+        # Named by its device
+        name=None,
         source=ARPortForwardingSourceUniversal,
         unique_id_name="Port forwarding",
         data_fn=get_filled,

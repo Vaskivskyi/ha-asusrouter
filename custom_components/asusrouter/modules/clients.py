@@ -53,7 +53,7 @@ def _get_event_attributes(client: ARClient) -> dict[str, Any]:
 
     return {
         "mac": to_mac(client.mac),
-        "ip": to_str(connection.ip),
+        "ip_address": to_str(connection.ip),
         "name": client.name,
         "connection_type": to_option(connection.type, ARConnectionType),
         "node": None if connection.node is None else to_mac(connection.node),

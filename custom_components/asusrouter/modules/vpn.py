@@ -248,6 +248,8 @@ def _get_server_switch(protocol: ARVpnProtocol) -> ARSwitchDescription:
     return ARSwitchDescription(
         key=f"{protocol.value}_server",
         translation_key=f"{protocol.value}_server",
+        # Named by the server device, unless the protocol has more servers
+        name=None,
         unique_id_fn=lambda unit: f"{label} Server {unit}",
         value_fn=lambda server: server.profile.get(ARVpnServerField.ENABLED),
         action_fn=lambda state, server: ARVpnServerAction(

@@ -290,7 +290,7 @@
           "guest": {
             "name": "Guest"
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -321,7 +321,7 @@
           "guest": {
             "name": "Guest"
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -352,7 +352,7 @@
           "guest": {
             "name": "Guest"
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -374,7 +374,7 @@
               "new": "New"
             }
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -396,7 +396,7 @@
               "connected": "Connected"
             }
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -418,7 +418,7 @@
               "disconnected": "Disconnected"
             }
           },
-          "ip": {
+          "ip_address": {
             "name": "IP address"
           },
           "mac": {
@@ -534,10 +534,10 @@
         "name": "CPU"
       },
       "dsl_datarate_down": {
-        "name": "DSL data rate down"
+        "name": "DSL download rate"
       },
       "dsl_datarate_up": {
-        "name": "DSL data rate up"
+        "name": "DSL upload rate"
       },
       "guest_connected_devices": {
         "name": "Connected guest devices"
@@ -595,13 +595,13 @@
         "name": "Node"
       },
       "monitored_rx_rate": {
-        "name": "Link rate RX"
+        "name": "Link rate download"
       },
       "monitored_signal": {
         "name": "Signal"
       },
       "monitored_tx_rate": {
-        "name": "Link rate TX"
+        "name": "Link rate upload"
       },
       "openvpn_client_state": {
         "name": "OpenVPN client {name} state",
@@ -627,7 +627,7 @@
         "name": "{name} remote address"
       },
       "openvpn_server_state": {
-        "name": "Server {unit} state",
+        "name": "{unit} state",
         "state": {
           "connected": "Connected",
           "connecting": "Connecting",
@@ -671,25 +671,25 @@
         "name": "RAM"
       },
       "temperature_cpu": {
-        "name": "Temperature CPU"
+        "name": "CPU temperature"
       },
       "temperature_radio_2g1": {
-        "name": "Temperature 2.4 GHz"
+        "name": "2.4 GHz temperature"
       },
       "temperature_radio_2g2": {
-        "name": "Temperature 2.4 GHz-2"
+        "name": "2.4 GHz-2 temperature"
       },
       "temperature_radio_5g1": {
-        "name": "Temperature 5 GHz"
+        "name": "5 GHz temperature"
       },
       "temperature_radio_5g2": {
-        "name": "Temperature 5 GHz-2"
+        "name": "5 GHz-2 temperature"
       },
       "temperature_radio_6g1": {
-        "name": "Temperature 6 GHz"
+        "name": "6 GHz temperature"
       },
       "temperature_radio_6g2": {
-        "name": "Temperature 6 GHz-2"
+        "name": "6 GHz-2 temperature"
       },
       "total_connected_devices": {
         "name": "Total connected devices"
@@ -869,13 +869,10 @@
         "name": "OpenVPN client {name}"
       },
       "openvpn_server": {
-        "name": "Server {unit}"
+        "name": "{unit}"
       },
       "parental_control": {
         "name": "Parental control"
-      },
-      "port_forwarding": {
-        "name": "Port forwarding"
       },
       "wifi_2g1": {
         "name": "Wireless 2.4 GHz",
@@ -999,9 +996,6 @@
       },
       "wireguard_client": {
         "name": "WireGuard client {name}"
-      },
-      "wireguard_server": {
-        "name": "Server"
       }
     },
     "update": {
