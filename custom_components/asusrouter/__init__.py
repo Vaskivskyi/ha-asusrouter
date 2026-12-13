@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import partial
+import logging
 from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
@@ -25,6 +26,7 @@ from homeassistant.helpers import device_registry as dr
 
 from .bridge import ARBridge
 from .clients import can_remove_client
+from .const import ENTRY_KEPT_SETTINGS, ENTRY_VERSION
 from .coordinator import (
     ARCoordinator,
     ARTopologyCoordinator,
@@ -46,6 +48,8 @@ from .topology import (
 
 if TYPE_CHECKING:
     from .entity import AREntityDescription
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -86,6 +90,39 @@ class ARRuntimeData:
 
 
 type ARConfigEntry = ConfigEntry[ARRuntimeData]
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+) -> bool:
+    """Move a 0.x entry to the connection settings in the entry data."""
+
+    if config_entry.version > ENTRY_VERSION:
+        # Written by a newer version of the integration
+        return False
+
+    if config_entry.version < ENTRY_VERSION:
+        options = config_entry.options
+        data = {
+            CONF_HOST: config_entry.data[CONF_HOST],
+            **{
+                key: options[key]
+                for key in ENTRY_KEPT_SETTINGS
+                if key in options
+            },
+        }
+        # Every other 0.x option is gone in 1.0
+        hass.config_entries.async_update_entry(
+            config_entry, data=data, options={}, version=ENTRY_VERSION
+        )
+        _LOGGER.debug(
+            "Migrated entry `%s` to version %s",
+            config_entry.title,
+            ENTRY_VERSION,
+        )
+
+    return True
 
 
 async def async_setup_entry(
