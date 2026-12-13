@@ -38,7 +38,7 @@ FIRMWARE_RE = {
 def device_page(base: str, slug: str) -> str:
     """Build the device page markdown link target, escaping parentheses."""
 
-    url = f"{base}{slug}.md"
+    url = f"{base}{slug}/"
     # Markdown needs angle brackets around URLs containing parentheses
     if "(" in slug or ")" in slug:
         return f"<{url}>"
