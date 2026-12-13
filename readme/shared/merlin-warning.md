@@ -1,2 +1,2 @@
-> [!TIP]  
-> Version `388.10` of AsusWRT-Merlin firmware is officially **NOT supported** due to the issues with HTTP daemon crashes. Use versions `>=388.10_2` or `<=388.9_2`.
+> [!WARNING]
+> Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older
