@@ -33,6 +33,7 @@ BRIGHTNESS = 64
 DATA: dict[ARAuraField, Any] = {
     ARAuraField.STATE: True,
     ARAuraField.SCHEME: ARAuraScheme.STATIC,
+    ARAuraField.SCHEMES: (ARAuraScheme.STATIC, ARAuraScheme.COMET),
     ARAuraField.ZONES: 2,
     ARAuraField.COLORS: {
         ARAuraScheme.STATIC: [GREEN, RED],
@@ -71,15 +72,25 @@ def test_description(key: str, enabled: bool) -> None:
     assert description.source is ARAuraSourceUniversal
     assert description.entity_category is EntityCategory.CONFIG
     assert description.entity_registry_enabled_default is enabled
-    assert description.effects == (
-        "gradient",
-        "static",
-        "breathing",
-        "evolution",
-        "rainbow",
-        "wave",
-        "marquee",
-    )
+    assert description.effects_fn is not None
+
+
+@pytest.mark.parametrize(
+    ("schemes", "expected"),
+    [
+        ((ARAuraScheme.STATIC, ARAuraScheme.COMET), ("static", "comet")),
+        ((), ()),
+    ],
+    ids=["schemes", "none"],
+)
+def test_effects(schemes: Any, expected: tuple[str, ...]) -> None:
+    """Test that the effects are the schemes the device can be set to."""
+
+    data = {**DATA, ARAuraField.SCHEMES: schemes}
+    assert AURA.effects_fn is not None
+    assert ZONE.effects_fn is not None
+    assert AURA.effects_fn(data) == expected
+    assert ZONE.effects_fn(_get_zone(data)) == expected
 
 
 def test_zone_translation() -> None:

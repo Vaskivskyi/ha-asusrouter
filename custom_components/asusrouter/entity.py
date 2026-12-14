@@ -144,8 +144,8 @@ class AREventDescription(AREntityDescription, EventEntityDescription):
 class ARLightDescription(ARToggleDescription, LightEntityDescription):
     """AsusRouter light description."""
 
-    # Effects the light can show, none when empty
-    effects: tuple[str, ...] = ()
+    # Reads the effects the light can show, a light without effects when None
+    effects_fn: Callable[[Any], tuple[str, ...] | None] | None = None
     # Reads the effect, None when no effect is shown
     effect_fn: Callable[[Any], str | None] | None = None
     # Reads the RGB color, a light without colors when None

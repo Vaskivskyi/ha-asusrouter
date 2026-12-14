@@ -441,13 +441,20 @@
             "state": {
               "blinking": "Blinking",
               "breathing": "Breathing",
+              "color_cycle": "Color cycle",
+              "comet": "Comet",
               "custom": "Custom",
+              "event": "Event",
               "evolution": "Evolution",
+              "flash": "Flash",
               "gradient": "Gradient",
               "marquee": "Marquee",
               "rainbow": "Rainbow",
+              "starry_night": "Starry night",
               "static": "Static",
-              "wave": "Wave"
+              "strobing": "Strobing",
+              "wave": "Wave",
+              "yoyo": "Yoyo"
             }
           }
         }
@@ -459,13 +466,20 @@
             "state": {
               "blinking": "Blinking",
               "breathing": "Breathing",
+              "color_cycle": "Color cycle",
+              "comet": "Comet",
               "custom": "Custom",
+              "event": "Event",
               "evolution": "Evolution",
+              "flash": "Flash",
               "gradient": "Gradient",
               "marquee": "Marquee",
               "rainbow": "Rainbow",
+              "starry_night": "Starry night",
               "static": "Static",
-              "wave": "Wave"
+              "strobing": "Strobing",
+              "wave": "Wave",
+              "yoyo": "Yoyo"
             }
           }
         }

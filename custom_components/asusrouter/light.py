@@ -50,8 +50,7 @@ class ARLight(ARToggleEntity, LightEntity):
         mode = ColorMode.ONOFF if description.rgb_fn is None else ColorMode.RGB
         self._attr_color_mode = mode
         self._attr_supported_color_modes = {mode}
-        if description.effects:
-            self._attr_effect_list = list(description.effects)
+        if description.effects_fn is not None:
             self._attr_supported_features = LightEntityFeature.EFFECT
 
     @property
@@ -59,6 +58,13 @@ class ARLight(ARToggleEntity, LightEntity):
         """Return the brightness."""
 
         return self._read(self.entity_description.brightness_fn)
+
+    @property
+    def effect_list(self) -> list[str] | None:
+        """Return the effects the light can show."""
+
+        effects = self._read(self.entity_description.effects_fn)
+        return None if effects is None else list(effects)
 
     @property
     def effect(self) -> str | None:
