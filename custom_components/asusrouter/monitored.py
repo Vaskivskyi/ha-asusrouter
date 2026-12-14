@@ -223,7 +223,7 @@ class _Sync:
         # An unreported client keeps the vendor it had
         self._devices.async_update_device(
             device.id,
-            merge_connections=connections,
+            new_connections=device.connections | connections,
             name=subentry.title,
             manufacturer=UNDEFINED if vendor is None else vendor,
         )

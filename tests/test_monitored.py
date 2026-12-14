@@ -248,7 +248,7 @@ def test_sync_takes_over_device(registries: _Registries) -> None:
     update.assert_any_call("client", new_config_subentry_id="phone")
     update.assert_called_with(
         "client",
-        merge_connections={(CONNECTION_NETWORK_MAC, PHONE)},
+        new_connections={(CONNECTION_NETWORK_MAC, PHONE)},
         name="Phone",
         manufacturer=UNDEFINED,
     )
@@ -294,7 +294,7 @@ def test_sync_gathers_macs(registries: _Registries) -> None:
     )
     registries.device_registry.async_update_device.assert_any_call(
         "monitored",
-        merge_connections={
+        new_connections={
             (CONNECTION_NETWORK_MAC, PHONE),
             (CONNECTION_NETWORK_MAC, PHONE_5G),
         },
