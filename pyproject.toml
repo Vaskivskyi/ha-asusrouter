@@ -59,6 +59,7 @@ source = [
 
 [tool.ruff]
 line-length = 79
+namespace-packages = ["custom_components"]
 src = []
 target-version = "py314"
 
