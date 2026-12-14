@@ -65,6 +65,13 @@ def _get_effect(data: dict[ARAuraField, Any]) -> str | None:
     )
 
 
+def _get_effects(data: dict[ARAuraField, Any]) -> tuple[str, ...]:
+    """Get the effects the device can show."""
+
+    schemes = data.get(ARAuraField.SCHEMES) or ()
+    return tuple(scheme.name.lower() for scheme in schemes)
+
+
 def _get_color(data: dict[ARAuraField, Any], zone: int | None) -> Color | None:
     """Get the color of a zone, of every zone when None."""
 
@@ -125,7 +132,6 @@ _LIGHT: dict[str, Any] = {
     "action_fn": lambda state, _: ARAuraAction(
         scheme=ARAuraScheme.ON if state else ARAuraScheme.OFF
     ),
-    "effects": tuple(_EFFECTS),
     "supported_fn": _is_supported,
     "entity_category": EntityCategory.CONFIG,
 }
@@ -136,6 +142,7 @@ LIGHTS: tuple[ARLightDescription, ...] = (
         translation_key="aura",
         unique_id_name="AURA",
         value_fn=lambda data: data.get(ARAuraField.STATE),
+        effects_fn=_get_effects,
         effect_fn=_get_effect,
         rgb_fn=lambda data: _get_rgb(data, None),
         brightness_fn=lambda data: _get_brightness(data, None),
@@ -152,6 +159,7 @@ LIGHTS: tuple[ARLightDescription, ...] = (
         unique_id_fn=lambda index: f"AURA Zone {index + 1}",
         placeholders_fn=lambda index: {"zone": str(index + 1)},
         value_fn=lambda zone: zone.data.get(ARAuraField.STATE),
+        effects_fn=lambda zone: _get_effects(zone.data),
         effect_fn=lambda zone: _get_effect(zone.data),
         rgb_fn=lambda zone: _get_rgb(zone.data, zone.position),
         brightness_fn=lambda zone: _get_brightness(zone.data, zone.position),

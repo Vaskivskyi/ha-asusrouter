@@ -72,10 +72,11 @@ def test_light_color() -> None:
     """Test that a light with colors and effects reads them from its data."""
 
     brightness_fn = Mock(return_value=BRIGHTNESS)
+    effects_fn = Mock(return_value=("static", "wave"))
     effect_fn = Mock(return_value="static")
     rgb_fn = Mock(return_value=(255, 0, 0))
     entity = _get_light(
-        effects=("static", "wave"),
+        effects_fn=effects_fn,
         effect_fn=effect_fn,
         rgb_fn=rgb_fn,
         brightness_fn=brightness_fn,
@@ -88,7 +89,7 @@ def test_light_color() -> None:
     assert entity.brightness == BRIGHTNESS
     assert entity.effect == "static"
     assert entity.rgb_color == (255, 0, 0)
-    for read_fn in (brightness_fn, effect_fn, rgb_fn):
+    for read_fn in (brightness_fn, effects_fn, effect_fn, rgb_fn):
         read_fn.assert_called_once_with(DEVICE_DATA)
 
 
