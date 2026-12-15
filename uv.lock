@@ -354,7 +354,7 @@ wheels = [
 [[package]]
 name = "asusrouter"
 version = "2.0.0.dev0"
-source = { git = "https://github.com/Vaskivskyi/asusrouter.git?branch=dev#cc150123845661254fe72849655082ee1d6edd33" }
+source = { git = "https://github.com/Vaskivskyi/asusrouter.git?branch=dev#190f0c5f5bfa75d701f1ca4e7929902de369a694" }
 dependencies = [
     { name = "aiohttp" },
     { name = "urllib3" },
