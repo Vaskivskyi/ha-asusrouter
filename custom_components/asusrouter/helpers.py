@@ -125,6 +125,17 @@ def to_serial(serial: Serial | None) -> str | None:
     return str(serial) if serial is not None else None
 
 
+def get_entry_unique_id(
+    serial: Serial | None, mac: MacAddress | None
+) -> str | None:
+    """Get the unique ID of an entry: the serial number, else the MAC."""
+
+    # Some devices report no serial number
+    if serial is not None:
+        return str(serial)
+    return to_mac(mac) if mac is not None else None
+
+
 def to_option(value: Any, enum: type[Enum]) -> str | None:
     """Convert an enum member to its option, None when missing or unknown."""
 

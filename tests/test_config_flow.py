@@ -51,6 +51,7 @@ from custom_components.asusrouter.const import (
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
+    RESULT_NO_IDENTIFIER,
     RESULT_TIMEOUT,
     RESULT_UNKNOWN,
     RESULT_WRONG_CREDENTIALS,
@@ -63,20 +64,24 @@ from custom_components.asusrouter.const import (
 from tests.helpers import ENTRY_DATA, HOST, SERIAL, access_error
 
 HOST_DATA: dict[str, Any] = {CONF_HOST: HOST}
+# A fake device MAC, as Home Assistant formats it
+_MAC = "02:00:00:00:00:01"
 CREDENTIALS_DATA: dict[str, Any] = {
     key: value for key, value in ENTRY_DATA.items() if key != CONF_HOST
 }
 
 
 def _mock_bridge(
-    connect: Any = None, serial: str | None = SERIAL
+    connect: Any = None,
+    serial: str | None = SERIAL,
+    mac: MacAddress | None = None,
 ) -> tuple[Mock, Mock]:
     """Create a patched bridge class and its instance."""
 
     bridge = Mock(
         async_connect=AsyncMock(side_effect=connect),
         async_close=AsyncMock(),
-        identity=Mock(serial=serial),
+        identity=Mock(serial=serial, mac=mac),
     )
 
     return Mock(return_value=bridge), bridge
@@ -122,6 +127,25 @@ async def test_check_connection_success() -> None:
         )
 
     bridge.async_close.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("mac", "expected"),
+    [
+        (MacAddress.from_value(_MAC), (_MAC, None)),
+        (None, (None, RESULT_NO_IDENTIFIER)),
+    ],
+    ids=["mac", "nothing"],
+)
+async def test_check_connection_without_serial(
+    mac: MacAddress | None, expected: tuple[str | None, str | None]
+) -> None:
+    """Test that a device without a serial is identified by its MAC."""
+
+    bridge_class, _ = _mock_bridge(serial=None, mac=mac)
+
+    with patch.object(config_flow, "ARBridge", bridge_class):
+        assert await _async_check_connection(Mock(), ENTRY_DATA) == expected
 
 
 @pytest.mark.parametrize(
@@ -370,7 +394,7 @@ def mock_reauth_flow(
     """Create a config flow reauthenticating a known entry."""
 
     handler, mocks = flow
-    entry = Mock(data=ENTRY_DATA.copy())
+    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL)
 
     with patch.object(
         ARFlowHandler, "_get_reauth_entry", Mock(return_value=entry)
@@ -425,12 +449,19 @@ async def test_flow_step_reauth_confirm_error(
     mocks.reload_and_abort.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("stored", "checked"), [(SERIAL, True), (None, False), ("", False)]
+)
 async def test_flow_step_reauth_confirm_success(
     reauth_flow: tuple[ARFlowHandler, FlowMocks, Mock],
+    stored: str | None,
+    *,
+    checked: bool,
 ) -> None:
     """Test that new credentials update and reload the entry."""
 
     handler, mocks, entry = reauth_flow
+    entry.unique_id = stored
     user_input = {CONF_USERNAME: "user", CONF_PASSWORD: "new"}
 
     with _patch_check() as check_connection:
@@ -441,10 +472,11 @@ async def test_flow_step_reauth_confirm_success(
         handler.hass, {**ENTRY_DATA, **user_input}
     )
     mocks.unique_id.assert_awaited_once_with(SERIAL)
-    # A different device must not overwrite this entry
-    mocks.abort_mismatch.assert_called_once()
+    # A different device must not overwrite this entry, an entry without
+    # a unique ID gets one
+    assert mocks.abort_mismatch.called is checked
     mocks.reload_and_abort.assert_called_once_with(
-        entry, data_updates=user_input
+        entry, unique_id=SERIAL, data_updates=user_input
     )
 
 
@@ -464,7 +496,7 @@ def mock_reconfigure_flow(
     """Create a config flow reconfiguring a known entry."""
 
     handler, mocks = flow
-    entry = Mock(data=ENTRY_DATA.copy())
+    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL)
 
     with patch.object(
         ARFlowHandler, "_get_reconfigure_entry", Mock(return_value=entry)
@@ -503,21 +535,31 @@ async def test_flow_step_reconfigure_error(
     mocks.reload_and_abort.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("stored", "checked"), [(SERIAL, True), (None, False), ("", False)]
+)
 async def test_flow_step_reconfigure_success(
     reconfigure_flow: tuple[ARFlowHandler, FlowMocks, Mock],
+    stored: str | None,
+    *,
+    checked: bool,
 ) -> None:
     """Test that reconfiguring updates and reloads the entry."""
 
     handler, mocks, entry = reconfigure_flow
+    entry.unique_id = stored
     user_input = {**ENTRY_DATA, CONF_PASSWORD: "new"}
 
     with _patch_check():
         await handler.async_step_reconfigure(user_input)
 
     mocks.unique_id.assert_awaited_once_with(SERIAL)
-    # A different device must not overwrite this entry
-    mocks.abort_mismatch.assert_called_once()
-    mocks.reload_and_abort.assert_called_once_with(entry, data=user_input)
+    # A different device must not overwrite this entry, an entry without
+    # a unique ID gets one
+    assert mocks.abort_mismatch.called is checked
+    mocks.reload_and_abort.assert_called_once_with(
+        entry, unique_id=SERIAL, data=user_input
+    )
 
 
 # ---------------------------
