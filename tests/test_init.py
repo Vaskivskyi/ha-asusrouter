@@ -45,6 +45,7 @@ from custom_components.asusrouter.modules import (
     parental_control,
     port_forwarding,
     vpn,
+    wan,
 )
 from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, access_error
 
@@ -250,6 +251,8 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *vpn.BINARY_SENSORS,
         *vpn.SENSORS,
         *vpn.SWITCHES,
+        *wan.BINARY_SENSORS,
+        *wan.SENSORS,
     ]
     setup_coordinators.assert_awaited_once_with(
         hass,
