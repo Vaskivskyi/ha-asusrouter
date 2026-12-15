@@ -47,7 +47,7 @@ from custom_components.asusrouter.modules import (
     vpn,
     wan,
 )
-from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, access_error
+from tests.helpers import ENTRY_DATA, ENTRY_ID, HOST, SERIAL, access_error
 
 COORDINATORS: dict[ARDataSource, Any] = {ARSystemStatusSourceUniversal: Mock()}
 # Every band, so every radio is supported
@@ -222,6 +222,38 @@ async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
     hass.config_entries.async_forward_entry_setups.assert_awaited_once_with(
         entry, PLATFORMS
     )
+    # An entry with a unique ID keeps it
+    hass.config_entries.async_update_entry.assert_not_called()
+
+
+@pytest.mark.usefixtures("setup_coordinators")
+@pytest.mark.parametrize("stored", [None, ""])
+@pytest.mark.parametrize(
+    ("serial", "expected"), [(SERIAL, SERIAL), (None, None)]
+)
+async def test_setup_entry_fills_unique_id(
+    stored: str | None, serial: str | None, expected: str | None
+) -> None:
+    """Test that an entry without a unique ID gets one from its device."""
+
+    hass = _get_hass()
+    entry = _get_entry()
+    entry.unique_id = stored
+    bridge = _get_bridge()
+    bridge.identity.serial = serial
+    bridge.identity.mac = None
+
+    with patch(
+        "custom_components.asusrouter.ARBridge", Mock(return_value=bridge)
+    ):
+        assert await async_setup_entry(hass, entry) is True
+
+    if expected is None:
+        hass.config_entries.async_update_entry.assert_not_called()
+    else:
+        hass.config_entries.async_update_entry.assert_called_once_with(
+            entry, unique_id=expected
+        )
 
 
 async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:

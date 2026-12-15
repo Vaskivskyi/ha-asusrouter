@@ -45,6 +45,7 @@
       "connection_error": "Connection error. Refer to the log for details",
       "error": "Failed to connect",
       "login_blocked": "Login is blocked by the device. Please, wait",
+      "no_identifier": "The device reports neither a serial number nor a MAC address",
       "timeout": "Timeout error",
       "unknown": "Unknown error",
       "wrong_credentials": "Wrong credentials"

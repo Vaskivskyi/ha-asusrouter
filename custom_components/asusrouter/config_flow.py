@@ -57,6 +57,7 @@ from .const import (
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
+    RESULT_NO_IDENTIFIER,
     RESULT_TIMEOUT,
     RESULT_UNKNOWN,
     STEP_CREDENTIALS,
@@ -66,7 +67,7 @@ from .const import (
     SUBENTRY_CLIENT,
 )
 from .errors import get_error_result
-from .helpers import get_monitored, to_mac, to_serial
+from .helpers import get_entry_unique_id, get_monitored, to_mac
 from .monitored import get_reported_clients
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,7 +95,8 @@ async def _async_check_connection(
 ) -> tuple[str | None, str | None]:
     """Connect to the device.
 
-    Returns the device serial number, or the error which prevented connecting.
+    Returns the unique ID of the device, or the error which prevented
+    connecting or identifying it.
     """
 
     host = configs[CONF_HOST]
@@ -106,10 +108,9 @@ async def _async_check_connection(
     try:
         await bridge.async_connect()
         # Serial number of the device is the best unique_id.
-        # API provides it all the time for all the devices.
-        # MAC as an alternative might not be used / found on some
-        # older devices and some Merlin-builds of FW
-        serial = to_serial(bridge.identity.serial)
+        # Some devices report none, then the MAC is used
+        identity = bridge.identity
+        unique_id = get_entry_unique_id(identity.serial, identity.mac)
     except AsusRouterAccessError as ex:
         error = get_error_result(ex)
         _LOGGER.debug(
@@ -142,7 +143,10 @@ async def _async_check_connection(
         # Cleanup, so no unclosed sessions will be reported
         await bridge.async_close()
 
-    return serial, None
+    # An entry without a unique ID could be added twice
+    if unique_id is None:
+        _LOGGER.debug("Device `%s` reports no serial number or MAC", host)
+    return unique_id, None if unique_id is not None else RESULT_NO_IDENTIFIER
 
 
 # ---------------------------
@@ -310,12 +314,14 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
 
         if user_input:
             configs = {**self._configs, **user_input}
-            serial, error = await _async_check_connection(self.hass, configs)
+            unique_id, error = await _async_check_connection(
+                self.hass, configs
+            )
 
             if error:
                 errors[BASE] = error
             else:
-                await self.async_set_unique_id(serial)
+                await self.async_set_unique_id(unique_id)
                 self._abort_if_unique_id_configured(
                     updates={CONF_HOST: configs[CONF_HOST]}
                 )
@@ -329,6 +335,13 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
             data_schema=_create_form_credentials(user_input),
             errors=errors,
         )
+
+    def _abort_if_other_device(self, entry: ConfigEntry) -> None:
+        """Abort when the device is not the one of the entry."""
+
+        # An older entry may have no unique ID yet, it gets one now
+        if entry.unique_id:
+            self._abort_if_unique_id_mismatch()
 
     async def async_step_reauth(
         self,
@@ -349,18 +362,18 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
         errors = {}
 
         if user_input:
-            serial, error = await _async_check_connection(
+            unique_id, error = await _async_check_connection(
                 self.hass, {**entry.data, **user_input}
             )
 
             if error:
                 errors[BASE] = error
             else:
-                await self.async_set_unique_id(serial)
-                self._abort_if_unique_id_mismatch()
+                await self.async_set_unique_id(unique_id)
+                self._abort_if_other_device(entry)
 
                 return self.async_update_reload_and_abort(
-                    entry, data_updates=user_input
+                    entry, unique_id=unique_id, data_updates=user_input
                 )
 
         return self.async_show_form(
@@ -381,18 +394,18 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
         errors = {}
 
         if user_input:
-            serial, error = await _async_check_connection(
+            unique_id, error = await _async_check_connection(
                 self.hass, user_input
             )
 
             if error:
                 errors[BASE] = error
             else:
-                await self.async_set_unique_id(serial)
-                self._abort_if_unique_id_mismatch()
+                await self.async_set_unique_id(unique_id)
+                self._abort_if_other_device(entry)
 
                 return self.async_update_reload_and_abort(
-                    entry, data=user_input
+                    entry, unique_id=unique_id, data=user_input
                 )
 
         return self.async_show_form(

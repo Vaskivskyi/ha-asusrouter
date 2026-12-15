@@ -34,7 +34,7 @@ from .coordinator import (
 )
 from .entity import get_supported
 from .errors import is_auth_error
-from .helpers import is_client_device
+from .helpers import get_entry_unique_id, is_client_device
 from .modules import DESCRIPTIONS
 from .monitored import async_adopt_rules, async_sync_monitored
 from .ownership import async_hand_back, async_take_over, get_owned_devices
@@ -125,6 +125,22 @@ async def async_migrate_entry(
     return True
 
 
+def _async_fill_unique_id(
+    hass: HomeAssistant, config_entry: ARConfigEntry, bridge: ARBridge
+) -> None:
+    """Give an entry without a unique ID the one of its device."""
+
+    # An entry of a device without a serial number had no unique ID
+    if config_entry.unique_id:
+        return
+    identity = bridge.identity
+    unique_id = get_entry_unique_id(identity.serial, identity.mac)
+    if unique_id is not None:
+        hass.config_entries.async_update_entry(
+            config_entry, unique_id=unique_id
+        )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ARConfigEntry,
@@ -144,6 +160,8 @@ async def async_setup_entry(
                 f"Device `{host}` refused the saved credentials"
             ) from ex
         raise ConfigEntryNotReady(f"Cannot connect to `{host}`") from ex
+
+    _async_fill_unique_id(hass, config_entry, bridge)
 
     runtime_data = config_entry.runtime_data = ARRuntimeData(bridge=bridge)
 
