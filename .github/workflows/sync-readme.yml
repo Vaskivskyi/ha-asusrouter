@@ -98,6 +98,21 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
 
+      # A version bump merged while this PR turns green leaves its automerge stuck
+      - name: Wait for the version bump Pull Request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 30); do
+            OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --head bot-ar-upgrade --state open --json number --jq 'length')
+            [ "$OPEN" = "0" ] && exit 0
+            echo "Version bump Pull Request still open, waiting"
+            sleep 30
+          done
+          echo "::warning::Version bump Pull Request still open after 15 minutes, going on"
+
       - name: Create (update) Pull Request if changes
         id: create-pr
         if: steps.changes.outputs.changed == 'true'
