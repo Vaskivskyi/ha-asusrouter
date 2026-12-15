@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from operator import attrgetter
 from typing import Any
 
 from asusrouter.modules.common.connection import ARConnectionMethod
@@ -33,6 +34,8 @@ _WAN: dict[str, Any] = {
     "source": ARWanSourceUniversal,
     "data_fn": _get_wan,
     "entity_category": EntityCategory.DIAGNOSTIC,
+    # Only a router has a WAN connection of its own
+    "supported_fn": attrgetter("is_router"),
 }
 
 

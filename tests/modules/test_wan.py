@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import Mock
 
 from asusrouter.modules.common.connection import (
     ARConnectionMethod,
@@ -330,3 +331,16 @@ def test_reported(key: str, wan: ARWan, expected: bool) -> None:
     assert description.exists_fn(wan) is expected
     assert description.available_fn is not None
     assert description.available_fn(wan) is expected
+
+
+@pytest.mark.parametrize("is_router", [True, False])
+@pytest.mark.parametrize(
+    "description", [*BINARY_SENSORS, *SENSORS], ids=lambda item: item.key
+)
+def test_supported(
+    description: AREntityDescription, *, is_router: bool
+) -> None:
+    """Test that the WAN entities exist only on a router."""
+
+    assert description.supported_fn is not None
+    assert description.supported_fn(Mock(is_router=is_router)) is is_router
