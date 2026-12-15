@@ -116,6 +116,24 @@
       "amazon": "https://link.amazon/B0fG9a8bY"
     },
     {
+      "name": "GS7",
+      "slug": "GS7",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
+      "name": "GS7 Air",
+      "slug": "GS7Air",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
+      "name": "GS7 Pro Max",
+      "slug": "GS7ProMax",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
       "name": "GS-BE7200",
       "slug": "GS-BE7200",
       "wifi": "be",
@@ -169,7 +187,8 @@
       "status": "confirmed",
       "firmware": {
         "merlin": [
-          "388.7_beta1"
+          "388.7_beta1",
+          "102.5_0"
         ]
       },
       "amazon": "https://link.amazon/B02t67fdK"
@@ -180,6 +199,9 @@
       "wifi": "ax",
       "status": "confirmed",
       "firmware": {
+        "stock": [
+          "388_24403"
+        ],
         "merlin": [
           "386.7_2",
           "388.1_0",
@@ -219,14 +241,29 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
-          "388_21617"
+          "388_21617",
+          "388_24329"
         ],
         "merlin": [
           "388.7_beta1_rog",
-          "388.7_0_rog"
+          "388.7_0_rog",
+          "388.8_2_rog",
+          "102.8_4"
         ]
       },
       "amazon": "https://link.amazon/B06mQFjW9"
+    },
+    {
+      "name": "GT-BE96",
+      "slug": "GT-BE96",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
+      "name": "GT-BE96_AI",
+      "slug": "GT-BE96AI",
+      "wifi": "be",
+      "status": "expected"
     },
     {
       "name": "GT-BE98",
@@ -235,7 +272,11 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
-          "102_34372"
+          "102_34372",
+          "102_39448"
+        ],
+        "merlin": [
+          "102.4_1-gnuton1_rog"
         ]
       },
       "amazon": "https://link.amazon/B0dirdIaI"
@@ -271,6 +312,12 @@
         ]
       },
       "amazon": "https://link.amazon/B0aWY1dRN"
+    },
+    {
+      "name": "GT-BN96X",
+      "slug": "GT-BN96X",
+      "wifi": "bn",
+      "status": "expected"
     },
     {
       "name": "GT-BN98",
@@ -369,6 +416,11 @@
       "slug": "RT-AC58U",
       "wifi": "ac",
       "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52134"
+        ]
+      },
       "amazon": "https://link.amazon/B0aJLKfQ6"
     },
     {
@@ -406,7 +458,9 @@
         ],
         "merlin": [
           "386.5_2",
-          "386.7_0"
+          "386.7_0",
+          "386.13_0",
+          "386.14_0"
         ]
       },
       "amazon": "https://link.amazon/B0hY3Lmd5"
@@ -447,6 +501,9 @@
       "wifi": "ac",
       "status": "confirmed",
       "firmware": {
+        "stock": [
+          "382_52545"
+        ],
         "merlin": [
           "384.13_10"
         ]
@@ -598,6 +655,7 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
+          "386_51712",
           "386_52090"
         ],
         "merlin": [
@@ -652,11 +710,13 @@
           "388_22237"
         ],
         "merlin": [
+          "386.3_2",
           "386.7_2",
           "388.1_0",
           "388.4_0",
           "388.7_0",
-          "388.8_4"
+          "388.8_4",
+          "388.9_0"
         ]
       },
       "amazon": "https://link.amazon/B0cFiMwu5"
@@ -695,7 +755,8 @@
       "firmware": {
         "stock": [
           "386_48664",
-          "386_49674"
+          "386_49674",
+          "388_25017"
         ],
         "merlin": [
           "388.8_4-gnuton1"
@@ -723,7 +784,8 @@
           "388_22525"
         ],
         "merlin": [
-          "386.7_2"
+          "386.7_2",
+          "388.9_0"
         ]
       },
       "amazon": "https://link.amazon/B04fKCFt5"
@@ -738,12 +800,19 @@
           "386_46061",
           "386_48260",
           "386_49447",
-          "388_22525"
+          "388_22525",
+          "388_24436"
         ],
         "merlin": [
           "386.7_2",
           "388.4_0",
-          "388.7_beta1"
+          "388.6_2",
+          "388.7_beta1",
+          "388.8_2",
+          "388.8_4",
+          "388.9_0",
+          "388.10_0",
+          "388.11_0"
         ]
       },
       "amazon": "https://link.amazon/B06NXtI16"
@@ -756,6 +825,9 @@
       "firmware": {
         "stock": [
           "388_23565"
+        ],
+        "merlin": [
+          "102.5_0"
         ]
       },
       "amazon": "https://link.amazon/B0ack6tGj"
@@ -780,6 +852,9 @@
           "388.2_0",
           "388.4_0",
           "388.7_0",
+          "388.8_2",
+          "388.10_0",
+          "388.11_0",
           "388.13_0"
         ]
       },
@@ -791,8 +866,12 @@
       "wifi": "ax",
       "status": "confirmed",
       "firmware": {
+        "stock": [
+          "102_33308"
+        ],
         "merlin": [
-          "388.4_0"
+          "388.4_0",
+          "102.7_2"
         ]
       },
       "amazon": "https://link.amazon/B04x6DgVo"
@@ -811,7 +890,8 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
-          "386_46061"
+          "386_46061",
+          "388_23630"
         ]
       },
       "amazon": "https://link.amazon/B0iiIyHCr"
@@ -894,6 +974,11 @@
       "slug": "RT-BE58U",
       "wifi": "be",
       "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_37090"
+        ]
+      },
       "amazon": "https://link.amazon/B00ZPNxMA"
     },
     {
@@ -919,14 +1004,24 @@
       "name": "RT-BE82U",
       "slug": "RT-BE82U",
       "wifi": "be",
-      "status": "expected",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_39447"
+        ]
+      },
       "amazon": "https://link.amazon/B06gXC9Dh"
     },
     {
       "name": "RT-BE86U",
       "slug": "RT-BE86U",
       "wifi": "be",
-      "status": "expected",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "102.7_0"
+        ]
+      },
       "amazon": "https://link.amazon/B0eDQufQa"
     },
     {
@@ -940,6 +1035,9 @@
           "102_39396"
         ],
         "merlin": [
+          "102.5_0",
+          "102.7_0",
+          "102.8_2",
           "102.9_0"
         ]
       },
@@ -959,7 +1057,13 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
+          "102_37563",
+          "102_38961",
+          "102_39063",
           "102_40311"
+        ],
+        "merlin": [
+          "102.9_0"
         ]
       },
       "amazon": "https://link.amazon/B0cBuJuWO"
@@ -1073,6 +1177,12 @@
       "amazon": "https://link.amazon/B0cCbF45w"
     },
     {
+      "name": "TUF-BE3600 V2",
+      "slug": "TUF-BE3600V2",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
       "name": "TUF-BE6500",
       "slug": "TUF-BE6500",
       "wifi": "be",
@@ -1101,6 +1211,11 @@
       "slug": "ZenWiFiBD4",
       "wifi": "be",
       "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_58396"
+        ]
+      },
       "amazon": "https://link.amazon/B0fII76aM"
     },
     {
@@ -1125,11 +1240,23 @@
       "amazon": "https://link.amazon/B087I93XG"
     },
     {
+      "name": "ZenWiFi BE5000 Pro",
+      "slug": "ZenWiFiBE5000Pro",
+      "wifi": "be",
+      "status": "expected"
+    },
+    {
       "name": "ZenWiFi BN12",
       "slug": "ZenWiFiBN12",
       "wifi": "bn",
       "status": "expected",
       "amazon": "https://link.amazon/B01e3QH3b"
+    },
+    {
+      "name": "ZenWiFi BN12X",
+      "slug": "ZenWiFiBN12X",
+      "wifi": "bn",
+      "status": "expected"
     },
     {
       "name": "ZenWiFi BQ16",
@@ -1176,6 +1303,12 @@
       "wifi": "be",
       "status": "expected",
       "amazon": "https://link.amazon/B06IMYxFo"
+    },
+    {
+      "name": "ZenWiFi BT8P",
+      "slug": "ZenWiFiBT8P",
+      "wifi": "be",
+      "status": "expected"
     },
     {
       "name": "ZenWiFi BT10",
@@ -1235,10 +1368,17 @@
       "firmware": {
         "stock": [
           "388_22127",
+          "102_35186",
           "102_35254"
         ]
       },
       "amazon": "https://link.amazon/B07ukVn9q"
+    },
+    {
+      "name": "ZenWiFi XC5",
+      "slug": "ZenWiFiAXHybrid(XC5)",
+      "wifi": "ax",
+      "status": "expected"
     },
     {
       "name": "ZenWiFi XD4",
@@ -1264,6 +1404,12 @@
         ]
       },
       "amazon": "https://link.amazon/B08V86Qv6"
+    },
+    {
+      "name": "ZenWiFi XD4 Pro",
+      "slug": "ZenWiFiXD4Pro",
+      "wifi": "ax",
+      "status": "confirmed"
     },
     {
       "name": "ZenWiFi XD4S",
@@ -1303,7 +1449,8 @@
       "status": "confirmed",
       "firmware": {
         "stock": [
-          "388_21380"
+          "388_21380",
+          "388_23813"
         ]
       },
       "amazon": "https://link.amazon/B0gfTQHFK"
