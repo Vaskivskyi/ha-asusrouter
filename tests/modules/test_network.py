@@ -31,7 +31,7 @@ DESCRIPTIONS: dict[str, AREntityDescription] = {
     for description in (*BINARY_SENSORS, *SWITCHES)
 }
 BACKHAUL_SENSOR = DESCRIPTIONS["backhaul_network"]
-(SWITCH,) = SWITCHES
+SWITCH, HIDDEN = SWITCHES
 
 SDN_HANDLE = ARNetworkHandle(
     backend=ARNetworkBackend.SDN, sdn_idx=3, ap_prefix="apm", ap_idx=2
@@ -128,7 +128,7 @@ def test_unique_id(key: Any, unique_id_name: str, name: str) -> None:
     assert SWITCH.placeholders_fn(key) == {"name": name}
 
 
-@pytest.mark.parametrize("description", [BACKHAUL_SENSOR, SWITCH])
+@pytest.mark.parametrize("description", [BACKHAUL_SENSOR, SWITCH, HIDDEN])
 def test_description(description: AREntityDescription) -> None:
     """Test that every network entity is disabled and served by its device."""
 
@@ -137,7 +137,7 @@ def test_description(description: AREntityDescription) -> None:
 
 
 @pytest.mark.parametrize("serves_itself", [True, False])
-@pytest.mark.parametrize("description", [BACKHAUL_SENSOR, SWITCH])
+@pytest.mark.parametrize("description", [BACKHAUL_SENSOR, SWITCH, HIDDEN])
 def test_supported(
     description: AREntityDescription, serves_itself: bool
 ) -> None:
@@ -153,8 +153,9 @@ def test_categories() -> None:
     """Test that the switches configure and the backhaul is diagnostic."""
 
     assert BACKHAUL_SENSOR.entity_category is EntityCategory.DIAGNOSTIC
-    assert SWITCH.entity_category is EntityCategory.CONFIG
-    assert SWITCH.remove_missing is True
+    for switch in (SWITCH, HIDDEN):
+        assert switch.entity_category is EntityCategory.CONFIG
+        assert switch.remove_missing is True
 
 
 @pytest.mark.parametrize(
@@ -225,6 +226,7 @@ def test_switch(state: bool) -> None:
     assert isinstance(action, ARNetworkAction)
     assert action.handle is GUEST_HANDLE
     assert action.state is state
+    assert action.hidden is None
 
 
 def test_name_missing() -> None:
@@ -286,3 +288,61 @@ def test_attributes_unknown() -> None:
     assert attributes["mac_filter_mode"] is None
     assert attributes["schedule_mode"] is None
     assert attributes["type"] is None
+
+
+@pytest.mark.parametrize(
+    ("key", "unique_id_name", "name"),
+    [
+        (_sdn(1), "Network SDN 1 hidden", "SDN 1"),
+        (_legacy(0, 1), "Network 0.1 hidden", "0.1"),
+        # The legacy main network of a band has no slot
+        (_legacy(1), "Network 1 hidden", "1"),
+    ],
+)
+def test_hidden_unique_id(key: Any, unique_id_name: str, name: str) -> None:
+    """Test that every hidden switch keeps the unique_id of its network."""
+
+    assert HIDDEN.unique_id_fn is not None
+    assert HIDDEN.placeholders_fn is not None
+    assert HIDDEN.unique_id_fn(key) == unique_id_name
+    assert HIDDEN.placeholders_fn(key) == {"name": name}
+
+
+@pytest.mark.parametrize(
+    ("data", "keys"),
+    [
+        # The legacy main network hides its SSID too, unlike the backhaul
+        (DATA, {SDN_KEY, GUEST_KEY, MAIN_HANDLE.key}),
+        ({ARNetworkType.CUSTOMIZED: {_sdn(None): SDN}}, set()),
+        (None, set()),
+    ],
+)
+def test_hidden_keys(data: Any, keys: set[Any]) -> None:
+    """Test which networks get a hidden switch."""
+
+    assert HIDDEN.keys_fn is not None
+    assert set(HIDDEN.keys_fn(data)) == keys
+    assert HIDDEN.item_fn is not None
+    for key in keys:
+        assert HIDDEN.item_fn(data, key) is not None
+
+
+@pytest.mark.parametrize("hidden", [True, False])
+def test_hidden(hidden: bool) -> None:
+    """Test that a network reports and hides its SSID by its handle."""
+
+    data = {
+        ARNetworkType.MAINFH: {
+            MAIN_HANDLE.key: {**MAIN, ARNetworkField.HIDDEN: hidden}
+        }
+    }
+    assert HIDDEN.item_fn is not None
+    network = HIDDEN.item_fn(data, MAIN_HANDLE.key)
+
+    assert HIDDEN.value_fn(network) is hidden
+    assert HIDDEN.name_fn is not None
+    assert HIDDEN.name_fn(network) == "Example Main"
+    action = HIDDEN.action_fn(hidden, network)
+    assert action == ARNetworkAction(handle=MAIN_HANDLE, hidden=hidden)
+    assert isinstance(action, ARNetworkAction)
+    assert action.state is None
