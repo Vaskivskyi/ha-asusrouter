@@ -895,6 +895,9 @@
           }
         }
       },
+      "network_hidden": {
+        "name": "Network {name} hidden"
+      },
       "openvpn_client": {
         "name": "OpenVPN client {name}"
       },

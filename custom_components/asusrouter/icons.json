@@ -338,6 +338,12 @@
           "on": "mdi:access-point-network"
         }
       },
+      "network_hidden": {
+        "default": "mdi:eye-outline",
+        "state": {
+          "on": "mdi:eye-off-outline"
+        }
+      },
       "openvpn_client": {
         "default": "mdi:close-network-outline",
         "state": {
