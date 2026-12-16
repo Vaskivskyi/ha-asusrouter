@@ -853,6 +853,9 @@
       "block_internet": {
         "name": "Block Internet"
       },
+      "firewall": {
+        "name": "Firewall"
+      },
       "network": {
         "name": "Network {name}",
         "state_attributes": {

@@ -21,6 +21,7 @@ from . import (
     clock,
     ddns,
     dsl,
+    firewall,
     firmware,
     led,
     monitored,
@@ -69,6 +70,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
 )
 SWITCHES: tuple[ARSwitchDescription, ...] = (
     *aura.SWITCHES,
+    *firewall.SWITCHES,
     *network.SWITCHES,
     *parental_control.SWITCHES,
     *port_forwarding.SWITCHES,
