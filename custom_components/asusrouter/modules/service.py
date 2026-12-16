@@ -27,7 +27,7 @@ def _get_service_button(
         # The buttons are available while the device answers
         source=ARSystemStatusSourceUniversal,
         unique_id_name=unique_id_name,
-        action_fn=lambda: ARServiceAction(service),
+        action_fn=lambda _: ARServiceAction(service),
         device_class=device_class,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=enabled,

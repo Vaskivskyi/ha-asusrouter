@@ -122,8 +122,8 @@ class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
 
     # A button has no state, its source only follows the device
     value_fn: Callable[[Any], Any] = lambda _: None
-    # Builds the action the button runs on the device
-    action_fn: Callable[[], ARAction] | None = None
+    # Builds the action the button runs on the device from its data
+    action_fn: Callable[[Any], ARAction] | None = None
     # Runs in Home Assistant instead of an action on the device
     press_fn: Callable[[HomeAssistant, ARConfigEntry], None] | None = None
 

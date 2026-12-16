@@ -7,13 +7,18 @@ from operator import attrgetter
 from typing import Any
 
 from asusrouter.modules.aimesh import (
+    ARAiMeshAction,
+    ARAiMeshCommand,
+    ARAiMeshFeature,
     ARAiMeshMedium,
     ARAiMeshNode,
+    ARAiMeshRole,
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
 )
 from asusrouter.modules.ports import ARPortSpeed
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.button import ButtonDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.components.update import UpdateDeviceClass
 from homeassistant.const import (
@@ -24,6 +29,7 @@ from homeassistant.const import (
 
 from ..entity import (
     ARBinarySensorDescription,
+    ARButtonDescription,
     AREventDescription,
     ARSensorDescription,
     ARUpdateDescription,
@@ -160,6 +166,35 @@ def _is_online(node: ARAiMeshNode) -> bool:
     return node.online
 
 
+def _can_run(feature: ARAiMeshFeature) -> Callable[[ARAiMeshNode], bool]:
+    """Check whether a node reports it can run a command."""
+
+    return lambda node: (
+        node.role is ARAiMeshRole.NODE and feature in node.features
+    )
+
+
+def _any_can_run(
+    feature: ARAiMeshFeature,
+) -> Callable[[ARAiMeshTopology], bool]:
+    """Check whether any node of the mesh can run a command."""
+
+    can_run = _can_run(feature)
+    return lambda topology: any(map(can_run, topology.nodes.values()))
+
+
+def _for_node(command: ARAiMeshCommand) -> Callable[[Any], ARAiMeshAction]:
+    """Build the action running a command on the node of the data."""
+
+    return lambda node: ARAiMeshAction(command=command, nodes=(node.mac,))
+
+
+def _for_nodes(command: ARAiMeshCommand) -> Callable[[Any], ARAiMeshAction]:
+    """Build the action running a command on every node able to."""
+
+    return lambda _: ARAiMeshAction(command=command)
+
+
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     ARBinarySensorDescription(
         key="connected",
@@ -170,6 +205,54 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
         on_device=False,
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         **_NODE,
+    ),
+)
+
+BUTTONS: tuple[ARButtonDescription, ...] = (
+    ARButtonDescription(
+        key="node_reboot",
+        translation_key="node_reboot",
+        unique_id_name="Reboot node",
+        action_fn=_for_node(ARAiMeshCommand.REBOOT),
+        exists_fn=_can_run(ARAiMeshFeature.MANUAL_REBOOT),
+        available_fn=_is_online,
+        # Never the router: its own reboot is a service button
+        on_device=False,
+        device_class=ButtonDeviceClass.RESTART,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        **_NODE,
+    ),
+    ARButtonDescription(
+        key="node_reconnect",
+        translation_key="node_reconnect",
+        unique_id_name="Reconnect node",
+        action_fn=_for_node(ARAiMeshCommand.RECONNECT),
+        exists_fn=_can_run(ARAiMeshFeature.MANUAL_RECONN),
+        available_fn=_is_online,
+        on_device=False,
+        entity_category=EntityCategory.CONFIG,
+        **_NODE,
+    ),
+    ARButtonDescription(
+        key="reboot_nodes",
+        translation_key="reboot_nodes",
+        unique_id_name="Reboot nodes",
+        action_fn=_for_nodes(ARAiMeshCommand.REBOOT),
+        exists_fn=_any_can_run(ARAiMeshFeature.MANUAL_REBOOT),
+        device_class=ButtonDeviceClass.RESTART,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        **_MESH,
+    ),
+    ARButtonDescription(
+        key="reconnect_nodes",
+        translation_key="reconnect_nodes",
+        unique_id_name="Reconnect nodes",
+        action_fn=_for_nodes(ARAiMeshCommand.RECONNECT),
+        exists_fn=_any_can_run(ARAiMeshFeature.MANUAL_RECONN),
+        entity_category=EntityCategory.CONFIG,
+        **_MESH,
     ),
 )
 

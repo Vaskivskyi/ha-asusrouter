@@ -47,7 +47,7 @@ def test_button(
 
     description = DESCRIPTIONS[key]
     assert description.action_fn is not None
-    action = description.action_fn()
+    action = description.action_fn(None)
 
     assert description.unique_id_name == unique_id_name
     assert isinstance(action, ARServiceAction)

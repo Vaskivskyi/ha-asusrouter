@@ -39,5 +39,5 @@ class ARButton(AREntity, ButtonEntity):
         if description.action_fn is not None:
             # A restart leaves nothing to read back right away
             await self._async_run_action(
-                description.action_fn(), refresh=False
+                description.action_fn(self._device_data), refresh=False
             )
