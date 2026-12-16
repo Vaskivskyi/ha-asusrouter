@@ -54,11 +54,23 @@
       "reboot": {
         "default": "mdi:restart"
       },
+      "rescan_clients": {
+        "default": "mdi:magnify-scan"
+      },
+      "restart_dns": {
+        "default": "mdi:dns"
+      },
       "restart_firewall": {
         "default": "mdi:wall-fire"
       },
       "restart_httpd": {
         "default": "mdi:restart"
+      },
+      "restart_upnp": {
+        "default": "mdi:router-network"
+      },
+      "restart_wan": {
+        "default": "mdi:wan"
       },
       "restart_wired": {
         "default": "mdi:ethernet"

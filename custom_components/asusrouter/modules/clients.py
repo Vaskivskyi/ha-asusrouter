@@ -10,6 +10,7 @@ from asusrouter.modules.clients import (
     ARClient,
     ARClientConnection,
     ARClientsCountSourceUniversal,
+    ARClientsRescanAction,
     ARClientsSourceUniversal,
     summarize_clients,
 )
@@ -87,6 +88,16 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         press_fn=async_clean_up_clients,
         supported_fn=attrgetter("serves_itself"),
         entity_category=EntityCategory.CONFIG,
+    ),
+    ARButtonDescription(
+        key="rescan_clients",
+        translation_key="rescan_clients",
+        source=ARClientsSourceUniversal,
+        unique_id_name="Rescan clients",
+        action_fn=ARClientsRescanAction,
+        supported_fn=attrgetter("serves_itself"),
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
     ),
 )
 

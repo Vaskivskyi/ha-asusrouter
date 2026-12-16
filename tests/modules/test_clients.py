@@ -11,6 +11,7 @@ from asusrouter.modules.clients import (
     ARClientConnection,
     ARClientsCount,
     ARClientsCountSourceUniversal,
+    ARClientsRescanAction,
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
@@ -41,7 +42,7 @@ from custom_components.asusrouter.modules.clients import (
 CLIENT_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:10")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 COUNT = 3
-(CLEAN_UP,) = BUTTONS
+CLEAN_UP, RESCAN = BUTTONS
 NEW, ONLINE, OFFLINE = EVENTS
 CONNECTED, GUEST, LATEST, NODE_CONNECTED, ROUTER_CONNECTED = SENSORS
 SINCE = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
@@ -52,7 +53,17 @@ LATER = datetime(2026, 12, 1, 11, 0, tzinfo=UTC)
 @pytest.mark.parametrize("serves_itself", [True, False])
 @pytest.mark.parametrize(
     "description",
-    [CLEAN_UP, NEW, ONLINE, OFFLINE, CONNECTED, GUEST, LATEST, TRACKER],
+    [
+        CLEAN_UP,
+        RESCAN,
+        NEW,
+        ONLINE,
+        OFFLINE,
+        CONNECTED,
+        GUEST,
+        LATEST,
+        TRACKER,
+    ],
 )
 def test_supported(description: Any, serves_itself: bool) -> None:
     """Test that every client entity is served by its device only."""
@@ -71,6 +82,17 @@ def test_clean_up() -> None:
     assert CLEAN_UP.action_fn is None
     assert CLEAN_UP.entity_category is EntityCategory.CONFIG
     assert CLEAN_UP.data_fn is get_filled
+
+
+def test_rescan() -> None:
+    """Test that the button asks the device to rescan its clients."""
+
+    assert RESCAN.unique_id_name == "Rescan clients"
+    assert RESCAN.source is ARClientsSourceUniversal
+    assert RESCAN.action_fn is ARClientsRescanAction
+    assert RESCAN.press_fn is None
+    assert RESCAN.entity_category is EntityCategory.CONFIG
+    assert RESCAN.entity_registry_enabled_default is False
 
 
 @pytest.mark.parametrize(

@@ -43,11 +43,18 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         device_class=ButtonDeviceClass.RESTART,
     ),
     _get_service_button(
+        "restart_dns", "Restart DNS server", ARService.DNS_RESTART
+    ),
+    _get_service_button(
         "restart_firewall", "Restart firewall", ARService.FIREWALL_RESTART
     ),
     _get_service_button(
         "restart_httpd", "Restart HTTP daemon", ARService.WEBUI_RESTART
     ),
+    _get_service_button(
+        "restart_upnp", "Restart UPnP", ARService.UPNP_RESTART
+    ),
+    _get_service_button("restart_wan", "Restart WAN", ARService.WAN_RESTART),
     _get_service_button(
         "restart_wired",
         "Restart wired",
