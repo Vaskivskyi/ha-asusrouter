@@ -89,7 +89,8 @@ def test_rescan() -> None:
 
     assert RESCAN.unique_id_name == "Rescan clients"
     assert RESCAN.source is ARClientsSourceUniversal
-    assert RESCAN.action_fn is ARClientsRescanAction
+    assert RESCAN.action_fn is not None
+    assert isinstance(RESCAN.action_fn(None), ARClientsRescanAction)
     assert RESCAN.press_fn is None
     assert RESCAN.entity_category is EntityCategory.CONFIG
     assert RESCAN.entity_registry_enabled_default is False

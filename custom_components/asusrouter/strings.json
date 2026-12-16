@@ -257,8 +257,20 @@
       "clean_up_clients": {
         "name": "Clean up clients"
       },
+      "node_reboot": {
+        "name": "Reboot"
+      },
+      "node_reconnect": {
+        "name": "Reconnect"
+      },
       "reboot": {
         "name": "Reboot"
+      },
+      "reboot_nodes": {
+        "name": "Reboot all nodes"
+      },
+      "reconnect_nodes": {
+        "name": "Reconnect all nodes"
       },
       "rescan_clients": {
         "name": "Rescan clients"

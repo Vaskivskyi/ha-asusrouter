@@ -51,8 +51,20 @@
       "clean_up_clients": {
         "default": "mdi:broom"
       },
+      "node_reboot": {
+        "default": "mdi:restart"
+      },
+      "node_reconnect": {
+        "default": "mdi:lan-connect"
+      },
       "reboot": {
         "default": "mdi:restart"
+      },
+      "reboot_nodes": {
+        "default": "mdi:restart"
+      },
+      "reconnect_nodes": {
+        "default": "mdi:lan-connect"
       },
       "rescan_clients": {
         "default": "mdi:magnify-scan"

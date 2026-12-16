@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 
 from custom_components.asusrouter import button
 from custom_components.asusrouter.button import ARButton
@@ -20,15 +20,23 @@ async def test_setup_entry() -> None:
 async def test_press() -> None:
     """Test that pressing runs the action without reading anything back."""
 
-    description = next(button for button in BUTTONS if button.action_fn)
+    action_fn = Mock()
+    description = replace(BUTTONS[0], action_fn=action_fn, press_fn=None)
     entity = ARButton(Mock(), description, MAC)
+    data = Mock()
 
-    with patch.object(ARButton, "_async_run_action", AsyncMock()) as run:
+    with (
+        patch.object(ARButton, "_async_run_action", AsyncMock()) as run,
+        patch.object(
+            ARButton, "_device_data", new_callable=PropertyMock
+        ) as device_data,
+    ):
+        device_data.return_value = data
         await entity.async_press()
 
-    run.assert_awaited_once()
-    assert run.await_args is not None
-    assert run.await_args.kwargs == {"refresh": False}
+    # The action is built from the data of the button
+    action_fn.assert_called_once_with(data)
+    run.assert_awaited_once_with(action_fn.return_value, refresh=False)
 
 
 async def test_press_fn() -> None:

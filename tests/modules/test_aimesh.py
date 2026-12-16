@@ -6,9 +6,13 @@ from typing import Any
 from unittest.mock import Mock
 
 from asusrouter.modules.aimesh import (
+    ARAiMeshAction,
     ARAiMeshBackhaul,
+    ARAiMeshCommand,
+    ARAiMeshFeature,
     ARAiMeshMedium,
     ARAiMeshNode,
+    ARAiMeshRole,
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
 )
@@ -26,6 +30,7 @@ from custom_components.asusrouter.helpers import (
 )
 from custom_components.asusrouter.modules.aimesh import (
     BINARY_SENSORS,
+    BUTTONS,
     EVENTS,
     SENSORS,
     UPDATES,
@@ -91,7 +96,7 @@ def _get_backhaul_node(
 @pytest.mark.parametrize("serves_mesh", [True, False])
 @pytest.mark.parametrize(
     "description",
-    [*BINARY_SENSORS, *EVENTS, *SENSORS, *UPDATES],
+    [*BINARY_SENSORS, *BUTTONS, *EVENTS, *SENSORS, *UPDATES],
     ids=lambda description: description.key,
 )
 def test_supported(description: Any, serves_mesh: bool) -> None:
@@ -459,3 +464,120 @@ def test_get_event_attributes_unset() -> None:
         "name": None,
         "model": "RT-AX88U",
     }
+
+
+BUTTON_DESCRIPTIONS: dict[str, Any] = {
+    description.key: description for description in BUTTONS
+}
+FEATURES = frozenset(
+    {ARAiMeshFeature.MANUAL_REBOOT, ARAiMeshFeature.MANUAL_RECONN}
+)
+CAPABLE = ARAiMeshNode(
+    mac=NODE_MAC, role=ARAiMeshRole.NODE, online=True, features=FEATURES
+)
+
+
+@pytest.mark.parametrize(
+    ("key", "command", "feature", "enabled"),
+    [
+        (
+            "node_reboot",
+            ARAiMeshCommand.REBOOT,
+            ARAiMeshFeature.MANUAL_REBOOT,
+            False,
+        ),
+        (
+            "node_reconnect",
+            ARAiMeshCommand.RECONNECT,
+            ARAiMeshFeature.MANUAL_RECONN,
+            True,
+        ),
+    ],
+)
+def test_node_button(
+    key: str,
+    command: ARAiMeshCommand,
+    feature: ARAiMeshFeature,
+    enabled: bool,
+) -> None:
+    """Test that a node button runs its command on its own node only."""
+
+    description = BUTTON_DESCRIPTIONS[key]
+
+    assert description.action_fn(CAPABLE) == ARAiMeshAction(
+        command=command, nodes=(NODE_MAC,)
+    )
+    # Never on the router, which reboots with its own button
+    assert description.on_device is False
+    assert description.available_fn is _is_online
+    assert description.entity_registry_enabled_default is enabled
+    assert description.node_source(NODE_MAC) is ARAiMeshSourceUniversal
+    assert description.exists_fn(CAPABLE) is True
+    # Only a node reporting the feature gets the button
+    other = FEATURES - {feature}
+    assert (
+        description.exists_fn(
+            ARAiMeshNode(mac=NODE_MAC, role=ARAiMeshRole.NODE, features=other)
+        )
+        is False
+    )
+    assert (
+        description.exists_fn(
+            ARAiMeshNode(
+                mac=ROUTER_MAC, role=ARAiMeshRole.ROUTER, features=FEATURES
+            )
+        )
+        is False
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "command", "feature", "enabled"),
+    [
+        (
+            "reboot_nodes",
+            ARAiMeshCommand.REBOOT,
+            ARAiMeshFeature.MANUAL_REBOOT,
+            False,
+        ),
+        (
+            "reconnect_nodes",
+            ARAiMeshCommand.RECONNECT,
+            ARAiMeshFeature.MANUAL_RECONN,
+            True,
+        ),
+    ],
+)
+def test_mesh_button(
+    key: str,
+    command: ARAiMeshCommand,
+    feature: ARAiMeshFeature,
+    enabled: bool,
+) -> None:
+    """Test that a router button runs its command on every able node."""
+
+    description = BUTTON_DESCRIPTIONS[key]
+    router = ARAiMeshNode(
+        mac=ROUTER_MAC, role=ARAiMeshRole.ROUTER, features=FEATURES
+    )
+    other = ARAiMeshNode(
+        mac=NODE_MAC, role=ARAiMeshRole.NODE, features=FEATURES - {feature}
+    )
+
+    assert description.action_fn(None) == ARAiMeshAction(command=command)
+    assert description.on_device is True
+    assert description.node_source is None
+    assert description.entity_registry_enabled_default is enabled
+    assert (
+        description.exists_fn(
+            ARAiMeshTopology(nodes={ROUTER_MAC: router, NODE_MAC: CAPABLE})
+        )
+        is True
+    )
+    # The router alone never makes the button
+    assert (
+        description.exists_fn(
+            ARAiMeshTopology(nodes={ROUTER_MAC: router, NODE_MAC: other})
+        )
+        is False
+    )
