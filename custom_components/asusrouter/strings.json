@@ -260,11 +260,23 @@
       "reboot": {
         "name": "Reboot"
       },
+      "rescan_clients": {
+        "name": "Rescan clients"
+      },
+      "restart_dns": {
+        "name": "Restart DNS server"
+      },
       "restart_firewall": {
         "name": "Restart firewall"
       },
       "restart_httpd": {
         "name": "Restart HTTP daemon"
+      },
+      "restart_upnp": {
+        "name": "Restart UPnP"
+      },
+      "restart_wan": {
+        "name": "Restart WAN"
       },
       "restart_wired": {
         "name": "Restart wired"

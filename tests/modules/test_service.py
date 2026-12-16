@@ -16,6 +16,7 @@ DESCRIPTIONS = {description.key: description for description in BUTTONS}
     ("key", "unique_id_name", "service", "enabled"),
     [
         ("reboot", "Reboot", ARService.REBOOT, True),
+        ("restart_dns", "Restart DNS server", ARService.DNS_RESTART, False),
         (
             "restart_firewall",
             "Restart firewall",
@@ -28,6 +29,8 @@ DESCRIPTIONS = {description.key: description for description in BUTTONS}
             ARService.WEBUI_RESTART,
             False,
         ),
+        ("restart_upnp", "Restart UPnP", ARService.UPNP_RESTART, False),
+        ("restart_wan", "Restart WAN", ARService.WAN_RESTART, False),
         ("restart_wired", "Restart wired", ARService.NETWORK_RESTART, True),
         (
             "restart_wireless",
