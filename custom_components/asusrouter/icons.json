@@ -362,6 +362,12 @@
           "on": "mdi:lan-connect"
         }
       },
+      "wan_enable": {
+        "default": "mdi:wan"
+      },
+      "wan_enable_secondary": {
+        "default": "mdi:wan"
+      },
       "wifi_2g1": {
         "default": "mdi:wifi-off",
         "state": {

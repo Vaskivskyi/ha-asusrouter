@@ -13,6 +13,7 @@ from asusrouter.modules.wan import (
     ARDualWan,
     ARDualWanMode,
     ARWan,
+    ARWanAction,
     ARWanAddress,
     ARWanAggregation,
     ARWanAuxState,
@@ -22,10 +23,15 @@ from asusrouter.modules.wan import (
     ARWanUnit,
 )
 from asusrouter.tools.identifiers.ip import IpAddress
+from homeassistant.const import EntityCategory
 import pytest
 
 from custom_components.asusrouter.entity import AREntityDescription
-from custom_components.asusrouter.modules.wan import BINARY_SENSORS, SENSORS
+from custom_components.asusrouter.modules.wan import (
+    BINARY_SENSORS,
+    SENSORS,
+    SWITCHES,
+)
 
 
 def _get_ip(value: str) -> IpAddress:
@@ -335,7 +341,9 @@ def test_reported(key: str, wan: ARWan, expected: bool) -> None:
 
 @pytest.mark.parametrize("is_router", [True, False])
 @pytest.mark.parametrize(
-    "description", [*BINARY_SENSORS, *SENSORS], ids=lambda item: item.key
+    "description",
+    [*BINARY_SENSORS, *SENSORS, *SWITCHES],
+    ids=lambda item: item.key,
 )
 def test_supported(
     description: AREntityDescription, *, is_router: bool
@@ -344,3 +352,36 @@ def test_supported(
 
     assert description.supported_fn is not None
     assert description.supported_fn(Mock(is_router=is_router)) is is_router
+
+
+@pytest.mark.parametrize(
+    ("index", "key", "unique_id_name"),
+    [
+        (0, "wan_enable", "WAN enable"),
+        (1, "wan_enable_secondary", "WAN enable (Secondary)"),
+    ],
+)
+@pytest.mark.parametrize("state", [True, False])
+def test_switch(
+    index: int, key: str, unique_id_name: str, state: bool
+) -> None:
+    """Test that a unit switch reads and toggles its own unit, disabled."""
+
+    description = SWITCHES[index]
+    wan = ARWan(units={index: ARWanUnit(index=index, enable=state)})
+
+    assert description.key == key
+    assert description.translation_key == key
+    assert description.unique_id_name == unique_id_name
+    assert description.source is ARWanSourceUniversal
+    assert description.entity_category is EntityCategory.CONFIG
+    assert description.entity_registry_enabled_default is False
+    assert description.data_fn is not None
+    assert description.data_fn(wan) is wan
+    assert description.value_fn(wan) is state
+    assert description.action_fn(not state, wan) == ARWanAction(
+        unit=index, state=not state
+    )
+    assert description.available_fn is not None
+    assert description.available_fn(wan) is True
+    assert description.available_fn(ARWan()) is False

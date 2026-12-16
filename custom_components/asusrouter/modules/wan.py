@@ -9,6 +9,7 @@ from asusrouter.modules.common.connection import ARConnectionMethod
 from asusrouter.modules.wan import (
     ARDualWanMode,
     ARWan,
+    ARWanAction,
     ARWanAddress,
     ARWanSourceUniversal,
     ARWanUnit,
@@ -16,7 +17,11 @@ from asusrouter.modules.wan import (
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 
-from ..entity import ARBinarySensorDescription, ARSensorDescription
+from ..entity import (
+    ARBinarySensorDescription,
+    ARSensorDescription,
+    ARSwitchDescription,
+)
 from ..helpers import to_option, to_str, to_value
 
 # Index of the unit, its key and its unique_id label
@@ -36,6 +41,11 @@ _WAN: dict[str, Any] = {
     "entity_category": EntityCategory.DIAGNOSTIC,
     # Only a router has a WAN connection of its own
     "supported_fn": attrgetter("is_router"),
+}
+# The WAN switches change the device, so they are configuration
+_WAN_CONFIG: dict[str, Any] = {
+    **_WAN,
+    "entity_category": EntityCategory.CONFIG,
 }
 
 
@@ -170,4 +180,25 @@ SENSORS: tuple[ARSensorDescription, ...] = tuple(
     _get_address_sensor(*unit, extra=extra)
     for extra in (False, True)
     for unit in _UNITS
+)
+
+
+def _get_unit_switch(index: int, key: str, label: str) -> ARSwitchDescription:
+    """Get the description of the switch of a WAN unit."""
+
+    return ARSwitchDescription(
+        key=f"wan_enable{key}",
+        translation_key=f"wan_enable{key}",
+        unique_id_name=f"WAN enable{label}",
+        value_fn=lambda wan: wan.units[index].enable,
+        action_fn=lambda state, _: ARWanAction(unit=index, state=state),
+        available_fn=lambda wan: index in wan.units,
+        # Turning a WAN off cuts the internet, also for remote access to HA
+        entity_registry_enabled_default=False,
+        **_WAN_CONFIG,
+    )
+
+
+SWITCHES: tuple[ARSwitchDescription, ...] = tuple(
+    _get_unit_switch(*unit) for unit in _UNITS
 )
