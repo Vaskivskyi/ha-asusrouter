@@ -287,6 +287,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *vpn.SWITCHES,
         *wan.BINARY_SENSORS,
         *wan.SENSORS,
+        *wan.SWITCHES,
     ]
     setup_coordinators.assert_awaited_once_with(
         hass,

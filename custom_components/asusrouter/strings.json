@@ -904,6 +904,12 @@
       "parental_control": {
         "name": "Parental control"
       },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Secondary WAN"
+      },
       "wifi_2g1": {
         "name": "Wireless 2.4 GHz",
         "state_attributes": {
