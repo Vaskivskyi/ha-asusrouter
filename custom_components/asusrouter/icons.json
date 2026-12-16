@@ -326,6 +326,12 @@
           "on": "mdi:lock-outline"
         }
       },
+      "firewall": {
+        "default": "mdi:shield-off-outline",
+        "state": {
+          "on": "mdi:wall-fire"
+        }
+      },
       "network": {
         "default": "mdi:access-point-network-off",
         "state": {
