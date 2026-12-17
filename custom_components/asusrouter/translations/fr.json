@@ -6,15 +6,15 @@
         "title": "Emplacement de l'appareil",
         "description": "Comment retrouver votre appareil",
         "data": {
-          "host": "Nom d'hôte / Addresse IP "
+          "host": "Nom d'hôte / Adresse IP"
         }
       },
       "credentials": {
         "title": "Identifiants",
-        "description": "Les même que sur l'interface de gestion du routeur",
+        "description": "Les mêmes que pour l'interface web de l'appareil",
         "data": {
           "username": "Nom d'utilisateur",
-          "password": "Mot de pass",
+          "password": "Mot de passe",
           "port": "Port (0 pour utiliser la valeur par défaut)",
           "ssl": "Utiliser une connexion SSL"
         }
@@ -24,46 +24,1079 @@
         "description": "L'appareil `{host}` a refusé les identifiants enregistrés",
         "data": {
           "username": "Nom d'utilisateur",
-          "password": "Mot de pass"
+          "password": "Mot de passe"
         }
       },
       "reconfigure": {
         "title": "Paramètres de connexion",
         "description": "Modifiez la façon dont Home Assistant accède à votre appareil",
         "data": {
-          "host": "Nom d'hôte / Addresse IP ",
+          "host": "Nom d'hôte / Adresse IP",
           "username": "Nom d'utilisateur",
-          "password": "Mot de pass",
+          "password": "Mot de passe",
           "port": "Port (0 pour utiliser la valeur par défaut)",
           "ssl": "Utiliser une connexion SSL"
         }
       }
     },
     "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
+      "access_error": "Erreur d'accès. Consultez le journal pour plus de détails",
       "cannot_resolve": "Impossible de résoudre le nom d'hôte. Essayez avec l'adresse IP",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
+      "connection_error": "Erreur de connexion. Consultez le journal pour plus de détails",
       "error": "Échec de connexion",
-      "login_blocked": "La connexion est bloquée par le routeur. Veuillez patienter",
-      "timeout": "[NT] Timeout error",
+      "login_blocked": "La connexion est bloquée par l'appareil. Veuillez patienter",
+      "no_identifier": "L'appareil ne signale ni numéro de série ni adresse MAC",
+      "timeout": "Délai d'attente dépassé",
       "unknown": "Erreur inconnue",
       "wrong_credentials": "Identifiants erronés"
     },
     "abort": {
-      "already_configured": "[NT] Device is already configured",
+      "already_configured": "L'appareil est déjà configuré",
       "reauth_successful": "La réauthentification a réussi",
       "reconfigure_successful": "La reconfiguration a réussi",
       "unique_id_mismatch": "Il s'agit d'un autre appareil. Opération annulée"
     }
   },
+  "config_subentries": {
+    "client": {
+      "entry_type": "Client surveillé",
+      "initiate_flow": {
+        "user": "Ajouter un client surveillé"
+      },
+      "step": {
+        "user": {
+          "title": "Client surveillé",
+          "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
+          "data": {
+            "macs": "Clients",
+            "name": "Nom"
+          },
+          "data_description": {
+            "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
+          }
+        },
+        "reconfigure": {
+          "title": "Client surveillé",
+          "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
+          "data": {
+            "macs": "Clients",
+            "name": "Nom"
+          },
+          "data_description": {
+            "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Adresse MAC non valide",
+        "mac_monitored": "Une adresse MAC appartient déjà à un autre client surveillé",
+        "no_macs": "Ajoutez au moins une adresse MAC"
+      },
+      "abort": {
+        "reconfigure_successful": "Le client surveillé a été mis à jour"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "Serveur OpenVPN"
+    },
+    "port_forwarding": {
+      "name": "Redirection de ports"
+    },
+    "wireguard_server": {
+      "name": "Serveur WireGuard"
+    }
+  },
   "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Réseau backhaul",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Isolation AP"
+          },
+          "bands": {
+            "name": "Bandes"
+          },
+          "hidden": {
+            "name": "Masqué"
+          },
+          "lan_access": {
+            "name": "Accès LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Mode de filtrage MAC",
+            "state": {
+              "allow": "Autoriser",
+              "deny": "Refuser",
+              "disabled": "Désactivé"
+            }
+          },
+          "schedule_mode": {
+            "name": "Mode de planification",
+            "state": {
+              "disabled": "Désactivé",
+              "one_time": "Une fois",
+              "scheduled": "Planifié"
+            }
+          },
+          "type": {
+            "name": "Type"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "connected": {
+        "name": "Connecté"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Activé"
+          },
+          "hostname": {
+            "name": "Nom d'hôte"
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "old_name": {
+            "name": "Ancien nom d'hôte"
+          },
+          "replace_status": {
+            "name": "État du remplacement"
+          },
+          "server": {
+            "name": "Serveur"
+          },
+          "status": {
+            "name": "Statut"
+          },
+          "updated": {
+            "name": "Mis à jour"
+          }
+        }
+      },
+      "dual_wan": {
+        "name": "Double WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Mode",
+            "state": {
+              "failover": "Basculement",
+              "fallback": "Retour",
+              "load_balance": "Répartition de charge"
+            }
+          },
+          "priority": {
+            "name": "Priorité"
+          }
+        }
+      },
+      "internet": {
+        "name": "Internet",
+        "state_attributes": {
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "wan_unit": {
+            "name": "Unité WAN"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Liaison"
+          },
+          "primary": {
+            "name": "Principal"
+          },
+          "protocol": {
+            "name": "Protocole"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "Agrégation WAN",
+        "state_attributes": {
+          "ports": {
+            "name": "Ports"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "WAN secondaire",
+        "state_attributes": {
+          "link": {
+            "name": "Liaison"
+          },
+          "primary": {
+            "name": "Principal"
+          },
+          "protocol": {
+            "name": "Protocole"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Vérifier l'IP publique"
+      },
+      "clean_up_clients": {
+        "name": "Nettoyer les clients"
+      },
+      "node_reboot": {
+        "name": "Redémarrer"
+      },
+      "node_reconnect": {
+        "name": "Reconnecter"
+      },
+      "reboot": {
+        "name": "Redémarrer"
+      },
+      "reboot_nodes": {
+        "name": "Redémarrer tous les nœuds"
+      },
+      "reconnect_nodes": {
+        "name": "Reconnecter tous les nœuds"
+      },
+      "rescan_clients": {
+        "name": "Réanalyser les clients"
+      },
+      "restart_dns": {
+        "name": "Redémarrer le serveur DNS"
+      },
+      "restart_firewall": {
+        "name": "Redémarrer le pare-feu"
+      },
+      "restart_httpd": {
+        "name": "Redémarrer le serveur HTTP"
+      },
+      "restart_upnp": {
+        "name": "Redémarrer UPnP"
+      },
+      "restart_wan": {
+        "name": "Redémarrer le WAN"
+      },
+      "restart_wired": {
+        "name": "Redémarrer le réseau filaire"
+      },
+      "restart_wireless": {
+        "name": "Redémarrer le réseau sans fil"
+      },
+      "wan_reconnect": {
+        "name": "Reconnecter le WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Reconnecter le WAN secondaire"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Client connecté",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connecté depuis"
+          },
+          "connection_type": {
+            "name": "Type de connexion"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Connecté"
+            }
+          },
+          "guest": {
+            "name": "Invité"
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "name": {
+            "name": "Nom"
+          },
+          "node": {
+            "name": "Nœud"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Client déconnecté",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connecté depuis"
+          },
+          "connection_type": {
+            "name": "Type de connexion"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Déconnecté"
+            }
+          },
+          "guest": {
+            "name": "Invité"
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "name": {
+            "name": "Nom"
+          },
+          "node": {
+            "name": "Nœud"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Nouveau client",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connecté depuis"
+          },
+          "connection_type": {
+            "name": "Type de connexion"
+          },
+          "event_type": {
+            "state": {
+              "new": "Nouveau"
+            }
+          },
+          "guest": {
+            "name": "Invité"
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "name": {
+            "name": "Nom"
+          },
+          "node": {
+            "name": "Nœud"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Nouveau nœud AiMesh",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Nouveau"
+            }
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "model": {
+            "name": "Modèle"
+          },
+          "name": {
+            "name": "Nom"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "Nœud AiMesh connecté",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Connecté"
+            }
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "model": {
+            "name": "Modèle"
+          },
+          "name": {
+            "name": "Nom"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "Nœud AiMesh déconnecté",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Déconnecté"
+            }
+          },
+          "ip_address": {
+            "name": "Adresse IP"
+          },
+          "mac": {
+            "name": "Adresse MAC"
+          },
+          "model": {
+            "name": "Modèle"
+          },
+          "name": {
+            "name": "Nom"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Clignotement",
+              "breathing": "Respiration",
+              "color_cycle": "Cycle de couleurs",
+              "comet": "Comète",
+              "custom": "Personnalisé",
+              "event": "Événement",
+              "evolution": "Évolution",
+              "flash": "Flash",
+              "gradient": "Dégradé",
+              "marquee": "Défilement",
+              "rainbow": "Arc-en-ciel",
+              "starry_night": "Nuit étoilée",
+              "static": "Statique",
+              "strobing": "Stroboscope",
+              "wave": "Vague",
+              "yoyo": "Yo-yo"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Zone Aura {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Clignotement",
+              "breathing": "Respiration",
+              "color_cycle": "Cycle de couleurs",
+              "comet": "Comète",
+              "custom": "Personnalisé",
+              "event": "Événement",
+              "evolution": "Évolution",
+              "flash": "Flash",
+              "gradient": "Dégradé",
+              "marquee": "Défilement",
+              "rainbow": "Arc-en-ciel",
+              "starry_night": "Nuit étoilée",
+              "static": "Statique",
+              "strobing": "Stroboscope",
+              "wave": "Vague",
+              "yoyo": "Yo-yo"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Contrôle parental",
+        "state": {
+          "block": "Bloquer",
+          "off": "Désactivé",
+          "schedule": "Planning"
+        }
+      }
+    },
     "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Backhaul",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "CPL",
+          "wired": "Filaire",
+          "wireless_2g1": "Sans fil 2.4 GHz",
+          "wireless_2g2": "Sans fil 2.4 GHz-2",
+          "wireless_5g1": "Sans fil 5 GHz",
+          "wireless_5g2": "Sans fil 5 GHz-2",
+          "wireless_6g1": "Sans fil 6 GHz",
+          "wireless_6g2": "Sans fil 6 GHz-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Nœud parent"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Débit de liaison du backhaul",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "RSSI du backhaul"
+      },
+      "boot_time": {
+        "name": "Heure de démarrage"
+      },
+      "connected_devices": {
+        "name": "Appareils connectés"
+      },
       "cpu": {
         "name": "CPU"
       },
+      "dsl_datarate_down": {
+        "name": "Débit descendant DSL"
+      },
+      "dsl_datarate_up": {
+        "name": "Débit montant DSL"
+      },
+      "guest_connected_devices": {
+        "name": "Appareils invités connectés"
+      },
+      "ip_address": {
+        "name": "Adresse IP"
+      },
+      "latest_connected": {
+        "name": "Dernière connexion"
+      },
+      "load_average_1": {
+        "name": "Charge moyenne (1 min)"
+      },
+      "load_average_15": {
+        "name": "Charge moyenne (15 min)"
+      },
+      "load_average_5": {
+        "name": "Charge moyenne (5 min)"
+      },
+      "monitored_connected_since": {
+        "name": "Connecté depuis"
+      },
+      "monitored_connection": {
+        "name": "Connexion",
+        "state": {
+          "wired": "Filaire",
+          "wireless_2g1": "Sans fil 2.4 GHz",
+          "wireless_2g2": "Sans fil 2.4 GHz-2",
+          "wireless_5g1": "Sans fil 5 GHz",
+          "wireless_5g2": "Sans fil 5 GHz-2",
+          "wireless_6g1": "Sans fil 6 GHz",
+          "wireless_6g2": "Sans fil 6 GHz-2"
+        }
+      },
+      "monitored_internet_access": {
+        "name": "Accès à Internet",
+        "state": {
+          "allow": "Autorisé",
+          "block": "Bloqué",
+          "schedule": "Planifié"
+        }
+      },
+      "monitored_network": {
+        "name": "Réseau",
+        "state_attributes": {
+          "guest": {
+            "name": "Invité"
+          },
+          "sdn": {
+            "name": "Type de réseau"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Nœud"
+      },
+      "monitored_rx_rate": {
+        "name": "Débit de liaison descendant"
+      },
+      "monitored_signal": {
+        "name": "Signal"
+      },
+      "monitored_tx_rate": {
+        "name": "Débit de liaison montant"
+      },
+      "openvpn_client_state": {
+        "name": "État du client OpenVPN {name}",
+        "state": {
+          "connected": "Connecté",
+          "connecting": "Connexion en cours",
+          "disconnected": "Déconnecté",
+          "error": "Erreur"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Connecté depuis"
+          },
+          "state_reason": {
+            "name": "Raison de l'état"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "Adresse {name}"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "Adresse distante {name}"
+      },
+      "openvpn_server_state": {
+        "name": "État {unit}",
+        "state": {
+          "connected": "Connecté",
+          "connecting": "Connexion en cours",
+          "disconnected": "Déconnecté",
+          "error": "Erreur"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Code d'erreur"
+          }
+        }
+      },
+      "port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Capacités"
+          },
+          "max_rate": {
+            "name": "Débit maximal"
+          },
+          "role": {
+            "name": "Rôle",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "CPL",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
       "ram": {
         "name": "RAM"
+      },
+      "temperature_cpu": {
+        "name": "Température CPU"
+      },
+      "temperature_radio_2g1": {
+        "name": "Température 2.4 GHz"
+      },
+      "temperature_radio_2g2": {
+        "name": "Température 2.4 GHz-2"
+      },
+      "temperature_radio_5g1": {
+        "name": "Température 5 GHz"
+      },
+      "temperature_radio_5g2": {
+        "name": "Température 5 GHz-2"
+      },
+      "temperature_radio_6g1": {
+        "name": "Température 6 GHz"
+      },
+      "temperature_radio_6g2": {
+        "name": "Température 6 GHz-2"
+      },
+      "total_connected_devices": {
+        "name": "Total des appareils connectés"
+      },
+      "traffic_download": {
+        "name": "Téléchargement {link}"
+      },
+      "traffic_download_speed": {
+        "name": "Vitesse de téléchargement {link}"
+      },
+      "traffic_download_speed_avg": {
+        "name": "Vitesse moyenne de téléchargement {link}"
+      },
+      "traffic_phy_download_speed": {
+        "name": "Débit PHY descendant {link}"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "Débit PHY descendant {link}"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "Débit PHY montant {link}"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "Débit PHY montant {link}"
+      },
+      "traffic_rx_speed": {
+        "name": "Vitesse de téléchargement {link}"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "Vitesse moyenne de téléchargement {link}"
+      },
+      "traffic_tx_speed": {
+        "name": "Vitesse d'envoi {link}"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "Vitesse moyenne d'envoi {link}"
+      },
+      "traffic_upload": {
+        "name": "Envoi {link}"
+      },
+      "traffic_upload_speed": {
+        "name": "Vitesse d'envoi {link}"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "Vitesse moyenne d'envoi {link}"
+      },
+      "uptime": {
+        "name": "Temps de fonctionnement"
+      },
+      "usb_port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Capacités"
+          },
+          "max_rate": {
+            "name": "Débit maximal"
+          },
+          "role": {
+            "name": "Rôle",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "CPL",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Passerelle"
+          },
+          "mask": {
+            "name": "Masque"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "IP WAN supplémentaire",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Passerelle"
+          },
+          "mask": {
+            "name": "Masque"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "IP du WAN secondaire",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Passerelle"
+          },
+          "mask": {
+            "name": "Masque"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "IP supplémentaire du WAN secondaire",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Passerelle"
+          },
+          "mask": {
+            "name": "Masque"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "État du client WireGuard {name}",
+        "state": {
+          "connected": "Connecté",
+          "connecting": "Connexion en cours",
+          "disconnected": "Déconnecté",
+          "error": "Erreur"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Raison de l'état"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "Adresse {name}"
       }
+    },
+    "switch": {
+      "aura_night_mode": {
+        "name": "Mode nuit Aura"
+      },
+      "block_internet": {
+        "name": "Bloquer Internet"
+      },
+      "firewall": {
+        "name": "Pare-feu"
+      },
+      "network": {
+        "name": "Réseau {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Isolation AP"
+          },
+          "bands": {
+            "name": "Bandes"
+          },
+          "hidden": {
+            "name": "Masqué"
+          },
+          "lan_access": {
+            "name": "Accès LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Mode de filtrage MAC",
+            "state": {
+              "allow": "Autoriser",
+              "deny": "Refuser",
+              "disabled": "Désactivé"
+            }
+          },
+          "schedule_mode": {
+            "name": "Mode de planification",
+            "state": {
+              "disabled": "Désactivé",
+              "one_time": "Une fois",
+              "scheduled": "Planifié"
+            }
+          },
+          "type": {
+            "name": "Type"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "network_hidden": {
+        "name": "Réseau {name} masqué"
+      },
+      "openvpn_client": {
+        "name": "Client OpenVPN {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Contrôle parental"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "WAN secondaire"
+      },
+      "wifi_2g1": {
+        "name": "Sans fil 2.4 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Sans fil 2.4 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Sans fil 5 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Sans fil 5 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Sans fil 6 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Sans fil 6 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Canal"
+          },
+          "channel_bandwidth": {
+            "name": "Largeur de canal",
+            "state": {
+              "auto": "Auto"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Code pays"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "Client WireGuard {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "firmware_beta": {
+        "name": "Firmware (bêta)"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "Impossible d'exécuter l'action de {entity}"
+    },
+    "action_not_applied": {
+      "message": "{entity} n'a pas appliqué l'action"
+    },
+    "clients_unread": {
+      "message": "Impossible de nettoyer les clients avant leur lecture"
+    },
+    "monitored_client": {
+      "message": "Supprimez d'abord le client surveillé de cet appareil"
     }
   }
 }
