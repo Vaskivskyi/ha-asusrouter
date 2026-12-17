@@ -40,12 +40,13 @@
       }
     },
     "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
+      "access_error": "Ошибка доступа. Подробности в журнале",
       "cannot_resolve": "Не удается разрешить имя хоста. Попробуйте использовать IP-адрес",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
+      "connection_error": "Ошибка подключения. Подробности в журнале",
       "error": "Не удалось подключиться",
       "login_blocked": "Вход заблокирован устройством. Пожалуйста, подождите",
-      "timeout": "[NT] Timeout error",
+      "no_identifier": "Устройство не сообщает ни серийный номер, ни MAC-адрес",
+      "timeout": "Превышено время ожидания",
       "unknown": "Неизвестная ошибка",
       "wrong_credentials": "Неверные учетные данные"
     },
@@ -56,14 +57,1046 @@
       "unique_id_mismatch": "Это другое устройство. Операция прервана"
     }
   },
+  "config_subentries": {
+    "client": {
+      "entry_type": "Отслеживаемый клиент",
+      "initiate_flow": {
+        "user": "Добавить отслеживаемого клиента"
+      },
+      "step": {
+        "user": {
+          "title": "Отслеживаемый клиент",
+          "description": "Одно устройство со всеми MAC-адресами, с которыми оно подключается",
+          "data": {
+            "macs": "Клиенты",
+            "name": "Имя"
+          },
+          "data_description": {
+            "macs": "Выберите клиентов, о которых сообщает устройство, или введите MAC-адреса",
+            "name": "Оставьте пустым, чтобы использовать имя, которое сообщает устройство"
+          }
+        },
+        "reconfigure": {
+          "title": "Отслеживаемый клиент",
+          "description": "Одно устройство со всеми MAC-адресами, с которыми оно подключается",
+          "data": {
+            "macs": "Клиенты",
+            "name": "Имя"
+          },
+          "data_description": {
+            "macs": "Выберите клиентов, о которых сообщает устройство, или введите MAC-адреса",
+            "name": "Оставьте пустым, чтобы использовать имя, которое сообщает устройство"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Недопустимый MAC-адрес",
+        "mac_monitored": "MAC-адрес уже принадлежит другому отслеживаемому клиенту",
+        "no_macs": "Добавьте хотя бы один MAC-адрес"
+      },
+      "abort": {
+        "reconfigure_successful": "Отслеживаемый клиент обновлен"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "Сервер OpenVPN"
+    },
+    "port_forwarding": {
+      "name": "Переадресация портов"
+    },
+    "wireguard_server": {
+      "name": "Сервер WireGuard"
+    }
+  },
   "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Транзитная сеть",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Изоляция AP"
+          },
+          "bands": {
+            "name": "Диапазоны"
+          },
+          "hidden": {
+            "name": "Скрытая"
+          },
+          "lan_access": {
+            "name": "Доступ к LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Режим фильтра MAC",
+            "state": {
+              "allow": "Разрешить",
+              "deny": "Запретить",
+              "disabled": "Отключено"
+            }
+          },
+          "schedule_mode": {
+            "name": "Режим расписания",
+            "state": {
+              "disabled": "Отключено",
+              "one_time": "Однократно",
+              "scheduled": "По расписанию"
+            }
+          },
+          "type": {
+            "name": "Тип"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "connected": {
+        "name": "Подключено"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Включено"
+          },
+          "hostname": {
+            "name": "Имя хоста"
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "old_name": {
+            "name": "Предыдущее имя хоста"
+          },
+          "replace_status": {
+            "name": "Состояние замены"
+          },
+          "server": {
+            "name": "Сервер"
+          },
+          "status": {
+            "name": "Состояние"
+          },
+          "updated": {
+            "name": "Обновлено"
+          }
+        }
+      },
+      "dual_wan": {
+        "name": "Двойной WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Режим",
+            "state": {
+              "failover": "Резервирование",
+              "fallback": "Возврат",
+              "load_balance": "Балансировка нагрузки"
+            }
+          },
+          "priority": {
+            "name": "Приоритет"
+          }
+        }
+      },
+      "internet": {
+        "name": "Интернет",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "wan_unit": {
+            "name": "Номер WAN"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Соединение"
+          },
+          "primary": {
+            "name": "Основной"
+          },
+          "protocol": {
+            "name": "Протокол"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "Агрегация WAN",
+        "state_attributes": {
+          "ports": {
+            "name": "Порты"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "Резервный WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Соединение"
+          },
+          "primary": {
+            "name": "Основной"
+          },
+          "protocol": {
+            "name": "Протокол"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Проверить публичный IP-адрес"
+      },
+      "clean_up_clients": {
+        "name": "Очистить клиентов"
+      },
+      "node_reboot": {
+        "name": "Перезагрузить"
+      },
+      "node_reconnect": {
+        "name": "Переподключить"
+      },
+      "reboot": {
+        "name": "Перезагрузить"
+      },
+      "reboot_nodes": {
+        "name": "Перезагрузить все узлы"
+      },
+      "reconnect_nodes": {
+        "name": "Переподключить все узлы"
+      },
+      "rescan_clients": {
+        "name": "Пересканировать клиентов"
+      },
+      "restart_dns": {
+        "name": "Перезапустить DNS-сервер"
+      },
+      "restart_firewall": {
+        "name": "Перезапустить брандмауэр"
+      },
+      "restart_httpd": {
+        "name": "Перезапустить HTTP-сервер"
+      },
+      "restart_upnp": {
+        "name": "Перезапустить UPnP"
+      },
+      "restart_wan": {
+        "name": "Перезапустить WAN"
+      },
+      "restart_wired": {
+        "name": "Перезапустить проводную сеть"
+      },
+      "restart_wireless": {
+        "name": "Перезапустить беспроводную сеть"
+      },
+      "wan_reconnect": {
+        "name": "Переподключить WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Переподключить резервный WAN"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Клиент подключился",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Подключено с"
+          },
+          "connection_type": {
+            "name": "Тип подключения"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Подключено"
+            }
+          },
+          "guest": {
+            "name": "Гостевая"
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "name": {
+            "name": "Имя"
+          },
+          "node": {
+            "name": "Узел"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Клиент отключился",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Подключено с"
+          },
+          "connection_type": {
+            "name": "Тип подключения"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Отключено"
+            }
+          },
+          "guest": {
+            "name": "Гостевая"
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "name": {
+            "name": "Имя"
+          },
+          "node": {
+            "name": "Узел"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Новый клиент",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Подключено с"
+          },
+          "connection_type": {
+            "name": "Тип подключения"
+          },
+          "event_type": {
+            "state": {
+              "new": "Новый"
+            }
+          },
+          "guest": {
+            "name": "Гостевая"
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "name": {
+            "name": "Имя"
+          },
+          "node": {
+            "name": "Узел"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Новый узел AiMesh",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Новый"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Имя"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "Узел AiMesh подключился",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Подключено"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Имя"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "Узел AiMesh отключился",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Отключено"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адрес"
+          },
+          "mac": {
+            "name": "MAC-адрес"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Имя"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Мигание",
+              "breathing": "Дыхание",
+              "color_cycle": "Смена цветов",
+              "comet": "Комета",
+              "custom": "Пользовательский",
+              "event": "Событие",
+              "evolution": "Эволюция",
+              "flash": "Вспышка",
+              "gradient": "Градиент",
+              "marquee": "Бегущий огонь",
+              "rainbow": "Радуга",
+              "starry_night": "Звездная ночь",
+              "static": "Статичный",
+              "strobing": "Стробоскоп",
+              "wave": "Волна",
+              "yoyo": "Йо-йо"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Зона Aura {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Мигание",
+              "breathing": "Дыхание",
+              "color_cycle": "Смена цветов",
+              "comet": "Комета",
+              "custom": "Пользовательский",
+              "event": "Событие",
+              "evolution": "Эволюция",
+              "flash": "Вспышка",
+              "gradient": "Градиент",
+              "marquee": "Бегущий огонь",
+              "rainbow": "Радуга",
+              "starry_night": "Звездная ночь",
+              "static": "Статичный",
+              "strobing": "Стробоскоп",
+              "wave": "Волна",
+              "yoyo": "Йо-йо"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Родительский контроль",
+        "state": {
+          "block": "Блокировать",
+          "off": "Выключено",
+          "schedule": "Расписание"
+        }
+      }
+    },
     "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Всего"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Транзитное соединение",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "Powerline",
+          "wired": "Проводное",
+          "wireless_2g1": "Беспроводная сеть 2.4 ГГц",
+          "wireless_2g2": "Беспроводная сеть 2.4 ГГц-2",
+          "wireless_5g1": "Беспроводная сеть 5 ГГц",
+          "wireless_5g2": "Беспроводная сеть 5 ГГц-2",
+          "wireless_6g1": "Беспроводная сеть 6 ГГц",
+          "wireless_6g2": "Беспроводная сеть 6 ГГц-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Родительский узел"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Скорость транзитного соединения",
+        "state_attributes": {
+          "port": {
+            "name": "Порт"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "RSSI транзитного соединения"
+      },
+      "boot_time": {
+        "name": "Время запуска"
+      },
+      "connected_devices": {
+        "name": "Подключенные устройства"
+      },
       "cpu": {
         "name": "ЦП"
       },
+      "dsl_datarate_down": {
+        "name": "Скорость загрузки DSL"
+      },
+      "dsl_datarate_up": {
+        "name": "Скорость отдачи DSL"
+      },
+      "guest_connected_devices": {
+        "name": "Подключенные гостевые устройства"
+      },
+      "ip_address": {
+        "name": "IP-адрес"
+      },
+      "latest_connected": {
+        "name": "Последнее подключение"
+      },
+      "load_average_1": {
+        "name": "Средняя нагрузка (1 мин)"
+      },
+      "load_average_15": {
+        "name": "Средняя нагрузка (15 мин)"
+      },
+      "load_average_5": {
+        "name": "Средняя нагрузка (5 мин)"
+      },
+      "monitored_connected_since": {
+        "name": "Подключено с"
+      },
+      "monitored_connection": {
+        "name": "Подключение",
+        "state": {
+          "wired": "Проводное",
+          "wireless_2g1": "Беспроводная сеть 2.4 ГГц",
+          "wireless_2g2": "Беспроводная сеть 2.4 ГГц-2",
+          "wireless_5g1": "Беспроводная сеть 5 ГГц",
+          "wireless_5g2": "Беспроводная сеть 5 ГГц-2",
+          "wireless_6g1": "Беспроводная сеть 6 ГГц",
+          "wireless_6g2": "Беспроводная сеть 6 ГГц-2"
+        }
+      },
+      "monitored_internet_access": {
+        "name": "Доступ в интернет",
+        "state": {
+          "allow": "Разрешено",
+          "block": "Заблокировано",
+          "schedule": "Расписание"
+        }
+      },
+      "monitored_network": {
+        "name": "Сеть",
+        "state_attributes": {
+          "guest": {
+            "name": "Гостевая"
+          },
+          "sdn": {
+            "name": "Тип сети"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Узел"
+      },
+      "monitored_rx_rate": {
+        "name": "Скорость соединения (загрузка)"
+      },
+      "monitored_signal": {
+        "name": "Сигнал"
+      },
+      "monitored_tx_rate": {
+        "name": "Скорость соединения (отдача)"
+      },
+      "openvpn_client_state": {
+        "name": "Состояние клиента OpenVPN {name}",
+        "state": {
+          "connected": "Подключено",
+          "connecting": "Подключение",
+          "disconnected": "Отключено",
+          "error": "Ошибка"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Подключено с"
+          },
+          "state_reason": {
+            "name": "Причина состояния"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "Адрес {name}"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "Удаленный адрес {name}"
+      },
+      "openvpn_server_state": {
+        "name": "Состояние {unit}",
+        "state": {
+          "connected": "Подключено",
+          "connecting": "Подключение",
+          "disconnected": "Отключено",
+          "error": "Ошибка"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Код ошибки"
+          }
+        }
+      },
+      "port": {
+        "name": "Порт {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Возможности"
+          },
+          "max_rate": {
+            "name": "Максимальная скорость"
+          },
+          "role": {
+            "name": "Роль",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
       "ram": {
         "name": "ОЗУ"
+      },
+      "temperature_cpu": {
+        "name": "Температура ЦП"
+      },
+      "temperature_radio_2g1": {
+        "name": "Температура 2.4 ГГц"
+      },
+      "temperature_radio_2g2": {
+        "name": "Температура 2.4 ГГц-2"
+      },
+      "temperature_radio_5g1": {
+        "name": "Температура 5 ГГц"
+      },
+      "temperature_radio_5g2": {
+        "name": "Температура 5 ГГц-2"
+      },
+      "temperature_radio_6g1": {
+        "name": "Температура 6 ГГц"
+      },
+      "temperature_radio_6g2": {
+        "name": "Температура 6 ГГц-2"
+      },
+      "total_connected_devices": {
+        "name": "Всего подключенных устройств"
+      },
+      "traffic_download": {
+        "name": "Загрузка {link}"
+      },
+      "traffic_download_speed": {
+        "name": "Скорость загрузки {link}"
+      },
+      "traffic_download_speed_avg": {
+        "name": "Средняя скорость загрузки {link}"
+      },
+      "traffic_phy_download_speed": {
+        "name": "Физическая скорость загрузки {link}"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "Физическая скорость загрузки {link}"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "Физическая скорость отдачи {link}"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "Физическая скорость отдачи {link}"
+      },
+      "traffic_rx_speed": {
+        "name": "Скорость загрузки {link}"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "Средняя скорость загрузки {link}"
+      },
+      "traffic_tx_speed": {
+        "name": "Скорость отдачи {link}"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "Средняя скорость отдачи {link}"
+      },
+      "traffic_upload": {
+        "name": "Отдача {link}"
+      },
+      "traffic_upload_speed": {
+        "name": "Скорость отдачи {link}"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "Средняя скорость отдачи {link}"
+      },
+      "uptime": {
+        "name": "Время работы"
+      },
+      "usb_port": {
+        "name": "Порт {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Возможности"
+          },
+          "max_rate": {
+            "name": "Максимальная скорость"
+          },
+          "role": {
+            "name": "Роль",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "Дополнительный IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "IP резервного WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "Дополнительный IP резервного WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "Состояние клиента WireGuard {name}",
+        "state": {
+          "connected": "Подключено",
+          "connecting": "Подключение",
+          "disconnected": "Отключено",
+          "error": "Ошибка"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Причина состояния"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "Адрес {name}"
       }
+    },
+    "switch": {
+      "aura_night_mode": {
+        "name": "Ночной режим Aura"
+      },
+      "block_internet": {
+        "name": "Блокировать интернет"
+      },
+      "firewall": {
+        "name": "Брандмауэр"
+      },
+      "network": {
+        "name": "Сеть {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Изоляция AP"
+          },
+          "bands": {
+            "name": "Диапазоны"
+          },
+          "hidden": {
+            "name": "Скрытая"
+          },
+          "lan_access": {
+            "name": "Доступ к LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Режим фильтра MAC",
+            "state": {
+              "allow": "Разрешить",
+              "deny": "Запретить",
+              "disabled": "Отключено"
+            }
+          },
+          "schedule_mode": {
+            "name": "Режим расписания",
+            "state": {
+              "disabled": "Отключено",
+              "one_time": "Однократно",
+              "scheduled": "По расписанию"
+            }
+          },
+          "type": {
+            "name": "Тип"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "network_hidden": {
+        "name": "Сеть {name} скрыта"
+      },
+      "openvpn_client": {
+        "name": "Клиент OpenVPN {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Родительский контроль"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Резервный WAN"
+      },
+      "wifi_2g1": {
+        "name": "Беспроводная сеть 2.4 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Беспроводная сеть 2.4 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Беспроводная сеть 5 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Беспроводная сеть 5 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Беспроводная сеть 6 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Беспроводная сеть 6 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина канала",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код страны"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "Клиент WireGuard {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Прошивка"
+      },
+      "firmware_beta": {
+        "name": "Прошивка (бета)"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "Невозможно выполнить действие {entity}"
+    },
+    "action_not_applied": {
+      "message": "Действие для {entity} не применено"
+    },
+    "clients_unread": {
+      "message": "Невозможно очистить клиентов, пока они не прочитаны"
+    },
+    "monitored_client": {
+      "message": "Сначала удалите отслеживаемого клиента этого устройства"
     }
   }
 }

@@ -3,20 +3,20 @@
     "flow_title": "{name}",
     "step": {
       "find": {
-        "title": "Device locatie",
-        "description": "Hoe vind je jou device",
+        "title": "Apparaatlocatie",
+        "description": "Hoe vind je je apparaat",
         "data": {
-          "host": "Hostnaam / IP adres"
+          "host": "Hostnaam / IP-adres"
         }
       },
       "credentials": {
-        "title": "Login gegevens",
-        "description": "Dezelfde als die van je router web paneel",
+        "title": "Inloggegevens",
+        "description": "Dezelfde als voor het webpaneel van het apparaat",
         "data": {
           "username": "Gebruikersnaam",
           "password": "Wachtwoord",
-          "port": "Poort (0 voor standaard waarde)",
-          "ssl": "Gebruik SSL verbinding"
+          "port": "Poort (0 om de standaardwaarde te gebruiken)",
+          "ssl": "SSL-verbinding gebruiken"
         }
       },
       "reauth_confirm": {
@@ -31,39 +31,1072 @@
         "title": "Verbindingsinstellingen",
         "description": "Wijzig hoe Home Assistant je apparaat bereikt",
         "data": {
-          "host": "Hostnaam / IP adres",
+          "host": "Hostnaam / IP-adres",
           "username": "Gebruikersnaam",
           "password": "Wachtwoord",
-          "port": "Poort (0 voor standaard waarde)",
-          "ssl": "Gebruik SSL verbinding"
+          "port": "Poort (0 om de standaardwaarde te gebruiken)",
+          "ssl": "SSL-verbinding gebruiken"
         }
       }
     },
     "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
-      "cannot_resolve": "Kan hostnaam niet herleiden. Probeer met IP adres",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
-      "error": "Problemen met connectie",
-      "login_blocked": "Inloggen is geblokkeerd door device. Wacht aub",
-      "timeout": "[NT] Timeout error",
+      "access_error": "Toegangsfout. Bekijk het log voor details",
+      "cannot_resolve": "Kan hostnaam niet herleiden. Probeer het met het IP-adres",
+      "connection_error": "Verbindingsfout. Bekijk het log voor details",
+      "error": "Verbinden mislukt",
+      "login_blocked": "Inloggen is geblokkeerd door het apparaat. Even geduld",
+      "no_identifier": "Het apparaat meldt geen serienummer en geen MAC-adres",
+      "timeout": "Time-outfout",
       "unknown": "Onbekende fout",
-      "wrong_credentials": "Verkeerde login gegevens"
+      "wrong_credentials": "Onjuiste inloggegevens"
     },
     "abort": {
-      "already_configured": "[NT] Device is already configured",
+      "already_configured": "Apparaat is al geconfigureerd",
       "reauth_successful": "Opnieuw authenticeren is gelukt",
       "reconfigure_successful": "Herconfiguratie is gelukt",
       "unique_id_mismatch": "Dit is een ander apparaat. Bewerking afgebroken"
     }
   },
+  "config_subentries": {
+    "client": {
+      "entry_type": "Gevolgde client",
+      "initiate_flow": {
+        "user": "Gevolgde client toevoegen"
+      },
+      "step": {
+        "user": {
+          "title": "Gevolgde client",
+          "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
+          "data": {
+            "macs": "Clients",
+            "name": "Naam"
+          },
+          "data_description": {
+            "macs": "Kies gemelde clients of typ MAC-adressen",
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
+          }
+        },
+        "reconfigure": {
+          "title": "Gevolgde client",
+          "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
+          "data": {
+            "macs": "Clients",
+            "name": "Naam"
+          },
+          "data_description": {
+            "macs": "Kies gemelde clients of typ MAC-adressen",
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Geen geldig MAC-adres",
+        "mac_monitored": "Een MAC-adres hoort al bij een andere gevolgde client",
+        "no_macs": "Voeg minstens één MAC-adres toe"
+      },
+      "abort": {
+        "reconfigure_successful": "De gevolgde client is bijgewerkt"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "OpenVPN-server"
+    },
+    "port_forwarding": {
+      "name": "Port forwarding"
+    },
+    "wireguard_server": {
+      "name": "WireGuard-server"
+    }
+  },
   "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Backhaul-netwerk",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP-isolatie"
+          },
+          "bands": {
+            "name": "Banden"
+          },
+          "hidden": {
+            "name": "Verborgen"
+          },
+          "lan_access": {
+            "name": "LAN-toegang"
+          },
+          "mac_filter_mode": {
+            "name": "MAC-filtermodus",
+            "state": {
+              "allow": "Toestaan",
+              "deny": "Weigeren",
+              "disabled": "Uitgeschakeld"
+            }
+          },
+          "schedule_mode": {
+            "name": "Schemamodus",
+            "state": {
+              "disabled": "Uitgeschakeld",
+              "one_time": "Eenmalig",
+              "scheduled": "Gepland"
+            }
+          },
+          "type": {
+            "name": "Type"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "connected": {
+        "name": "Verbonden"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Ingeschakeld"
+          },
+          "hostname": {
+            "name": "Hostnaam"
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "old_name": {
+            "name": "Oude hostnaam"
+          },
+          "replace_status": {
+            "name": "Vervangstatus"
+          },
+          "server": {
+            "name": "Server"
+          },
+          "status": {
+            "name": "Status"
+          },
+          "updated": {
+            "name": "Bijgewerkt"
+          }
+        }
+      },
+      "dual_wan": {
+        "name": "Dual WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Modus",
+            "state": {
+              "failover": "Failover",
+              "fallback": "Fallback",
+              "load_balance": "Load balancing"
+            }
+          },
+          "priority": {
+            "name": "Prioriteit"
+          }
+        }
+      },
+      "internet": {
+        "name": "Internet",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "wan_unit": {
+            "name": "WAN-eenheid"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Verbinding"
+          },
+          "primary": {
+            "name": "Primair"
+          },
+          "protocol": {
+            "name": "Protocol"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "WAN-aggregatie",
+        "state_attributes": {
+          "ports": {
+            "name": "Poorten"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "Secundair WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Verbinding"
+          },
+          "primary": {
+            "name": "Primair"
+          },
+          "protocol": {
+            "name": "Protocol"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Openbaar IP controleren"
+      },
+      "clean_up_clients": {
+        "name": "Clients opschonen"
+      },
+      "node_reboot": {
+        "name": "Herstarten"
+      },
+      "node_reconnect": {
+        "name": "Opnieuw verbinden"
+      },
+      "reboot": {
+        "name": "Herstarten"
+      },
+      "reboot_nodes": {
+        "name": "Alle nodes herstarten"
+      },
+      "reconnect_nodes": {
+        "name": "Alle nodes opnieuw verbinden"
+      },
+      "rescan_clients": {
+        "name": "Clients opnieuw scannen"
+      },
+      "restart_dns": {
+        "name": "DNS-server herstarten"
+      },
+      "restart_firewall": {
+        "name": "Firewall herstarten"
+      },
+      "restart_httpd": {
+        "name": "HTTP-daemon herstarten"
+      },
+      "restart_upnp": {
+        "name": "UPnP herstarten"
+      },
+      "restart_wan": {
+        "name": "WAN herstarten"
+      },
+      "restart_wired": {
+        "name": "Bekabeld netwerk herstarten"
+      },
+      "restart_wireless": {
+        "name": "Draadloos netwerk herstarten"
+      },
+      "wan_reconnect": {
+        "name": "WAN opnieuw verbinden"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Secundair WAN opnieuw verbinden"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Client verbonden",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Verbonden sinds"
+          },
+          "connection_type": {
+            "name": "Verbindingstype"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Verbonden"
+            }
+          },
+          "guest": {
+            "name": "Gast"
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "name": {
+            "name": "Naam"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Verbinding client verbroken",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Verbonden sinds"
+          },
+          "connection_type": {
+            "name": "Verbindingstype"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Verbroken"
+            }
+          },
+          "guest": {
+            "name": "Gast"
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "name": {
+            "name": "Naam"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Nieuwe client",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Verbonden sinds"
+          },
+          "connection_type": {
+            "name": "Verbindingstype"
+          },
+          "event_type": {
+            "state": {
+              "new": "Nieuw"
+            }
+          },
+          "guest": {
+            "name": "Gast"
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "name": {
+            "name": "Naam"
+          },
+          "node": {
+            "name": "Node"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Nieuwe AiMesh-node",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Nieuw"
+            }
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Naam"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "AiMesh-node verbonden",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Verbonden"
+            }
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Naam"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "Verbinding AiMesh-node verbroken",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Verbroken"
+            }
+          },
+          "ip_address": {
+            "name": "IP-adres"
+          },
+          "mac": {
+            "name": "MAC-adres"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Naam"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Knipperen",
+              "breathing": "Ademen",
+              "color_cycle": "Kleurwisseling",
+              "comet": "Komeet",
+              "custom": "Aangepast",
+              "event": "Gebeurtenis",
+              "evolution": "Evolutie",
+              "flash": "Flits",
+              "gradient": "Kleurverloop",
+              "marquee": "Lichtkrant",
+              "rainbow": "Regenboog",
+              "starry_night": "Sterrennacht",
+              "static": "Statisch",
+              "strobing": "Stroboscoop",
+              "wave": "Golf",
+              "yoyo": "Jojo"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Aura-zone {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Knipperen",
+              "breathing": "Ademen",
+              "color_cycle": "Kleurwisseling",
+              "comet": "Komeet",
+              "custom": "Aangepast",
+              "event": "Gebeurtenis",
+              "evolution": "Evolutie",
+              "flash": "Flits",
+              "gradient": "Kleurverloop",
+              "marquee": "Lichtkrant",
+              "rainbow": "Regenboog",
+              "starry_night": "Sterrennacht",
+              "static": "Statisch",
+              "strobing": "Stroboscoop",
+              "wave": "Golf",
+              "yoyo": "Jojo"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Ouderlijk toezicht",
+        "state": {
+          "block": "Blokkeren",
+          "off": "Uit",
+          "schedule": "Schema"
+        }
+      }
+    },
     "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Totaal"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Backhaul",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "Powerline",
+          "wired": "Bekabeld",
+          "wireless_2g1": "Draadloos 2.4 GHz",
+          "wireless_2g2": "Draadloos 2.4 GHz-2",
+          "wireless_5g1": "Draadloos 5 GHz",
+          "wireless_5g2": "Draadloos 5 GHz-2",
+          "wireless_6g1": "Draadloos 6 GHz",
+          "wireless_6g2": "Draadloos 6 GHz-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Bovenliggende node"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Backhaul-verbindingssnelheid",
+        "state_attributes": {
+          "port": {
+            "name": "Poort"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "Backhaul-RSSI"
+      },
+      "boot_time": {
+        "name": "Opstarttijd"
+      },
+      "connected_devices": {
+        "name": "Verbonden apparaten"
+      },
       "cpu": {
         "name": "CPU"
       },
+      "dsl_datarate_down": {
+        "name": "DSL-downloadsnelheid"
+      },
+      "dsl_datarate_up": {
+        "name": "DSL-uploadsnelheid"
+      },
+      "guest_connected_devices": {
+        "name": "Verbonden gastapparaten"
+      },
+      "ip_address": {
+        "name": "IP-adres"
+      },
+      "latest_connected": {
+        "name": "Laatst verbonden"
+      },
+      "load_average_1": {
+        "name": "Gemiddelde belasting (1 min)"
+      },
+      "load_average_15": {
+        "name": "Gemiddelde belasting (15 min)"
+      },
+      "load_average_5": {
+        "name": "Gemiddelde belasting (5 min)"
+      },
+      "monitored_connected_since": {
+        "name": "Verbonden sinds"
+      },
+      "monitored_connection": {
+        "name": "Verbinding",
+        "state": {
+          "wired": "Bekabeld",
+          "wireless_2g1": "Draadloos 2.4 GHz",
+          "wireless_2g2": "Draadloos 2.4 GHz-2",
+          "wireless_5g1": "Draadloos 5 GHz",
+          "wireless_5g2": "Draadloos 5 GHz-2",
+          "wireless_6g1": "Draadloos 6 GHz",
+          "wireless_6g2": "Draadloos 6 GHz-2"
+        }
+      },
+      "monitored_internet_access": {
+        "name": "Internettoegang",
+        "state": {
+          "allow": "Toegestaan",
+          "block": "Geblokkeerd",
+          "schedule": "Schema"
+        }
+      },
+      "monitored_network": {
+        "name": "Netwerk",
+        "state_attributes": {
+          "guest": {
+            "name": "Gast"
+          },
+          "sdn": {
+            "name": "Netwerktype"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Node"
+      },
+      "monitored_rx_rate": {
+        "name": "Verbindingssnelheid download"
+      },
+      "monitored_signal": {
+        "name": "Signaal"
+      },
+      "monitored_tx_rate": {
+        "name": "Verbindingssnelheid upload"
+      },
+      "openvpn_client_state": {
+        "name": "OpenVPN-client {name} status",
+        "state": {
+          "connected": "Verbonden",
+          "connecting": "Verbinden",
+          "disconnected": "Verbroken",
+          "error": "Fout"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Verbonden sinds"
+          },
+          "state_reason": {
+            "name": "Reden van status"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "{name} adres"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "{name} extern adres"
+      },
+      "openvpn_server_state": {
+        "name": "{unit} status",
+        "state": {
+          "connected": "Verbonden",
+          "connecting": "Verbinden",
+          "disconnected": "Verbroken",
+          "error": "Fout"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Foutcode"
+          }
+        }
+      },
+      "port": {
+        "name": "Poort {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Mogelijkheden"
+          },
+          "max_rate": {
+            "name": "Maximale snelheid"
+          },
+          "role": {
+            "name": "Rol",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
       "ram": {
         "name": "RAM"
+      },
+      "temperature_cpu": {
+        "name": "CPU-temperatuur"
+      },
+      "temperature_radio_2g1": {
+        "name": "Temperatuur 2.4 GHz"
+      },
+      "temperature_radio_2g2": {
+        "name": "Temperatuur 2.4 GHz-2"
+      },
+      "temperature_radio_5g1": {
+        "name": "Temperatuur 5 GHz"
+      },
+      "temperature_radio_5g2": {
+        "name": "Temperatuur 5 GHz-2"
+      },
+      "temperature_radio_6g1": {
+        "name": "Temperatuur 6 GHz"
+      },
+      "temperature_radio_6g2": {
+        "name": "Temperatuur 6 GHz-2"
+      },
+      "total_connected_devices": {
+        "name": "Totaal verbonden apparaten"
+      },
+      "traffic_download": {
+        "name": "{link} download"
+      },
+      "traffic_download_speed": {
+        "name": "{link} downloadsnelheid"
+      },
+      "traffic_download_speed_avg": {
+        "name": "{link} gemiddelde downloadsnelheid"
+      },
+      "traffic_phy_download_speed": {
+        "name": "{link} PHY-downloadsnelheid"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "{link} PHY-downloadsnelheid"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "{link} PHY-uploadsnelheid"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "{link} PHY-uploadsnelheid"
+      },
+      "traffic_rx_speed": {
+        "name": "{link} downloadsnelheid"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "{link} gemiddelde downloadsnelheid"
+      },
+      "traffic_tx_speed": {
+        "name": "{link} uploadsnelheid"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "{link} gemiddelde uploadsnelheid"
+      },
+      "traffic_upload": {
+        "name": "{link} upload"
+      },
+      "traffic_upload_speed": {
+        "name": "{link} uploadsnelheid"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "{link} gemiddelde uploadsnelheid"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "usb_port": {
+        "name": "Poort {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Mogelijkheden"
+          },
+          "max_rate": {
+            "name": "Maximale snelheid"
+          },
+          "role": {
+            "name": "Rol",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Gateway"
+          },
+          "mask": {
+            "name": "Subnetmasker"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "Extra WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Gateway"
+          },
+          "mask": {
+            "name": "Subnetmasker"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "Secundair WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Gateway"
+          },
+          "mask": {
+            "name": "Subnetmasker"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "Extra secundair WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Gateway"
+          },
+          "mask": {
+            "name": "Subnetmasker"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "WireGuard-client {name} status",
+        "state": {
+          "connected": "Verbonden",
+          "connecting": "Verbinden",
+          "disconnected": "Verbroken",
+          "error": "Fout"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Reden van status"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "{name} adres"
       }
+    },
+    "switch": {
+      "aura_night_mode": {
+        "name": "Aura-nachtmodus"
+      },
+      "block_internet": {
+        "name": "Internet blokkeren"
+      },
+      "firewall": {
+        "name": "Firewall"
+      },
+      "network": {
+        "name": "Netwerk {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP-isolatie"
+          },
+          "bands": {
+            "name": "Banden"
+          },
+          "hidden": {
+            "name": "Verborgen"
+          },
+          "lan_access": {
+            "name": "LAN-toegang"
+          },
+          "mac_filter_mode": {
+            "name": "MAC-filtermodus",
+            "state": {
+              "allow": "Toestaan",
+              "deny": "Weigeren",
+              "disabled": "Uitgeschakeld"
+            }
+          },
+          "schedule_mode": {
+            "name": "Schemamodus",
+            "state": {
+              "disabled": "Uitgeschakeld",
+              "one_time": "Eenmalig",
+              "scheduled": "Gepland"
+            }
+          },
+          "type": {
+            "name": "Type"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "network_hidden": {
+        "name": "Netwerk {name} verborgen"
+      },
+      "openvpn_client": {
+        "name": "OpenVPN-client {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Ouderlijk toezicht"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Secundair WAN"
+      },
+      "wifi_2g1": {
+        "name": "Draadloos 2.4 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Draadloos 2.4 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Draadloos 5 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Draadloos 5 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Draadloos 6 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Draadloos 6 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanaal"
+          },
+          "channel_bandwidth": {
+            "name": "Kanaalbreedte",
+            "state": {
+              "auto": "Automatisch"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Landcode"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "WireGuard-client {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "firmware_beta": {
+        "name": "Firmware (bèta)"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "Kan de actie van {entity} niet uitvoeren"
+    },
+    "action_not_applied": {
+      "message": "{entity} heeft de actie niet uitgevoerd"
+    },
+    "clients_unread": {
+      "message": "Clients kunnen pas worden opgeschoond nadat ze zijn gelezen"
+    },
+    "monitored_client": {
+      "message": "Verwijder eerst de gevolgde client van dit apparaat"
     }
   }
 }
