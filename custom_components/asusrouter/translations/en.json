@@ -742,14 +742,26 @@
       "total_connected_devices": {
         "name": "Total connected devices"
       },
+      "traffic_download": {
+        "name": "{link} download"
+      },
+      "traffic_download_speed": {
+        "name": "{link} download speed"
+      },
+      "traffic_download_speed_avg": {
+        "name": "{link} average download speed"
+      },
+      "traffic_phy_download_speed": {
+        "name": "{link} PHY download rate"
+      },
       "traffic_phy_rx_speed": {
         "name": "{link} PHY download rate"
       },
       "traffic_phy_tx_speed": {
         "name": "{link} PHY upload rate"
       },
-      "traffic_rx": {
-        "name": "{link} download"
+      "traffic_phy_upload_speed": {
+        "name": "{link} PHY upload rate"
       },
       "traffic_rx_speed": {
         "name": "{link} download speed"
@@ -757,13 +769,19 @@
       "traffic_rx_speed_avg": {
         "name": "{link} average download speed"
       },
-      "traffic_tx": {
-        "name": "{link} upload"
-      },
       "traffic_tx_speed": {
         "name": "{link} upload speed"
       },
       "traffic_tx_speed_avg": {
+        "name": "{link} average upload speed"
+      },
+      "traffic_upload": {
+        "name": "{link} upload"
+      },
+      "traffic_upload_speed": {
+        "name": "{link} upload speed"
+      },
+      "traffic_upload_speed_avg": {
         "name": "{link} average upload speed"
       },
       "uptime": {

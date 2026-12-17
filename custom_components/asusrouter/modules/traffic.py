@@ -6,12 +6,11 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from asusrouter.modules.common.metrics import ARMetricType
 from asusrouter.modules.traffic import (
-    TRAFFIC_METRICS,
     ARTrafficLink,
     ARTrafficPath,
     ARTrafficSource,
     ARTrafficType,
-    traffic_paths,
+    traffic_metrics,
 )
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -22,9 +21,6 @@ from ..helpers import BAND_LABELS, get_item
 
 if TYPE_CHECKING:
     from .. import ARRuntimeData
-
-_AIMESH = TRAFFIC_METRICS[ARTrafficPath.AIMESH]
-_INTERFACE = TRAFFIC_METRICS[ARTrafficPath.INTERFACE]
 
 # Label of every link in the names
 _LINKS: dict[ARTrafficLink, str] = {
@@ -62,16 +58,34 @@ _RATE = _Kind(
 )
 
 # The name the unique_id of every metric is built from
+# Download and upload keep the names of the raw metrics they replace
 _NAMES: dict[ARMetricType, str] = {
+    ARMetricType.DOWNLOAD: "Download",
+    ARMetricType.DOWNLOAD_SPEED: "Download Speed",
+    ARMetricType.DOWNLOAD_SPEED_AVG: "Average Download Speed",
+    ARMetricType.PHY_DOWNLOAD_SPEED: "PHY Download Rate",
     ARMetricType.PHY_RX_SPEED: "PHY Download Rate",
     ARMetricType.PHY_TX_SPEED: "PHY Upload Rate",
+    ARMetricType.PHY_UPLOAD_SPEED: "PHY Upload Rate",
     ARMetricType.RX: "Download",
     ARMetricType.RX_SPEED: "Download Speed",
     ARMetricType.RX_SPEED_AVG: "Average Download Speed",
     ARMetricType.TX: "Upload",
     ARMetricType.TX_SPEED: "Upload Speed",
     ARMetricType.TX_SPEED_AVG: "Average Upload Speed",
+    ARMetricType.UPLOAD: "Upload",
+    ARMetricType.UPLOAD_SPEED: "Upload Speed",
+    ARMetricType.UPLOAD_SPEED_AVG: "Average Upload Speed",
 }
+# Counters, every other metric is a rate
+_COUNTERS = frozenset(
+    {
+        ARMetricType.DOWNLOAD,
+        ARMetricType.RX,
+        ARMetricType.TX,
+        ARMetricType.UPLOAD,
+    }
+)
 
 
 def _get_aimesh_links(
@@ -99,9 +113,9 @@ def _get_metrics(
     if mac == runtime_data.bridge.identity.mac and (
         link in runtime_data.interfaces
     ):
-        metrics |= _INTERFACE
+        metrics |= traffic_metrics(link, ARTrafficPath.INTERFACE, raw=False)
     if link in _get_aimesh_links(runtime_data, mac):
-        metrics |= _AIMESH
+        metrics |= traffic_metrics(link, ARTrafficPath.AIMESH, raw=False)
     return metrics
 
 
@@ -110,7 +124,7 @@ def _get_sensor(
 ) -> ARSensorDescription:
     """Get the description of a traffic sensor."""
 
-    kind = _COUNTER if metric in (ARMetricType.RX, ARMetricType.TX) else _RATE
+    kind = _COUNTER if metric in _COUNTERS else _RATE
     return ARSensorDescription(
         key=f"traffic_{link.value}_{metric.value}",
         translation_key=f"traffic_{metric.value}",
@@ -119,7 +133,8 @@ def _get_sensor(
         on_demand=True,
         node_source=(
             None
-            if metric not in _AIMESH
+            if metric
+            not in traffic_metrics(link, ARTrafficPath.AIMESH, raw=False)
             else lambda mac: ARTrafficSource(link=link, target=mac)
         ),
         present_fn=lambda runtime_data, mac: (
@@ -140,9 +155,5 @@ def _get_sensor(
 SENSORS: tuple[ARSensorDescription, ...] = tuple(
     _get_sensor(link, label, metric)
     for link, label in _LINKS.items()
-    for metric in sorted(
-        frozenset().union(
-            *(TRAFFIC_METRICS[path] for path in traffic_paths(link))
-        )
-    )
+    for metric in sorted(traffic_metrics(link, raw=False))
 )

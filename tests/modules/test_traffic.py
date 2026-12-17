@@ -79,13 +79,17 @@ def test_sensors() -> None:
     ("link", "metric", "unique_id_name"),
     [
         # Kept from the earlier releases
-        (ARTrafficType.WAN, ARMetricType.RX, "WAN Download"),
-        (ARTrafficType.WAN, ARMetricType.TX_SPEED, "WAN Upload Speed"),
-        (ARTrafficType.LACP1, ARMetricType.RX_SPEED, "LACP1 Download Speed"),
-        (ARTrafficType.WIRED, ARMetricType.TX, "Wired Upload"),
-        (ARWiFiBand.BAND_2G1, ARMetricType.RX, "2.4 GHz Download"),
+        (ARTrafficType.WAN, ARMetricType.DOWNLOAD, "WAN Download"),
+        (ARTrafficType.WAN, ARMetricType.UPLOAD_SPEED, "WAN Upload Speed"),
+        (
+            ARTrafficType.LACP1,
+            ARMetricType.DOWNLOAD_SPEED,
+            "LACP1 Download Speed",
+        ),
+        (ARTrafficType.WIRED, ARMetricType.UPLOAD, "Wired Upload"),
+        (ARWiFiBand.BAND_2G1, ARMetricType.DOWNLOAD, "2.4 GHz Download"),
         # New
-        (ARTrafficType.LACP, ARMetricType.TX, "LACP Upload"),
+        (ARTrafficType.LACP, ARMetricType.UPLOAD, "LACP Upload"),
         (
             ARTrafficType.BACKHAUL,
             ARMetricType.RX_SPEED_AVG,
@@ -93,7 +97,7 @@ def test_sensors() -> None:
         ),
         (
             ARWiFiBand.BAND_6G1,
-            ARMetricType.PHY_TX_SPEED,
+            ARMetricType.PHY_UPLOAD_SPEED,
             "6 GHz PHY Upload Rate",
         ),
     ],
@@ -109,8 +113,8 @@ def test_unique_id_name(
 @pytest.mark.parametrize(
     ("link", "metric", "counter"),
     [
-        (ARTrafficType.WAN, ARMetricType.RX, True),
-        (ARTrafficType.WAN, ARMetricType.RX_SPEED, False),
+        (ARTrafficType.WAN, ARMetricType.DOWNLOAD, True),
+        (ARTrafficType.WAN, ARMetricType.DOWNLOAD_SPEED, False),
         (ARTrafficType.BACKHAUL, ARMetricType.PHY_RX_SPEED, False),
     ],
 )
@@ -150,7 +154,9 @@ def test_enabled(link: Any, enabled: bool) -> None:
     """Test that only the WAN sensors are enabled by default."""
 
     assert (
-        _get_description(link, ARMetricType.RX).entity_registry_enabled_default
+        _get_description(
+            link, ARMetricType.DOWNLOAD
+        ).entity_registry_enabled_default
         is enabled
     )
 
@@ -158,9 +164,9 @@ def test_enabled(link: Any, enabled: bool) -> None:
 @pytest.mark.parametrize(
     ("metric", "node_source"),
     [
-        (ARMetricType.RX, False),
-        (ARMetricType.RX_SPEED, True),
-        (ARMetricType.PHY_RX_SPEED, True),
+        (ARMetricType.DOWNLOAD, False),
+        (ARMetricType.DOWNLOAD_SPEED, True),
+        (ARMetricType.PHY_DOWNLOAD_SPEED, True),
     ],
 )
 def test_node_source(metric: ARMetricType, node_source: bool) -> None:
@@ -180,19 +186,19 @@ def test_node_source(metric: ARMetricType, node_source: bool) -> None:
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        ({ARTrafficType.WAN: {ARMetricType.RX: 100}}, 100),
+        ({ARTrafficType.WAN: {ARMetricType.DOWNLOAD: 100}}, 100),
         # The link reports other metrics only
-        ({ARTrafficType.WAN: {ARMetricType.TX: 100}}, None),
+        ({ARTrafficType.WAN: {ARMetricType.UPLOAD: 100}}, None),
         # Not read yet
         (None, None),
         # The link is not reported
-        ({ARTrafficType.USB: {ARMetricType.RX: 100}}, None),
+        ({ARTrafficType.USB: {ARMetricType.DOWNLOAD: 100}}, None),
     ],
 )
 def test_value(data: Any, expected: Any) -> None:
     """Test that a sensor reads its metric of its link."""
 
-    description = _get_description(ARTrafficType.WAN, ARMetricType.RX)
+    description = _get_description(ARTrafficType.WAN, ARMetricType.DOWNLOAD)
 
     assert description.data_fn is not None
     assert description.value_fn(description.data_fn(data)) == expected
@@ -202,24 +208,30 @@ def test_value(data: Any, expected: Any) -> None:
     ("link", "metric", "mac", "kwargs", "expected"),
     [
         # Interfaces of the connected device only
-        (ARTrafficType.WAN, ARMetricType.RX, MAC, {}, True),
+        (ARTrafficType.WAN, ARMetricType.DOWNLOAD, MAC, {}, True),
         (
             ARTrafficType.USB,
-            ARMetricType.RX,
+            ARMetricType.DOWNLOAD,
             MAC,
             {},
             False,
         ),
-        (ARTrafficType.WAN, ARMetricType.RX, NODE_MAC, {}, False),
+        (ARTrafficType.WAN, ARMetricType.DOWNLOAD, NODE_MAC, {}, False),
         # AiMesh links of the router itself
-        (ARWiFiBand.BAND_2G1, ARMetricType.PHY_RX_SPEED, MAC, {}, True),
-        (ARWiFiBand.BAND_2G1, ARMetricType.RX, MAC, {}, True),
-        (ARWiFiBand.BAND_6G1, ARMetricType.RX_SPEED, MAC, {}, False),
+        (ARWiFiBand.BAND_2G1, ARMetricType.PHY_DOWNLOAD_SPEED, MAC, {}, True),
+        (ARWiFiBand.BAND_2G1, ARMetricType.DOWNLOAD, MAC, {}, True),
+        (ARWiFiBand.BAND_6G1, ARMetricType.DOWNLOAD_SPEED, MAC, {}, False),
         (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, MAC, {}, False),
         # AiMesh links of a node, without counters
-        (ARWiFiBand.BAND_5G1, ARMetricType.RX_SPEED, NODE_MAC, {}, True),
-        (ARWiFiBand.BAND_5G1, ARMetricType.RX, NODE_MAC, {}, False),
-        (ARTrafficType.WIRED, ARMetricType.TX_SPEED_AVG, NODE_MAC, {}, True),
+        (ARWiFiBand.BAND_5G1, ARMetricType.DOWNLOAD_SPEED, NODE_MAC, {}, True),
+        (ARWiFiBand.BAND_5G1, ARMetricType.DOWNLOAD, NODE_MAC, {}, False),
+        (
+            ARTrafficType.WIRED,
+            ARMetricType.UPLOAD_SPEED_AVG,
+            NODE_MAC,
+            {},
+            True,
+        ),
         (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, NODE_MAC, {}, True),
         (
             ARTrafficType.BACKHAUL,
@@ -231,14 +243,14 @@ def test_value(data: Any, expected: Any) -> None:
         # Not serving the mesh, interfaces only
         (
             ARWiFiBand.BAND_2G1,
-            ARMetricType.PHY_RX_SPEED,
+            ARMetricType.PHY_DOWNLOAD_SPEED,
             MAC,
             {"serves_mesh": False},
             False,
         ),
         (
             ARWiFiBand.BAND_2G1,
-            ARMetricType.RX_SPEED,
+            ARMetricType.DOWNLOAD_SPEED,
             MAC,
             {"serves_mesh": False},
             True,
@@ -246,7 +258,7 @@ def test_value(data: Any, expected: Any) -> None:
         # Not in the topology
         (
             ARWiFiBand.BAND_2G1,
-            ARMetricType.RX_SPEED,
+            ARMetricType.DOWNLOAD_SPEED,
             MacAddress.from_value("AA:BB:CC:DD:EE:03"),
             {},
             False,
@@ -270,3 +282,24 @@ def test_present(
 
     assert description.present_fn is not None
     assert description.present_fn(runtime_data, mac) is expected
+
+
+@pytest.mark.parametrize(
+    ("link", "metric", "exists"),
+    [
+        # Directed links show download and upload, never the raw metrics
+        (ARTrafficType.WAN, ARMetricType.RX, False),
+        (ARTrafficType.WIRED, ARMetricType.TX_SPEED, False),
+        (ARWiFiBand.BAND_5G1, ARMetricType.PHY_RX_SPEED, False),
+        (ARTrafficType.WIRED, ARMetricType.DOWNLOAD, True),
+        # Backhaul has no direction and keeps the raw metrics
+        (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, True),
+        (ARTrafficType.BACKHAUL, ARMetricType.DOWNLOAD_SPEED, False),
+    ],
+)
+def test_directed_metrics(
+    link: Any, metric: ARMetricType, exists: bool
+) -> None:
+    """Test that a link has either directed or raw sensors."""
+
+    assert (f"traffic_{link.value}_{metric.value}" in DESCRIPTIONS) is exists
