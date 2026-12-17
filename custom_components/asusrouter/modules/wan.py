@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from operator import attrgetter
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.common.connection import ARConnectionMethod
 from asusrouter.modules.wan import (
@@ -11,18 +11,25 @@ from asusrouter.modules.wan import (
     ARWan,
     ARWanAction,
     ARWanAddress,
+    ARWanCommand,
+    ARWanRealIpAction,
     ARWanSourceUniversal,
     ARWanUnit,
+    real_ip_supported,
 )
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 
 from ..entity import (
     ARBinarySensorDescription,
+    ARButtonDescription,
     ARSensorDescription,
     ARSwitchDescription,
 )
 from ..helpers import to_option, to_str, to_value
+
+if TYPE_CHECKING:
+    from ..bridge import ARBridge
 
 # Index of the unit, its key and its unique_id label
 _UNITS = ((0, "", ""), (1, "_secondary", " (Secondary)"))
@@ -79,6 +86,7 @@ def _get_unit_attributes(unit: ARWanUnit) -> dict[str, Any]:
         "link": unit.link,
         "primary": unit.primary,
         "protocol": to_value(unit.protocol, ARConnectionMethod),
+        "public_ip": to_str(unit.real_ip),
     }
 
 
@@ -191,7 +199,10 @@ def _get_unit_switch(index: int, key: str, label: str) -> ARSwitchDescription:
         translation_key=f"wan_enable{key}",
         unique_id_name=f"WAN enable{label}",
         value_fn=lambda wan: wan.units[index].enable,
-        action_fn=lambda state, _: ARWanAction(unit=index, state=state),
+        action_fn=lambda state, _: ARWanAction(
+            unit=index,
+            command=ARWanCommand.ENABLE if state else ARWanCommand.DISABLE,
+        ),
         available_fn=lambda wan: index in wan.units,
         # Turning a WAN off cuts the internet, also for remote access to HA
         entity_registry_enabled_default=False,
@@ -201,4 +212,40 @@ def _get_unit_switch(index: int, key: str, label: str) -> ARSwitchDescription:
 
 SWITCHES: tuple[ARSwitchDescription, ...] = tuple(
     _get_unit_switch(*unit) for unit in _UNITS
+)
+
+
+def _get_unit_button(index: int, key: str, label: str) -> ARButtonDescription:
+    """Get the description of the reconnect button of a WAN unit."""
+
+    return ARButtonDescription(
+        key=f"wan_reconnect{key}",
+        translation_key=f"wan_reconnect{key}",
+        unique_id_name=f"WAN reconnect{label}",
+        action_fn=lambda _: ARWanAction(
+            unit=index, command=ARWanCommand.RESTART
+        ),
+        available_fn=lambda wan: index in wan.units,
+        # Reconnecting drops the internet for a while
+        entity_registry_enabled_default=False,
+        **_WAN_CONFIG,
+    )
+
+
+def _has_real_ip(bridge: ARBridge) -> bool:
+    """Check whether the router can check its public IP."""
+
+    return bridge.is_router and real_ip_supported(bridge.identity)
+
+
+BUTTONS: tuple[ARButtonDescription, ...] = (
+    *(_get_unit_button(*unit) for unit in _UNITS),
+    ARButtonDescription(
+        key="check_public_ip",
+        translation_key="check_public_ip",
+        unique_id_name="Check public IP",
+        action_fn=lambda _: ARWanRealIpAction(),
+        entity_registry_enabled_default=False,
+        **{**_WAN_CONFIG, "supported_fn": _has_real_ip},
+    ),
 )

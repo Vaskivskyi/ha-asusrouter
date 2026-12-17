@@ -48,6 +48,9 @@
       }
     },
     "button": {
+      "check_public_ip": {
+        "default": "mdi:ip-network"
+      },
       "clean_up_clients": {
         "default": "mdi:broom"
       },
@@ -89,6 +92,12 @@
       },
       "restart_wireless": {
         "default": "mdi:wifi-refresh"
+      },
+      "wan_reconnect": {
+        "default": "mdi:wan"
+      },
+      "wan_reconnect_secondary": {
+        "default": "mdi:wan"
       }
     },
     "device_tracker": {
