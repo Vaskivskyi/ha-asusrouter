@@ -285,14 +285,26 @@
       "total_connected_devices": {
         "default": "mdi:devices"
       },
+      "traffic_download": {
+        "default": "mdi:download-outline"
+      },
+      "traffic_download_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_download_speed_avg": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_phy_download_speed": {
+        "default": "mdi:download-network-outline"
+      },
       "traffic_phy_rx_speed": {
         "default": "mdi:download-network-outline"
       },
       "traffic_phy_tx_speed": {
         "default": "mdi:upload-network-outline"
       },
-      "traffic_rx": {
-        "default": "mdi:download-outline"
+      "traffic_phy_upload_speed": {
+        "default": "mdi:upload-network-outline"
       },
       "traffic_rx_speed": {
         "default": "mdi:download-network-outline"
@@ -300,13 +312,19 @@
       "traffic_rx_speed_avg": {
         "default": "mdi:download-network-outline"
       },
-      "traffic_tx": {
-        "default": "mdi:upload-outline"
-      },
       "traffic_tx_speed": {
         "default": "mdi:upload-network-outline"
       },
       "traffic_tx_speed_avg": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_upload": {
+        "default": "mdi:upload-outline"
+      },
+      "traffic_upload_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_upload_speed_avg": {
         "default": "mdi:upload-network-outline"
       },
       "uptime": {
