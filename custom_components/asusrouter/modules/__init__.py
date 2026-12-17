@@ -50,6 +50,7 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
     *aimesh.BUTTONS,
     *clients.BUTTONS,
     *service.BUTTONS,
+    *wan.BUTTONS,
 )
 EVENTS: tuple[AREventDescription, ...] = (*aimesh.EVENTS, *clients.EVENTS)
 LIGHTS: tuple[ARLightDescription, ...] = (*aura.LIGHTS, *led.LIGHTS)

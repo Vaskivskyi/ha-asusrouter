@@ -254,6 +254,9 @@
       }
     },
     "button": {
+      "check_public_ip": {
+        "name": "Check public IP"
+      },
       "clean_up_clients": {
         "name": "Clean up clients"
       },
@@ -295,6 +298,12 @@
       },
       "restart_wireless": {
         "name": "Restart wireless"
+      },
+      "wan_reconnect": {
+        "name": "Reconnect WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Reconnect secondary WAN"
       }
     },
     "event": {

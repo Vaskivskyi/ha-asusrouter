@@ -17,6 +17,8 @@ from asusrouter.modules.wan import (
     ARWanAddress,
     ARWanAggregation,
     ARWanAuxState,
+    ARWanCommand,
+    ARWanRealIpAction,
     ARWanSourceUniversal,
     ARWanState,
     ARWanStopReason,
@@ -29,6 +31,7 @@ import pytest
 from custom_components.asusrouter.entity import AREntityDescription
 from custom_components.asusrouter.modules.wan import (
     BINARY_SENSORS,
+    BUTTONS,
     SENSORS,
     SWITCHES,
 )
@@ -67,6 +70,7 @@ WAN = ARWan(
             stop_reason=ARWanStopReason.NONE,
             aux_state=ARWanAuxState.NONE,
             link=True,
+            real_ip=_get_ip("203.0.113.1"),
             main=_get_address("192.0.2"),
             extra=_get_address("198.51.100"),
         ),
@@ -185,13 +189,23 @@ def test_internet_attributes(
             "wan",
             True,
             True,
-            {"link": True, "primary": True, "protocol": "pppoe"},
+            {
+                "link": True,
+                "primary": True,
+                "protocol": "pppoe",
+                "public_ip": "203.0.113.1",
+            },
         ),
         (
             "wan_secondary",
             False,
             True,
-            {"link": False, "primary": False, "protocol": None},
+            {
+                "link": False,
+                "primary": False,
+                "protocol": None,
+                "public_ip": None,
+            },
         ),
     ],
 )
@@ -342,7 +356,7 @@ def test_reported(key: str, wan: ARWan, expected: bool) -> None:
 @pytest.mark.parametrize("is_router", [True, False])
 @pytest.mark.parametrize(
     "description",
-    [*BINARY_SENSORS, *SENSORS, *SWITCHES],
+    [*BINARY_SENSORS, *SENSORS, *SWITCHES, *BUTTONS[:2]],
     ids=lambda item: item.key,
 )
 def test_supported(
@@ -380,8 +394,75 @@ def test_switch(
     assert description.data_fn(wan) is wan
     assert description.value_fn(wan) is state
     assert description.action_fn(not state, wan) == ARWanAction(
-        unit=index, state=not state
+        unit=index,
+        command=ARWanCommand.DISABLE if state else ARWanCommand.ENABLE,
     )
     assert description.available_fn is not None
     assert description.available_fn(wan) is True
     assert description.available_fn(ARWan()) is False
+
+
+@pytest.mark.parametrize(
+    ("index", "key", "unique_id_name"),
+    [
+        (0, "wan_reconnect", "WAN reconnect"),
+        (1, "wan_reconnect_secondary", "WAN reconnect (Secondary)"),
+    ],
+)
+def test_reconnect_button(index: int, key: str, unique_id_name: str) -> None:
+    """Test that a unit button restarts its own unit, disabled."""
+
+    description = BUTTONS[index]
+    wan = ARWan(units={index: ARWanUnit(index=index)})
+
+    assert description.key == key
+    assert description.translation_key == key
+    assert description.unique_id_name == unique_id_name
+    assert description.source is ARWanSourceUniversal
+    assert description.entity_category is EntityCategory.CONFIG
+    assert description.entity_registry_enabled_default is False
+    assert description.action_fn is not None
+    assert description.action_fn(wan) == ARWanAction(
+        unit=index, command=ARWanCommand.RESTART
+    )
+    assert description.available_fn is not None
+    assert description.available_fn(wan) is True
+    assert description.available_fn(ARWan()) is False
+
+
+def test_public_ip_button() -> None:
+    """Test that the public IP button runs the router-level check."""
+
+    description = BUTTONS[2]
+
+    assert description.key == "check_public_ip"
+    assert description.translation_key == "check_public_ip"
+    assert description.unique_id_name == "Check public IP"
+    assert description.source is ARWanSourceUniversal
+    assert description.entity_category is EntityCategory.CONFIG
+    assert description.entity_registry_enabled_default is False
+    assert description.action_fn is not None
+    assert isinstance(description.action_fn(ARWan()), ARWanRealIpAction)
+
+
+@pytest.mark.parametrize(
+    ("is_router", "supported", "expected"),
+    [(True, True, True), (True, False, False), (False, True, False)],
+)
+def test_public_ip_supported(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    is_router: bool,
+    supported: bool,
+    expected: bool,
+) -> None:
+    """Test that the public IP button needs a router with realip support."""
+
+    monkeypatch.setattr(
+        "custom_components.asusrouter.modules.wan.real_ip_supported",
+        lambda _: supported,
+    )
+    description = BUTTONS[2]
+
+    assert description.supported_fn is not None
+    assert description.supported_fn(Mock(is_router=is_router)) is expected

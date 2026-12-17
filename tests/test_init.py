@@ -16,8 +16,10 @@ from asusrouter.modules.parental_control import (
     ARParentalControlSourceUniversal,
 )
 from asusrouter.modules.source import ARDataSource
+from asusrouter.modules.support.flag import ARSupportType
 from asusrouter.modules.system_status import ARSystemStatusSourceUniversal
 from asusrouter.modules.traffic import ARTrafficType
+from asusrouter.modules.wan import ARWANCapability
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import CONF_HOST
@@ -171,8 +173,16 @@ def _get_bridge(
     # The device lists itself among the nodes
     bridge.identity.aimesh.nodes = {"device": Mock()}
     bridge.identity.wifi = {band: unit for unit, band in enumerate(BANDS)}
-    # Every boolean support flag set
-    bridge.identity.support = Mock(get=Mock(return_value=True))
+    # Every boolean support flag and WAN capability set
+    bridge.identity.support = Mock(
+        get=Mock(
+            side_effect=lambda key: (
+                dict.fromkeys(ARWANCapability, True)
+                if key is ARSupportType.WAN_CAPABILITIES
+                else True
+            )
+        )
+    )
 
     return bridge
 
@@ -287,6 +297,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *vpn.SENSORS,
         *vpn.SWITCHES,
         *wan.BINARY_SENSORS,
+        *wan.BUTTONS,
         *wan.SENSORS,
         *wan.SWITCHES,
     ]
