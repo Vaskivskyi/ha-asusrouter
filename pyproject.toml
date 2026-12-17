@@ -1,6 +1,6 @@
 [project]
 name            = "ha-asusrouter"
-version         = "1.0.0.dev0"
+version         = "1.0.0b0"
 license         = "Apache-2.0"
 requires-python = ">=3.14.2"
 readme          = "README.md"
@@ -16,12 +16,9 @@ classifiers     = [
     "Topic :: Software Development :: Libraries",
 ]
 dependencies    = [
-    "asusrouter",
+    "asusrouter==2.0.0b0",
     "homeassistant==2026.12.2",
 ]
-
-[tool.uv.sources]
-asusrouter = { git = "https://github.com/Vaskivskyi/asusrouter.git", branch = "dev" }
 
 [project.urls]
 "Homepage"      = "https://asusrouter.vaskivskyi.com/"

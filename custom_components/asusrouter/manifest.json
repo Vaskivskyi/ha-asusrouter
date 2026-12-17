@@ -20,7 +20,7 @@
     "asusrouter"
   ],
   "requirements": [
-    "asusrouter==2.0.0.dev0"
+    "asusrouter==2.0.0b0"
   ],
-  "version": "1.0.0.dev0"
+  "version": "1.0.0b0"
 }
