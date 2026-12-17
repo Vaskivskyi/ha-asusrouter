@@ -567,6 +567,8 @@ def test_mesh_button(
     assert description.action_fn(None) == ARAiMeshAction(command=command)
     assert description.on_device is True
     assert description.node_source is None
+    # Existence is checked on the whole topology, not on the router node
+    assert description.data_fn is get_whole
     assert description.entity_registry_enabled_default is enabled
     assert (
         description.exists_fn(
