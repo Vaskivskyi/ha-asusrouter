@@ -29,8 +29,8 @@ _LINKS: dict[ARTrafficLink, str] = {
     ARTrafficType.LACP: "LACP",
     ARTrafficType.LACP1: "LACP1",
     ARTrafficType.LACP2: "LACP2",
-    ARTrafficType.USB: "USB",
     ARTrafficType.WAN: "WAN",
+    ARTrafficType.WAN_SECONDARY: "Secondary WAN",
     ARTrafficType.WIRED: "Wired",
 } | BAND_LABELS
 
