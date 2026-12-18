@@ -116,11 +116,15 @@ async def test_update_data(content: Any, expected: dict[Any, Any]) -> None:
 
 
 async def test_update_data_failed() -> None:
-    """Test that a failed fetch is reported as a failed update."""
+    """Test that a failed fetch is reported with its cause."""
 
-    coordinator = _get_coordinator(_get_entry(side_effect=AsusRouterError()))
+    coordinator = _get_coordinator(
+        _get_entry(side_effect=AsusRouterError("Device timed out"))
+    )
 
-    with pytest.raises(UpdateFailed, match=re.escape(str(SOURCE))):
+    with pytest.raises(
+        UpdateFailed, match=re.escape(f"`{SOURCE}`: Device timed out")
+    ):
         await coordinator._async_update_data()
 
 
