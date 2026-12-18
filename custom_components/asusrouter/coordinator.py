@@ -74,7 +74,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
                 raise ConfigEntryAuthFailed(
                     "Device refused the saved credentials"
                 ) from ex
-            raise UpdateFailed(f"Cannot fetch `{self._source}`") from ex
+            raise UpdateFailed(f"Cannot fetch `{self._source}`: {ex}") from ex
 
         return self._get_content(content)
 
