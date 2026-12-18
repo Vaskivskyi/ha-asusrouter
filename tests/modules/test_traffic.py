@@ -146,7 +146,7 @@ def test_description(link: Any, metric: ARMetricType, counter: bool) -> None:
     ("link", "enabled"),
     [
         (ARTrafficType.WAN, True),
-        (ARTrafficType.USB, False),
+        (ARTrafficType.WAN_SECONDARY, False),
         (ARWiFiBand.BAND_5G1, False),
     ],
 )
@@ -192,7 +192,7 @@ def test_node_source(metric: ARMetricType, node_source: bool) -> None:
         # Not read yet
         (None, None),
         # The link is not reported
-        ({ARTrafficType.USB: {ARMetricType.DOWNLOAD: 100}}, None),
+        ({ARTrafficType.WAN_SECONDARY: {ARMetricType.DOWNLOAD: 100}}, None),
     ],
 )
 def test_value(data: Any, expected: Any) -> None:
@@ -210,7 +210,7 @@ def test_value(data: Any, expected: Any) -> None:
         # Interfaces of the connected device only
         (ARTrafficType.WAN, ARMetricType.DOWNLOAD, MAC, {}, True),
         (
-            ARTrafficType.USB,
+            ARTrafficType.WAN_SECONDARY,
             ARMetricType.DOWNLOAD,
             MAC,
             {},
