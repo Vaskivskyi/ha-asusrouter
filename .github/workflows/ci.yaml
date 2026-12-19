@@ -11,12 +11,8 @@ on:
       - ".github/workflows/**"
       - "pyproject.toml"
       - "uv.lock"
+  # Every pull request: the checks are required to merge
   pull_request:
-    paths:
-      - "**/*.py"
-      - ".github/workflows/**"
-      - "pyproject.toml"
-      - "uv.lock"
   schedule:
     - cron: "0 0 * * *"
 
