@@ -677,9 +677,9 @@
       "openvpn_server_state": {
         "name": "{unit} state",
         "state": {
-          "connected": "Connected",
-          "connecting": "Connecting",
-          "disconnected": "Disconnected",
+          "connected": "Running",
+          "connecting": "Starting",
+          "disconnected": "Stopped",
           "error": "Error"
         },
         "state_attributes": {

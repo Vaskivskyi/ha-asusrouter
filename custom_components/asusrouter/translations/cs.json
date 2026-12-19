@@ -677,9 +677,9 @@
       "openvpn_server_state": {
         "name": "Stav {unit}",
         "state": {
-          "connected": "Připojeno",
-          "connecting": "Připojování",
-          "disconnected": "Odpojeno",
+          "connected": "Spuštěno",
+          "connecting": "Spouští se",
+          "disconnected": "Zastaveno",
           "error": "Chyba"
         },
         "state_attributes": {
