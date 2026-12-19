@@ -353,12 +353,16 @@ wheels = [
 
 [[package]]
 name = "asusrouter"
-version = "2.0.0.dev0"
-source = { git = "https://github.com/Vaskivskyi/asusrouter.git?branch=dev#71fc27d4ad6c684918d13f0ee33330f7f886baea" }
+version = "2.0.0b1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "urllib3" },
     { name = "xmltodict" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d8/2b/056dda7c5b8d13a4778645e47b2f1cee2f5f99048d545807644aa23da4b5/asusrouter-2.0.0b1.tar.gz", hash = "sha256:0dd9861fe4a438abb6ac09e2ad8885c17941569e4afd6a94ccde4c60b2c3ec22", size = 258421, upload-time = "2026-12-19T08:57:47.206Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/70/8246e83f3f570e6fd5e74e3007360b2b8aa09a49ec47e84323e2e73306e1/asusrouter-2.0.0b1-py3-none-any.whl", hash = "sha256:87c520fd41b994fca0a3453a1f3525422ea670d03419434eac6e7253b1e0b730", size = 373338, upload-time = "2026-12-19T08:57:45.906Z" },
 ]
 
 [[package]]
@@ -981,7 +985,7 @@ wheels = [
 
 [[package]]
 name = "ha-asusrouter"
-version = "1.0.0.dev0"
+version = "1.0.0b1"
 source = { virtual = "." }
 dependencies = [
     { name = "asusrouter" },
@@ -1003,7 +1007,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "asusrouter", git = "https://github.com/Vaskivskyi/asusrouter.git?branch=dev" },
+    { name = "asusrouter", specifier = "==2.0.0b1" },
     { name = "homeassistant", specifier = "==2026.12.2" },
 ]
 
