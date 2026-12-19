@@ -21,6 +21,7 @@ LIB = "asusrouter"
 TIMEOUT = 30
 
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+((a|b|rc)\d+)?$")
+DEV_VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+\.dev\d+$")
 PYPROJECT_VERSION = re.compile(r'^(version\s*=\s*)"[^"]+"', re.MULTILINE)
 PYPROJECT_LIB_DEP = re.compile(r'^(\s*)"asusrouter[^"]*",', re.MULTILINE)
 # The git source for lib `dev`: releases must install from PyPI
@@ -83,6 +84,23 @@ def lib_on_pypi(version: str) -> bool:
         raise
 
 
+def set_dev_version(version: str) -> None:
+    """Set the dev version, keeping the library from its git source."""
+
+    data = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+    data["version"] = version
+    MANIFEST_FILE.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    text = PYPROJECT_FILE.read_text(encoding="utf-8")
+    text, versions = PYPROJECT_VERSION.subn(rf'\1"{version}"', text, count=1)
+    if versions != 1:
+        print("version not found", file=sys.stderr)
+        sys.exit(1)
+    PYPROJECT_FILE.write_text(text, encoding="utf-8")
+
+
 def update_manifest(version: str, lib_version: str) -> None:
     """Set the version and the library requirement in `manifest.json`."""
 
@@ -139,9 +157,23 @@ def main() -> int:
             "major version manifest.json requires now)"
         ),
     )
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        help="set a dev version (e.g. 1.1.0.dev0) without pinning the library",
+    )
     args = parser.parse_args()
 
     version = args.version.strip()
+    if args.dev:
+        if not DEV_VERSION_PATTERN.match(version):
+            print(f"'{version}' is not a dev version", file=sys.stderr)
+            return 1
+        set_dev_version(version)
+        sync_uv_lock()
+        print(f"Dev version {version}")
+        return 0
+
     if not VERSION_PATTERN.match(version):
         print(f"'{version}' is not a release version", file=sys.stderr)
         return 1
