@@ -677,9 +677,9 @@
       "openvpn_server_state": {
         "name": "{unit} állapota",
         "state": {
-          "connected": "Csatlakoztatva",
-          "connecting": "Csatlakozás",
-          "disconnected": "Lecsatlakozva",
+          "connected": "Fut",
+          "connecting": "Indul",
+          "disconnected": "Leállítva",
           "error": "Hiba"
         },
         "state_attributes": {
