@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Feature idea
+    url: https://github.com/Vaskivskyi/ha-asusrouter/discussions/new?category=ideas
+    about: Suggest a new feature or an improvement in Discussions
+  - name: Question
+    url: https://github.com/Vaskivskyi/ha-asusrouter/discussions/new?category=q-a
+    about: Ask how to use the integration in Discussions
