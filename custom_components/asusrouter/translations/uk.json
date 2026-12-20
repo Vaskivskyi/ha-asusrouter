@@ -1,12 +1,12 @@
 {
   "config": {
-    "flow_title": "{name} ({host})",
+    "flow_title": "{name}",
     "step": {
       "find": {
         "title": "Розташування пристрою",
         "description": "Де шукати ваш пристрій",
         "data": {
-          "host": "Ім'я хоста / IP адреса"
+          "host": "Ім'я хоста / IP-адреса"
         }
       },
       "credentials": {
@@ -15,256 +15,1088 @@
         "data": {
           "username": "Ім'я користувача",
           "password": "Пароль",
-          "port": "Порт (0 щоб використати стандартне значення)",
+          "port": "Порт (0, щоб використати стандартне значення)",
           "ssl": "Використовувати SSL"
         }
       },
-      "operation": {
-        "title": "Режим роботи",
+      "reauth_confirm": {
+        "title": "Повторна автентифікація",
+        "description": "Пристрій `{host}` відхилив збережені параметри для входу",
         "data": {
-          "mode": "Режим роботи",
-          "enable_control": "Увімкнути контроль пристрою",
-          "split_intervals": "Незалежне налаштування інтервалу оновлення сенсорів"
+          "username": "Ім'я користувача",
+          "password": "Пароль"
         }
       },
-      "options": {
-        "title": "Додаткові налаштування",
-        "menu_options": {
-          "connected_devices": "Підключені пристрої",
-          "intervals": "Інтервали оновлення",
-          "interfaces": "Інтерфейси для відслідковування",
-          "events": "Події Home Assistant",
-          "security": "Налаштування безпеки",
-          "finish": "Зберегти і завершити"
-        }
-      },
-      "connected_devices": {
-        "title": "Підключені пристрої",
+      "reconfigure": {
+        "title": "Параметри підключення",
+        "description": "Змініть, як Home Assistant підключається до пристрою",
         "data": {
-          "track_devices": "Увімкнути трекінг клієнтів",
-          "client_device": "Створювати пристрій, коли я активую device_tracker запис",
-          "clients_in_attr": "Зберігати повний список клієнтів у атрибутах до connected devices сенсору",
-          "client_filter": "Фільтрувати клієнтів",
-          "client_filter_list": "Список клієнтів для фільтру (лише якщо фільтр увімкнено)",
-          "force_clients": "Примусово оновлювати список клієнтів",
-          "force_clients_waittime": "Час очікування (примусове оновлення -> перевірка) (секунд)",
-          "latest_connected": "Кількість останніх підключених пристроїв для зберігання",
-          "interval_devices": "Оновлення клієнтів / AiMesh",
-          "consider_home": "Вважати клієнта 'вдома' протягом (після останнього значення 'online')",
-          "create_devices": "Створювати пристрої при створення записів для окремих клієнтів"
-        }
-      },
-      "intervals": {
-        "title": "Інтервали оновлення",
-        "description": "Значення в секундах",
-        "data": {
-          "cache_time": "Час кешування",
-          "scan_interval": "Інтервал оновлення",
-          "interval_cpu": "Оновлення даних CPU",
-          "interval_firmware": "Оновлення даних прошивки",
-          "interval_gwlan": "Оновлення даних гостьових WLAN",
-          "interval_light": "Оновлення даних light",
-          "interval_misc": "Оновлення даних misc",
-          "interval_network": "Оновлення даних network stat",
-          "interval_parental_control": "Оновлення даних parental control",
-          "interval_ports": "Оновлення даних ports",
-          "interval_ram": "Оновлення даних RAM",
-          "interval_sysinfo": "Оновлення даних sysinfo",
-          "interval_temperature": "Оновлення даних temperature",
-          "interval_vpn": "Оновлення даних VPN",
-          "interval_wan": "Оновлення даних WAN",
-          "interval_wlan": "Оновлення даних WLAN"
-        }
-      },
-      "interfaces": {
-        "title": "Інтерфейси для відслідковування",
-        "data": {
-          "interfaces": "Виберіть інтерфейси для відслідковування",
-          "units_speed": "Одиниці вимірювання швидкості",
-          "units_traffic": "Одиниці вимірювання трафіку"
-        }
-      },
-      "events": {
-        "title": "Події",
-        "description": "Які події повинні викликатися",
-        "data": {
-          "device_connected": "Пристрій підключено (цей пристрій раніше не відслідковувався)",
-          "device_disconnected": "Пристрій відключено",
-          "device_reconnected": "Пристрій знов підключено (цей пристрій вже відслідковувався)",
-          "node_connected": "AiMesh нода підключена (підключено вперше)",
-          "node_disconnected": "AiMesh нода відключена",
-          "node_reconnected": "AiMesh нода знов підключена"
-        }
-      },
-      "security": {
-        "title": "Безпека",
-        "data": {
-          "hide_passwords": "Приховати паролі з сенсорів та атрибутів"
+          "host": "Ім'я хоста / IP-адреса",
+          "username": "Ім'я користувача",
+          "password": "Пароль",
+          "port": "Порт (0, щоб використати стандартне значення)",
+          "ssl": "Використовувати SSL"
         }
       }
     },
     "error": {
       "access_error": "Помилка доступу. Перевірте деталі в журналі",
-      "cannot_resolve_host": "Неможливо знайти ім'я хоста. Спробуйте використати IP адресу",
-      "connection_error": "Помилка підключення. Перевірти деталі в журналі подій",
-      "connection_refused": "З'єднання відхилено",
+      "cannot_resolve": "Неможливо знайти ім'я хоста. Спробуйте використати IP-адресу",
+      "connection_error": "Помилка підключення. Перевірте деталі в журналі",
       "error": "Не вдалося підключитися",
       "login_blocked": "Вхід заблоковано пристроєм. Будь ласка, зачекайте",
-      "password_missing": "Пароль відсутній",
+      "no_identifier": "Пристрій не повідомляє ні серійного номера, ні MAC-адреси",
       "timeout": "Таймаут підключення",
       "unknown": "Невідома помилка",
       "wrong_credentials": "Неправильні облікові дані"
     },
     "abort": {
       "already_configured": "Пристрій вже налаштовано",
-      "no_serial": "Пристрій не надає серійний номер. Налаштування скасоване",
-      "not_router": "Пристрій не є роутером Asus. Налаштування неможливе"
+      "reauth_successful": "Повторну автентифікацію виконано успішно",
+      "reconfigure_successful": "Переналаштування виконано успішно",
+      "unique_id_mismatch": "Це інший пристрій. Операцію перервано"
     }
   },
-  "options": {
-    "step": {
-      "options": {
-        "title": "Зміна налаштувань",
-        "menu_options": {
-          "credentials": "Облікові дані та підключення",
-          "operation": "Режим роботи",
-          "connected_devices": "Підключені пристрої",
-          "intervals": "Інтервали оновлення",
-          "interfaces": "Інтерфейси для відслідковування",
-          "events": "Події Home Assistant",
-          "security": "Налаштування безпеки",
-          "finish": "Зберегти і завершити",
-          "device": "Параметри ідентифікації та підключення"
+  "config_subentries": {
+    "client": {
+      "entry_type": "Відстежуваний клієнт",
+      "initiate_flow": {
+        "user": "Додати відстежуваного клієнта"
+      },
+      "step": {
+        "user": {
+          "title": "Відстежуваний клієнт",
+          "description": "Один пристрій з усіма MAC-адресами, з якими він підключається",
+          "data": {
+            "macs": "Клієнти",
+            "name": "Назва"
+          },
+          "data_description": {
+            "macs": "Виберіть клієнтів, яких повідомляє пристрій, або введіть MAC-адреси",
+            "name": "Залиште порожнім, щоб використати ім'я, яке повідомляє пристрій"
+          }
+        },
+        "reconfigure": {
+          "title": "Відстежуваний клієнт",
+          "description": "Один пристрій з усіма MAC-адресами, з якими він підключається",
+          "data": {
+            "macs": "Клієнти",
+            "name": "Назва"
+          },
+          "data_description": {
+            "macs": "Виберіть клієнтів, яких повідомляє пристрій, або введіть MAC-адреси",
+            "name": "Залиште порожнім, щоб використати ім'я, яке повідомляє пристрій"
+          }
         }
       },
-      "credentials": {
-        "title": "Параметри для входу",
-        "description": "Такі самі, як для веб-панелі пристрою",
-        "data": {
-          "username": "Ім'я користувача",
-          "password": "Пароль",
-          "port": "Порт (0 щоб використати стандартне значення)",
-          "ssl": "Використовувати SSL"
+      "error": {
+        "invalid_mac": "Недійсна MAC-адреса",
+        "mac_monitored": "MAC-адреса вже належить іншому відстежуваному клієнту",
+        "no_macs": "Додайте принаймні одну MAC-адресу"
+      },
+      "abort": {
+        "reconfigure_successful": "Відстежуваного клієнта оновлено"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "Сервер OpenVPN"
+    },
+    "port_forwarding": {
+      "name": "Переадресація портів"
+    },
+    "wireguard_server": {
+      "name": "Сервер WireGuard"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Транзитна мережа",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Ізоляція AP"
+          },
+          "bands": {
+            "name": "Діапазони"
+          },
+          "hidden": {
+            "name": "Прихована"
+          },
+          "lan_access": {
+            "name": "Доступ до LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Режим фільтра MAC",
+            "state": {
+              "allow": "Дозволити",
+              "deny": "Заборонити",
+              "disabled": "Вимкнено"
+            }
+          },
+          "schedule_mode": {
+            "name": "Режим розкладу",
+            "state": {
+              "disabled": "Вимкнено",
+              "one_time": "Одноразово",
+              "scheduled": "За розкладом"
+            }
+          },
+          "type": {
+            "name": "Тип"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
       },
-      "operation": {
-        "title": "Режим роботи",
-        "data": {
-          "mode": "Режим роботи",
-          "enable_control": "Увімкнути контроль пристрою",
-          "split_intervals": "Незалежне налаштування інтервалу оновлення сенсорів"
+      "connected": {
+        "name": "Підключено"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Увімкнено"
+          },
+          "hostname": {
+            "name": "Ім'я хоста"
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "old_name": {
+            "name": "Попереднє ім'я хоста"
+          },
+          "replace_status": {
+            "name": "Стан заміни"
+          },
+          "server": {
+            "name": "Сервер"
+          },
+          "status": {
+            "name": "Стан"
+          },
+          "updated": {
+            "name": "Оновлено"
+          }
         }
+      },
+      "dual_wan": {
+        "name": "Подвійний WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Режим",
+            "state": {
+              "failover": "Резервування",
+              "fallback": "Повернення",
+              "load_balance": "Балансування навантаження"
+            }
+          },
+          "priority": {
+            "name": "Пріоритет"
+          }
+        }
+      },
+      "internet": {
+        "name": "Інтернет",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "wan_unit": {
+            "name": "Номер WAN"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "З'єднання"
+          },
+          "primary": {
+            "name": "Основний"
+          },
+          "protocol": {
+            "name": "Протокол"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "Агрегація WAN",
+        "state_attributes": {
+          "ports": {
+            "name": "Порти"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "Резервний WAN",
+        "state_attributes": {
+          "link": {
+            "name": "З'єднання"
+          },
+          "primary": {
+            "name": "Основний"
+          },
+          "protocol": {
+            "name": "Протокол"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Перевірити публічну IP-адресу"
+      },
+      "clean_up_clients": {
+        "name": "Очистити клієнтів"
+      },
+      "node_reboot": {
+        "name": "Перезавантажити"
+      },
+      "node_reconnect": {
+        "name": "Перепідключити"
+      },
+      "reboot": {
+        "name": "Перезавантажити"
+      },
+      "reboot_nodes": {
+        "name": "Перезавантажити всі вузли"
+      },
+      "reconnect_nodes": {
+        "name": "Перепідключити всі вузли"
+      },
+      "rescan_clients": {
+        "name": "Пересканувати клієнтів"
+      },
+      "restart_dns": {
+        "name": "Перезапустити DNS-сервер"
+      },
+      "restart_firewall": {
+        "name": "Перезапустити брандмауер"
+      },
+      "restart_httpd": {
+        "name": "Перезапустити HTTP-сервер"
+      },
+      "restart_upnp": {
+        "name": "Перезапустити UPnP"
+      },
+      "restart_wan": {
+        "name": "Перезапустити WAN"
+      },
+      "restart_wired": {
+        "name": "Перезапустити дротову мережу"
+      },
+      "restart_wireless": {
+        "name": "Перезапустити бездротову мережу"
+      },
+      "wan_reconnect": {
+        "name": "Перепідключити WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Перепідключити резервний WAN"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Клієнт підключився",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Підключено з"
+          },
+          "connection_type": {
+            "name": "Тип підключення"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Підключено"
+            }
+          },
+          "guest": {
+            "name": "Гостьова"
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "name": {
+            "name": "Назва"
+          },
+          "node": {
+            "name": "Вузол"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Клієнт відключився",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Підключено з"
+          },
+          "connection_type": {
+            "name": "Тип підключення"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Відключено"
+            }
+          },
+          "guest": {
+            "name": "Гостьова"
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "name": {
+            "name": "Назва"
+          },
+          "node": {
+            "name": "Вузол"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Новий клієнт",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Підключено з"
+          },
+          "connection_type": {
+            "name": "Тип підключення"
+          },
+          "event_type": {
+            "state": {
+              "new": "Новий"
+            }
+          },
+          "guest": {
+            "name": "Гостьова"
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "name": {
+            "name": "Назва"
+          },
+          "node": {
+            "name": "Вузол"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Новий вузол AiMesh",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Новий"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Назва"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "Вузол AiMesh підключився",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Підключено"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Назва"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "Вузол AiMesh відключився",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Відключено"
+            }
+          },
+          "ip_address": {
+            "name": "IP-адреса"
+          },
+          "mac": {
+            "name": "MAC-адреса"
+          },
+          "model": {
+            "name": "Модель"
+          },
+          "name": {
+            "name": "Назва"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Блимання",
+              "breathing": "Дихання",
+              "color_cycle": "Зміна кольорів",
+              "comet": "Комета",
+              "custom": "Власний",
+              "event": "Подія",
+              "evolution": "Еволюція",
+              "flash": "Спалах",
+              "gradient": "Градієнт",
+              "marquee": "Біжучий вогонь",
+              "rainbow": "Веселка",
+              "starry_night": "Зоряна ніч",
+              "static": "Статичний",
+              "strobing": "Стробоскоп",
+              "wave": "Хвиля",
+              "yoyo": "Йо-йо"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Зона Aura {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Блимання",
+              "breathing": "Дихання",
+              "color_cycle": "Зміна кольорів",
+              "comet": "Комета",
+              "custom": "Власний",
+              "event": "Подія",
+              "evolution": "Еволюція",
+              "flash": "Спалах",
+              "gradient": "Градієнт",
+              "marquee": "Біжучий вогонь",
+              "rainbow": "Веселка",
+              "starry_night": "Зоряна ніч",
+              "static": "Статичний",
+              "strobing": "Стробоскоп",
+              "wave": "Хвиля",
+              "yoyo": "Йо-йо"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Батьківський контроль",
+        "state": {
+          "block": "Блокувати",
+          "off": "Вимкнено",
+          "schedule": "Розклад"
+        }
+      }
+    },
+    "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Усього"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Транзитне з'єднання",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "Powerline",
+          "wired": "Дротове",
+          "wireless_2g1": "Бездротова мережа 2.4 ГГц",
+          "wireless_2g2": "Бездротова мережа 2.4 ГГц-2",
+          "wireless_5g1": "Бездротова мережа 5 ГГц",
+          "wireless_5g2": "Бездротова мережа 5 ГГц-2",
+          "wireless_6g1": "Бездротова мережа 6 ГГц",
+          "wireless_6g2": "Бездротова мережа 6 ГГц-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Батьківський вузол"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Швидкість транзитного з'єднання",
+        "state_attributes": {
+          "port": {
+            "name": "Порт"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "RSSI транзитного з'єднання"
+      },
+      "boot_time": {
+        "name": "Час запуску"
       },
       "connected_devices": {
-        "title": "Підключені пристрої",
-        "data": {
-          "track_devices": "Увімкнути трекінг клієнтів",
-          "client_device": "Створювати пристрій, коли я активую device_tracker запис",
-          "clients_in_attr": "Зберігати повний список клієнтів у атрибутах до connected devices сенсору",
-          "client_filter": "Фільтрувати клієнтів",
-          "client_filter_list": "Список клієнтів для фільтру (лише якщо фільтр увімкнено)",
-          "force_clients": "Примусово оновлювати список клієнтів",
-          "force_clients_waittime": "Час очікування (примусове оновлення -> перевірка) (секунд)",
-          "latest_connected": "Кількість останніх підключених пристроїв для зберігання",
-          "interval_devices": "Оновлення клієнтів / AiMesh",
-          "consider_home": "Вважати клієнта 'вдома' протягом (після останнього значення 'online')",
-          "create_devices": "Створювати пристрої при створення записів для окремих клієнтів"
-        }
+        "name": "Підключені пристрої"
       },
-      "intervals": {
-        "title": "Інтервали оновлення",
-        "description": "Значення в секундах",
-        "data": {
-          "cache_time": "Час кешування",
-          "scan_interval": "Інтервал оновлення",
-          "interval_cpu": "Оновлення даних CPU",
-          "interval_firmware": "Оновлення даних прошивки",
-          "interval_gwlan": "Оновлення даних гостьових WLAN",
-          "interval_light": "Оновлення даних light",
-          "interval_misc": "Оновлення даних misc",
-          "interval_network": "Оновлення даних network stat",
-          "interval_parental_control": "Оновлення даних parental control",
-          "interval_ports": "Оновлення даних ports",
-          "interval_ram": "Оновлення даних RAM",
-          "interval_sysinfo": "Оновлення даних sysinfo",
-          "interval_temperature": "Оновлення даних temperature",
-          "interval_vpn": "Оновлення даних VPN",
-          "interval_wan": "Оновлення даних WAN",
-          "interval_wlan": "Оновлення даних WLAN"
-        }
+      "cpu": {
+        "name": "ЦП"
       },
-      "interfaces": {
-        "title": "Інтерфейси для відслідковування",
-        "data": {
-          "interfaces": "Виберіть інтерфейси для відслідковування",
-          "units_speed": "Одиниці вимірювання швидкості",
-          "units_traffic": "Одиниці вимірювання трафіку"
-        }
+      "dsl_datarate_down": {
+        "name": "Швидкість завантаження DSL"
       },
-      "events": {
-        "title": "Події",
-        "description": "Які події повинні викликатися",
-        "data": {
-          "device_connected": "Пристрій підключено (цей пристрій раніше не відслідковувався)",
-          "device_disconnected": "Пристрій відключено",
-          "device_reconnected": "Пристрій знов підключено (цей пристрій вже відслідковувався)",
-          "node_connected": "AiMesh нода підключена (підключено вперше)",
-          "node_disconnected": "AiMesh нода відключена",
-          "node_reconnected": "AiMesh нода знов підключена"
-        }
+      "dsl_datarate_up": {
+        "name": "Швидкість вивантаження DSL"
       },
-      "security": {
-        "title": "Безпека",
-        "data": {
-          "hide_passwords": "Приховати паролі з сенсорів та атрибутів"
-        }
-      }
-    },
-    "error": {
-      "access_error": "Помилка доступу. Перевірте деталі в журналі",
-      "connection_error": "Помилка підключення. Перевірти деталі в журналі подій",
-      "connection_refused": "З'єднання відхилено",
-      "error": "Не вдалося підключитися",
-      "login_blocked": "Вхід заблоковано пристроєм. Будь ласка, зачекайте",
-      "not_confirmed": "Необхідне підтвердження",
-      "timeout": "Таймаут підключення",
-      "unknown": "Невідома помилка",
-      "wrong_credentials": "Неправильні облікові дані"
-    }
-  },
-  "services": {
-    "device_internet_access": {
-      "name": "Інтернет доступ для пристрою",
-      "description": "Змініть доступ до Інтернету за допомогою функції батьківського контролю маршрутизатора. Будь ласка, зверніться до документації для отримання додаткових можливих параметрів",
-      "fields": {
-        "entities": {
-          "name": "Пристрої",
-          "description": "Оберіть пристрої для зміни доступу до Інтернету"
-        },
+      "guest_connected_devices": {
+        "name": "Підключені гостьові пристрої"
+      },
+      "ip_address": {
+        "name": "IP-адреса"
+      },
+      "latest_connected": {
+        "name": "Останнє підключення"
+      },
+      "load_average_1": {
+        "name": "Середнє навантаження (1 хв)"
+      },
+      "load_average_15": {
+        "name": "Середнє навантаження (15 хв)"
+      },
+      "load_average_5": {
+        "name": "Середнє навантаження (5 хв)"
+      },
+      "monitored_connected_since": {
+        "name": "Підключено з"
+      },
+      "monitored_connection": {
+        "name": "Підключення",
         "state": {
-          "name": "Доступ",
-          "description": "Оберіть вид доступу до Інтернету"
+          "wired": "Дротове",
+          "wireless_2g1": "Бездротова мережа 2.4 ГГц",
+          "wireless_2g2": "Бездротова мережа 2.4 ГГц-2",
+          "wireless_5g1": "Бездротова мережа 5 ГГц",
+          "wireless_5g2": "Бездротова мережа 5 ГГц-2",
+          "wireless_6g1": "Бездротова мережа 6 ГГц",
+          "wireless_6g2": "Бездротова мережа 6 ГГц-2"
         }
+      },
+      "monitored_internet_access": {
+        "name": "Доступ до інтернету",
+        "state": {
+          "allow": "Дозволено",
+          "block": "Заблоковано",
+          "schedule": "Розклад"
+        }
+      },
+      "monitored_network": {
+        "name": "Мережа",
+        "state_attributes": {
+          "guest": {
+            "name": "Гостьова"
+          },
+          "sdn": {
+            "name": "Тип мережі"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Вузол"
+      },
+      "monitored_rx_rate": {
+        "name": "Швидкість з'єднання (завантаження)"
+      },
+      "monitored_signal": {
+        "name": "Сигнал"
+      },
+      "monitored_tx_rate": {
+        "name": "Швидкість з'єднання (вивантаження)"
+      },
+      "openvpn_client_state": {
+        "name": "Стан клієнта OpenVPN {name}",
+        "state": {
+          "connected": "Підключено",
+          "connecting": "Підключення",
+          "disconnected": "Відключено",
+          "error": "Помилка"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Підключено з"
+          },
+          "state_reason": {
+            "name": "Причина стану"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "Адреса {name}"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "Віддалена адреса {name}"
+      },
+      "openvpn_server_state": {
+        "name": "Стан {unit}",
+        "state": {
+          "connected": "Працює",
+          "connecting": "Запускається",
+          "disconnected": "Зупинено",
+          "error": "Помилка"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Код помилки"
+          }
+        }
+      },
+      "port": {
+        "name": "Порт {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Можливості"
+          },
+          "max_rate": {
+            "name": "Максимальна швидкість"
+          },
+          "role": {
+            "name": "Роль",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
+      "ram": {
+        "name": "ОЗП"
+      },
+      "temperature_cpu": {
+        "name": "Температура ЦП"
+      },
+      "temperature_radio_2g1": {
+        "name": "Температура 2.4 ГГц"
+      },
+      "temperature_radio_2g2": {
+        "name": "Температура 2.4 ГГц-2"
+      },
+      "temperature_radio_5g1": {
+        "name": "Температура 5 ГГц"
+      },
+      "temperature_radio_5g2": {
+        "name": "Температура 5 ГГц-2"
+      },
+      "temperature_radio_6g1": {
+        "name": "Температура 6 ГГц"
+      },
+      "temperature_radio_6g2": {
+        "name": "Температура 6 ГГц-2"
+      },
+      "total_connected_devices": {
+        "name": "Усього підключених пристроїв"
+      },
+      "traffic_download": {
+        "name": "Завантаження {link}"
+      },
+      "traffic_download_speed": {
+        "name": "Швидкість завантаження {link}"
+      },
+      "traffic_download_speed_avg": {
+        "name": "Середня швидкість завантаження {link}"
+      },
+      "traffic_phy_download_speed": {
+        "name": "Фізична швидкість завантаження {link}"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "Фізична швидкість завантаження {link}"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "Фізична швидкість вивантаження {link}"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "Фізична швидкість вивантаження {link}"
+      },
+      "traffic_rx_speed": {
+        "name": "Швидкість завантаження {link}"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "Середня швидкість завантаження {link}"
+      },
+      "traffic_tx_speed": {
+        "name": "Швидкість вивантаження {link}"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "Середня швидкість вивантаження {link}"
+      },
+      "traffic_upload": {
+        "name": "Вивантаження {link}"
+      },
+      "traffic_upload_speed": {
+        "name": "Швидкість вивантаження {link}"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "Середня швидкість вивантаження {link}"
+      },
+      "uptime": {
+        "name": "Час роботи"
+      },
+      "usb_port": {
+        "name": "Порт {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Можливості"
+          },
+          "max_rate": {
+            "name": "Максимальна швидкість"
+          },
+          "role": {
+            "name": "Роль",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "Додатковий IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "IP резервного WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "Додатковий IP резервного WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Шлюз"
+          },
+          "mask": {
+            "name": "Маска"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "Стан клієнта WireGuard {name}",
+        "state": {
+          "connected": "Підключено",
+          "connecting": "Підключення",
+          "disconnected": "Відключено",
+          "error": "Помилка"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Причина стану"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "Адреса {name}"
       }
     },
-    "remove_trackers": {
-      "name": "Видалити трекери пристроїв",
-      "description": "Видалити трекери з реєстру. Врахуйте наступне: при виконанні цього сервісу, обрані трекери будуть видалені з реєстру. Після цього ви зможете видалити їх сутності вручну.",
-      "fields": {
-        "entities": {
-          "name": "Пристрої",
-          "description": "Оберіть пристрої для видалення з реєстру"
+    "switch": {
+      "aura_night_mode": {
+        "name": "Нічний режим Aura"
+      },
+      "block_internet": {
+        "name": "Блокувати інтернет"
+      },
+      "firewall": {
+        "name": "Брандмауер"
+      },
+      "network": {
+        "name": "Мережа {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Ізоляція AP"
+          },
+          "bands": {
+            "name": "Діапазони"
+          },
+          "hidden": {
+            "name": "Прихована"
+          },
+          "lan_access": {
+            "name": "Доступ до LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Режим фільтра MAC",
+            "state": {
+              "allow": "Дозволити",
+              "deny": "Заборонити",
+              "disabled": "Вимкнено"
+            }
+          },
+          "schedule_mode": {
+            "name": "Режим розкладу",
+            "state": {
+              "disabled": "Вимкнено",
+              "one_time": "Одноразово",
+              "scheduled": "За розкладом"
+            }
+          },
+          "type": {
+            "name": "Тип"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
+      },
+      "network_hidden": {
+        "name": "Мережа {name} прихована"
+      },
+      "openvpn_client": {
+        "name": "Клієнт OpenVPN {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Батьківський контроль"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Резервний WAN"
+      },
+      "wifi_2g1": {
+        "name": "Бездротова мережа 2.4 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Бездротова мережа 2.4 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Бездротова мережа 5 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Бездротова мережа 5 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Бездротова мережа 6 ГГц",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Бездротова мережа 6 ГГц-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Канал"
+          },
+          "channel_bandwidth": {
+            "name": "Ширина каналу",
+            "state": {
+              "auto": "Авто"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Код країни"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "Клієнт WireGuard {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Прошивка"
+      },
+      "firmware_beta": {
+        "name": "Прошивка (бета)"
       }
     }
   },
-  "selector": {
-    "set_pc_rule": {
-      "options": {
-        "allow": "Дозволити доступ",
-        "block": "Заблокувати доступ",
-        "remove": "Видалити правило зі списку"
-      }
+  "exceptions": {
+    "action_failed": {
+      "message": "Неможливо виконати дію {entity}"
+    },
+    "action_not_applied": {
+      "message": "Дію для {entity} не застосовано"
+    },
+    "clients_unread": {
+      "message": "Неможливо очистити клієнтів, доки їх не прочитано"
+    },
+    "monitored_client": {
+      "message": "Спочатку видаліть відстежуваного клієнта цього пристрою"
     }
   }
 }

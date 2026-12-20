@@ -1,46 +1,241 @@
-"""Support for AsusRouter devices."""
+"""AsusRouter integration."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from functools import partial
 import logging
+from typing import TYPE_CHECKING, Any
 
+from asusrouter import AsusRouterError
+from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
+from asusrouter.modules.clients import ARClientsSourceUniversal
+from asusrouter.modules.firmware import ARFirmwareSourceUniversal
+from asusrouter.modules.parental_control import (
+    ARParentalControlSourceUniversal,
+)
+from asusrouter.modules.source import ARDataSource
+from asusrouter.modules.traffic import ARTrafficLink
+from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntry
+from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
 
-from .const import ASUSROUTER, DOMAIN, PLATFORMS, STOP_LISTENER
-from .router import ARDevice
+from .bridge import ARBridge
+from .clients import can_remove_client
+from .const import ENTRY_KEPT_SETTINGS, ENTRY_VERSION
+from .coordinator import (
+    ARCoordinator,
+    ARTopologyCoordinator,
+    async_setup_coordinators,
+)
+from .entity import get_supported
+from .errors import is_auth_error
+from .helpers import get_entry_unique_id, is_client_device
+from .modules import DESCRIPTIONS
+from .monitored import async_adopt_rules, async_sync_monitored
+from .ownership import async_hand_back, async_take_over, get_owned_devices
+from .topology import (
+    async_register_devices,
+    async_remove_stale_devices,
+    async_sync_firmware,
+    async_sync_topology,
+    can_remove_device,
+)
+
+if TYPE_CHECKING:
+    from .entity import AREntityDescription
 
 _LOGGER = logging.getLogger(__name__)
+
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.DEVICE_TRACKER,
+    Platform.EVENT,
+    Platform.LIGHT,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.UPDATE,
+]
+
+
+@dataclass
+class ARRuntimeData:
+    """Runtime data of an AsusRouter config entry."""
+
+    bridge: ARBridge
+    coordinators: dict[ARDataSource, ARCoordinator[Any]] = field(
+        default_factory=dict
+    )
+    # Every AiMesh node at setup, including the ones other entries serve
+    mesh: frozenset[MacAddress] = frozenset()
+    # AiMesh nodes served through this entry
+    nodes: list[MacAddress] = field(default_factory=list)
+    # The AiMesh topology at setup
+    topology: ARAiMeshTopology = field(default_factory=ARAiMeshTopology)
+    # Traffic links of the device's own interfaces at setup
+    interfaces: frozenset[ARTrafficLink] = frozenset()
+
+    def get_node_macs(
+        self, description: AREntityDescription
+    ) -> Iterable[MacAddress]:
+        """Get the AiMesh nodes the description serves."""
+
+        return self.mesh if description.covers_mesh else self.nodes
+
+
+type ARConfigEntry = ConfigEntry[ARRuntimeData]
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+) -> bool:
+    """Move a 0.x entry to the connection settings in the entry data."""
+
+    if config_entry.version > ENTRY_VERSION:
+        # Written by a newer version of the integration
+        return False
+
+    if config_entry.version < ENTRY_VERSION:
+        options = config_entry.options
+        data = {
+            CONF_HOST: config_entry.data[CONF_HOST],
+            **{
+                key: options[key]
+                for key in ENTRY_KEPT_SETTINGS
+                if key in options
+            },
+        }
+        # Every other 0.x option is gone in 1.0
+        hass.config_entries.async_update_entry(
+            config_entry, data=data, options={}, version=ENTRY_VERSION
+        )
+        _LOGGER.debug(
+            "Migrated entry `%s` to version %s",
+            config_entry.title,
+            ENTRY_VERSION,
+        )
+
+    return True
+
+
+def _async_fill_unique_id(
+    hass: HomeAssistant, config_entry: ARConfigEntry, bridge: ARBridge
+) -> None:
+    """Give an entry without a unique ID the one of its device."""
+
+    # An entry of a device without a serial number had no unique ID
+    if config_entry.unique_id:
+        return
+    identity = bridge.identity
+    unique_id = get_entry_unique_id(identity.serial, identity.mac)
+    if unique_id is not None:
+        hass.config_entries.async_update_entry(
+            config_entry, unique_id=unique_id
+        )
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: ARConfigEntry,
 ) -> bool:
     """Set up AsusRouter platform."""
 
-    _LOGGER.debug("Setting up entry")
+    bridge = ARBridge(hass, config_entry.data)
 
-    router = ARDevice(hass, config_entry)
-    await router.setup()
+    try:
+        await bridge.async_connect()
+    except AsusRouterError as ex:
+        await bridge.async_close()
+        host = config_entry.data[CONF_HOST]
+        if is_auth_error(ex):
+            # Reconnecting cannot help, requires new credentials
+            raise ConfigEntryAuthFailed(
+                f"Device `{host}` refused the saved credentials"
+            ) from ex
+        raise ConfigEntryNotReady(f"Cannot connect to `{host}`") from ex
 
-    router.async_on_close(config_entry.add_update_listener(update_listener))
+    _async_fill_unique_id(hass, config_entry, bridge)
 
-    async def async_close_connection(event):
-        """Close router connection on HA stop."""
+    runtime_data = config_entry.runtime_data = ARRuntimeData(bridge=bridge)
 
-        await router.close()
+    topology = bridge.identity.aimesh
+    nodes = bridge.get_nodes(topology)
+    # A node added as its own entry is served by that entry only
+    owned = get_owned_devices(hass, config_entry, (node.mac for node in nodes))
+    runtime_data.mesh = frozenset(node.mac for node in nodes)
+    runtime_data.nodes = [node.mac for node in nodes if node.mac not in owned]
+    runtime_data.topology = topology
 
-    stop_listener = hass.bus.async_listen_once(
-        EVENT_HOMEASSISTANT_STOP, async_close_connection
+    # Platforms cannot ask for new credentials and create only what the
+    # device reports, so every read needed at setup runs here
+    try:
+        runtime_data.interfaces = await bridge.async_get_interfaces()
+        runtime_data.coordinators = await async_setup_coordinators(
+            hass, config_entry, get_supported(DESCRIPTIONS, bridge)
+        )
+    except Exception:
+        # A failed setup is never unloaded
+        await bridge.async_close()
+        raise
+
+    device = async_register_devices(hass, config_entry, nodes, owned)
+    # The device lists itself, so an empty topology is a failed read
+    if topology.nodes:
+        async_remove_stale_devices(hass, config_entry, device, nodes)
+    await async_take_over(hass, config_entry, device)
+
+    # Rules adopted and devices synced before the platforms add the
+    # entities of monitored clients to their devices
+    rules = runtime_data.coordinators.get(ARParentalControlSourceUniversal)
+    if rules is not None:
+        adopt = partial(async_adopt_rules, hass, config_entry, rules)
+        adopt()
+        config_entry.async_on_unload(rules.async_add_listener(adopt))
+    async_sync_monitored(hass, config_entry)
+    config_entry.async_on_unload(
+        config_entry.add_update_listener(_async_update_listener)
     )
 
-    hass.data.setdefault(DOMAIN, {})[config_entry.entry_id] = {
-        ASUSROUTER: router,
-        STOP_LISTENER: stop_listener,
-    }
+    coordinator = runtime_data.coordinators.get(ARAiMeshSourceUniversal)
+    if isinstance(coordinator, ARTopologyCoordinator):
+        config_entry.async_on_unload(
+            coordinator.async_add_listener(
+                partial(async_sync_topology, hass, config_entry, coordinator)
+            )
+        )
+    # The topology refreshes the whole device, else follow the firmware
+    elif (
+        firmware := runtime_data.coordinators.get(ARFirmwareSourceUniversal)
+    ) is not None:
+        config_entry.async_on_unload(
+            firmware.async_add_listener(
+                partial(
+                    async_sync_firmware,
+                    hass,
+                    config_entry,
+                    firmware,
+                    device.id,
+                )
+            )
+        )
+
+    async def async_close_connection(event: Event) -> None:
+        """Close router connection on HA stop."""
+
+        await bridge.async_close()
+
+    config_entry.async_on_unload(
+        hass.bus.async_listen_once(
+            EVENT_HOMEASSISTANT_STOP, async_close_connection
+        )
+    )
 
     await hass.config_entries.async_forward_entry_setups(
         config_entry, PLATFORMS
@@ -49,72 +244,53 @@ async def async_setup_entry(
     return True
 
 
+async def _async_update_listener(
+    hass: HomeAssistant, config_entry: ARConfigEntry
+) -> None:
+    """Follow the monitored clients, no reload needed."""
+
+    async_sync_monitored(hass, config_entry)
+    # A new monitored client gets its entities without waiting for a read
+    clients = config_entry.runtime_data.coordinators.get(
+        ARClientsSourceUniversal
+    )
+    if clients is not None:
+        clients.async_update_listeners()
+
+
 async def async_unload_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: ARConfigEntry,
 ) -> bool:
     """Unload AsusRouter config entry."""
 
-    _LOGGER.debug("Unloading entry")
-
-    unload = await hass.config_entries.async_unload_platforms(
+    if not await hass.config_entries.async_unload_platforms(
         config_entry, PLATFORMS
-    )
+    ):
+        return False
 
-    if unload:
-        # Close connection
-        hass.data[DOMAIN][config_entry.entry_id][STOP_LISTENER]()
-        await hass.data[DOMAIN][config_entry.entry_id][ASUSROUTER].close()
-        hass.data[DOMAIN].pop(config_entry.entry_id)
-
-    return unload
-
-
-async def update_listener(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-) -> None:
-    """Reload on config entry update."""
-
-    _LOGGER.debug("Update listener activated")
-
-    router = hass.data[DOMAIN][config_entry.entry_id][ASUSROUTER]
-
-    if router.update_options(config_entry.options):
-        await hass.config_entries.async_reload(config_entry.entry_id)
-
-
-# Example migration function
-async def async_migrate_entry(
-    hass: HomeAssistant, config_entry: ConfigEntry
-) -> bool:
-    """Migrate old entry."""
-
-    _LOGGER.debug("Migrating from version %s", config_entry.version)
-
-    if config_entry.version == 4:  # noqa: PLR2004
-        new_options = {**config_entry.options}
-        new_options["interval_network"] = new_options.pop(
-            "interval_network_stat", 30
-        )
-
-        config_entry.version = 5
-        hass.config_entries.async_update_entry(
-            config_entry, options=new_options
-        )
-
-    _LOGGER.debug("Migration to version %s successful", config_entry.version)
+    await config_entry.runtime_data.bridge.async_close()
 
     return True
 
 
 async def async_remove_config_entry_device(
-    hass: HomeAssistant, config_entry: ConfigEntry, device_entry: DeviceEntry
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+    device_entry: dr.DeviceEntry,
 ) -> bool:
-    """Remove a device."""
+    """Allow removing a node that left the AiMesh or a forgotten client."""
 
-    # This would actually work and should not provide any issues
+    if is_client_device(device_entry):
+        return can_remove_client(config_entry, device_entry)
 
-    _LOGGER.debug("Removing device")
+    return can_remove_device(config_entry, device_entry)
 
-    return True
+
+async def async_remove_entry(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+) -> None:
+    """Remove AsusRouter config entry."""
+
+    async_hand_back(hass, config_entry)

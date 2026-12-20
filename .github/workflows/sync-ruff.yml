@@ -1,0 +1,224 @@
+# This workflow is partially AI-generated
+name: Sync ruff version
+
+on:
+  workflow_run:
+    workflows: ["Detect ruff bump"]
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+  push:
+    branches: [dev]
+    paths:
+      - ".github/workflows/sync-ruff.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+
+concurrency:
+  group: sync-ruff
+  cancel-in-progress: false
+
+jobs:
+  sync-ruff:
+    name: Sync ruff version
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+
+    steps:
+      - name: Create GitHub App token
+        id: app_token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.AR_APP_ID }}
+          private-key: ${{ secrets.AR_APP_KEY }}
+
+      # --- workflow_run path: Dependabot PR detected, metadata in artifact ---
+
+      - name: Download ruff-bump metadata
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v8
+        with:
+          name: ruff-bump-meta
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ steps.app_token.outputs.token }}
+          path: .meta
+
+      - name: Load from artifact
+        if: github.event_name == 'workflow_run'
+        id: from_run
+        run: |
+          echo "pr_number=$(cat .meta/pr-number)" >> "$GITHUB_OUTPUT"
+          echo "ruff_version=$(cat .meta/ruff-version)" >> "$GITHUB_OUTPUT"
+
+      # --- schedule / push / dispatch path: find open Dependabot ruff PR ---
+
+      - name: Resolve dependabot ruff PR
+        if: github.event_name != 'workflow_run'
+        id: dep_pr
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          JSON=$(gh pr list \
+            --repo "${{ github.repository }}" \
+            --author "dependabot[bot]" \
+            --base dev \
+            --json number,headRefName,title \
+            --jq '[.[] | select(.title | contains("ruff"))] | .[0] // empty')
+          if [ -z "$JSON" ]; then
+            echo "No open dependabot ruff PR"
+            exit 0
+          fi
+          echo "number=$(echo "$JSON" | jq -r '.number')" >> "$GITHUB_OUTPUT"
+          echo "head_ref=$(echo "$JSON" | jq -r '.headRefName')" >> "$GITHUB_OUTPUT"
+
+      - name: Extract ruff version
+        if: github.event_name != 'workflow_run' && steps.dep_pr.outputs.number != ''
+        id: ruff_ver
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          HEAD_REF: ${{ steps.dep_pr.outputs.head_ref }}
+        run: |
+          VERSION=$(gh api "repos/${{ github.repository }}/contents/uv.lock?ref=$HEAD_REF" \
+            --jq '.content' | base64 -d | grep -A1 '^name = "ruff"$' | grep -oP 'version = "\K[^"]+')
+          if [ -z "$VERSION" ]; then
+            echo "::error::ruff not found in uv.lock"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # --- Refresh path: no Dependabot PR, but an open bot PR to rebuild on dev ---
+
+      - name: Find open bot ruff PRs
+        id: bot_pr
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          BRANCHES=$(gh pr list \
+            --repo "${{ github.repository }}" \
+            --base dev \
+            --json headRefName \
+            --jq '.[].headRefName | select(startswith("bot/bump-ruff-"))' \
+            | sort -V)
+          LATEST=$(echo "$BRANCHES" | tail -n 1)
+          echo "version=${LATEST#bot/bump-ruff-}" >> "$GITHUB_OUTPUT"
+          {
+            echo "branches<<EOF"
+            echo "$BRANCHES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # --- Unify all paths ---
+
+      - name: Resolve final values
+        id: resolved
+        env:
+          RUN_PR: ${{ steps.from_run.outputs.pr_number }}
+          RUN_VERSION: ${{ steps.from_run.outputs.ruff_version }}
+          DEP_PR: ${{ steps.dep_pr.outputs.number }}
+          DEP_VERSION: ${{ steps.ruff_ver.outputs.version }}
+          BOT_VERSION: ${{ steps.bot_pr.outputs.version }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            PR_NUMBER="$RUN_PR"
+            VERSION="$RUN_VERSION"
+          else
+            PR_NUMBER="$DEP_PR"
+            VERSION="$DEP_VERSION"
+          fi
+          VERSION="${VERSION:-$BOT_VERSION}"
+          if [ -z "$VERSION" ]; then
+            echo "Nothing to sync"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "branch=bot/bump-ruff-$VERSION" >> "$GITHUB_OUTPUT"
+
+      # --- Rebuild the bot branch on the current dev ---
+
+      - name: Checkout dev
+        if: steps.resolved.outputs.skip == 'false'
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          token: ${{ steps.app_token.outputs.token }}
+
+      - name: Set up uv
+        if: steps.resolved.outputs.skip == 'false'
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Patch version pins and regenerate lock
+        if: steps.resolved.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.resolved.outputs.version }}
+        run: |
+          sed -i 's/"ruff==[^"]*"/"ruff=='"$VERSION"'"/' pyproject.toml
+          sed -i '\|astral-sh/ruff-pre-commit|{n; s/rev: .*/rev: v'"$VERSION"'/}' .pre-commit-config.yaml
+          uv lock --upgrade-package ruff
+
+      # Force-pushes the branch on every run, so the PR always sits on the current dev.
+      # With no diff to dev (version already merged) the branch is deleted
+      - name: Create or update bot PR
+        if: steps.resolved.outputs.skip == 'false'
+        id: create_pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          sign-commits: true
+          commit-message: "Bump ruff to ${{ steps.resolved.outputs.version }}"
+          branch: ${{ steps.resolved.outputs.branch }}
+          base: dev
+          add-paths: |
+            pyproject.toml
+            .pre-commit-config.yaml
+            uv.lock
+          title: "Bump ruff to ${{ steps.resolved.outputs.version }}"
+          body: "Bumps `ruff` to `${{ steps.resolved.outputs.version }}` in `pyproject.toml`, `.pre-commit-config.yaml`, and `uv.lock`."
+          author: "asusrouter-bot <asusrouter-bot@users.noreply.github.com>"
+          committer: "asusrouter-bot <asusrouter-bot@users.noreply.github.com>"
+          labels: dependencies
+          delete-branch: true
+
+      - name: Enable Pull Request Automerge
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        uses: peter-evans/enable-pull-request-automerge@v3.0.0
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          pull-request-number: ${{ steps.create_pr.outputs.pull-request-number }}
+          merge-method: squash
+
+      - name: Close superseded PRs
+        if: steps.create_pr.outputs.pull-request-url != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          PR_NUMBER: ${{ steps.resolved.outputs.pr_number }}
+          BOT_PR: ${{ steps.create_pr.outputs.pull-request-url }}
+          BRANCH: ${{ steps.resolved.outputs.branch }}
+          BOT_BRANCHES: ${{ steps.bot_pr.outputs.branches }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr close "$PR_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --comment "Superseded by $BOT_PR which also updates \`pyproject.toml\` and \`.pre-commit-config.yaml\`." \
+              || true
+          fi
+          for OLD in $BOT_BRANCHES; do
+            [ "$OLD" = "$BRANCH" ] && continue
+            gh pr close "$OLD" \
+              --repo "${{ github.repository }}" \
+              --comment "Superseded by $BOT_PR" \
+              --delete-branch \
+              || true
+          done

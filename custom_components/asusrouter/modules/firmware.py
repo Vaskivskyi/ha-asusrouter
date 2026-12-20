@@ -1,31 +1,53 @@
-"""Firmware module for AsusRouter integration."""
+"""AsusRouter firmware module."""
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
+from asusrouter.modules.firmware import (
+    ARFirmwareSourceUniversal,
+    ARFirmwareState,
+)
+from homeassistant.components.update import UpdateDeviceClass
 
-def to_ha(data: dict[str, Any] | None) -> dict[str, Any]:
-    """Convert AsusRouter firmware data to Home Assistant format."""
+from ..entity import ARUpdateDescription
+from ..helpers import to_version
 
-    if not data:
-        return {}
+FIRMWARE_INTERVAL = timedelta(minutes=5)
 
-    # Current firmware
-    _current = data.get("current")
-    _current = str(_current) if _current else None
 
-    # Available stable firmware
-    _latest = data.get("available")
-    _latest = str(_latest) if _latest else _current
+def _get_firmware(data: Any) -> ARFirmwareState | None:
+    """Get the firmware state, None when nothing was read."""
 
-    # Available beta firmware
-    _latest_beta = data.get("available_beta")
-    _latest_beta = str(_latest_beta) if _latest_beta else _current
+    return data if isinstance(data, ARFirmwareState) else None
 
-    return {
-        "current": _current,
-        "latest": _latest,
-        "latest_beta": _latest_beta,
-        "release_note": data.get("release_note"),
-    }
+
+UPDATES: tuple[ARUpdateDescription, ...] = (
+    ARUpdateDescription(
+        key="firmware",
+        translation_key="firmware",
+        source=ARFirmwareSourceUniversal,
+        update_interval=FIRMWARE_INTERVAL,
+        unique_id_name="Firmware update",
+        # The device reports its firmware, not keyed by its MAC
+        data_fn=_get_firmware,
+        value_fn=lambda firmware: to_version(firmware.current),
+        latest_fn=lambda firmware: to_version(firmware.latest),
+        release_notes_fn=lambda firmware: firmware.web.release_note,
+        device_class=UpdateDeviceClass.FIRMWARE,
+    ),
+    ARUpdateDescription(
+        key="firmware_beta",
+        translation_key="firmware_beta",
+        source=ARFirmwareSourceUniversal,
+        update_interval=FIRMWARE_INTERVAL,
+        unique_id_name="Firmware update (Beta)",
+        # The device reports its firmware, not keyed by its MAC
+        data_fn=_get_firmware,
+        value_fn=lambda firmware: to_version(firmware.current),
+        latest_fn=lambda firmware: to_version(firmware.latest_beta),
+        device_class=UpdateDeviceClass.FIRMWARE,
+        entity_registry_enabled_default=False,
+    ),
+)

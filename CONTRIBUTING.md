@@ -117,11 +117,39 @@ These are already included in `.vscode/settings.example.json`:
 
 ---
 
+## README
+
+`README.md` is generated - never edit it directly. Edit the sources in `readme/` and run:
+
+```sh
+uv run python scripts/build_readme.py
+```
+
+The pre-commit hook does this for you; CI fails if the result is out of date.
+
+- `readme/sections/` - prose owned by this repository.
+- `readme/shared/` and `scripts/build_readme.py` - mirrored from
+  [asusrouter](https://github.com/Vaskivskyi/asusrouter) by the `Sync README from asusrouter`
+  workflow. Do not edit them here, the next sync overwrites the changes.
+  **New supported devices go to `readme/shared/devices.json` in the library repository.**
+
+---
+
 ## Pull Requests
 
 - Ensure all pre-commit hooks pass before pushing.
 - Make sure your code is covered by tests.
 - Describe your changes clearly in the PR description.
+- Fill in the pull request template, including the **AI use** part. A bot checks it.
+
+---
+
+## AI use
+
+AI tools are allowed, but their use must be disclosed:
+
+- **Pull requests:** tick whether AI was used, and if so, name the tool and what it did. You must fully understand the code you submit and be able to explain every change.
+- **Issues and ideas:** describe only what you see yourself on your device and in your setup. AI-generated analysis, guesses about the code or suggested fixes are not needed: they make reports much harder to work with and often hide the data needed to fix the issue.
 
 ---
 

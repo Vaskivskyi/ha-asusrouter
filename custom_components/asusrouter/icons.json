@@ -1,0 +1,474 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "default": "mdi:access-point-network-off",
+        "state": {
+          "on": "mdi:access-point-network"
+        }
+      },
+      "connected": {
+        "default": "mdi:lan-disconnect",
+        "state": {
+          "on": "mdi:lan-connect"
+        }
+      },
+      "ddns": {
+        "default": "mdi:dns-outline"
+      },
+      "dual_wan": {
+        "default": "mdi:call-split"
+      },
+      "internet": {
+        "default": "mdi:web-off",
+        "state": {
+          "on": "mdi:web"
+        }
+      },
+      "openvpn_peer": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      },
+      "wan": {
+        "default": "mdi:wan"
+      },
+      "wan_aggregation": {
+        "default": "mdi:call-merge"
+      },
+      "wan_secondary": {
+        "default": "mdi:wan"
+      },
+      "wireguard_peer": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "default": "mdi:ip-network"
+      },
+      "clean_up_clients": {
+        "default": "mdi:broom"
+      },
+      "node_reboot": {
+        "default": "mdi:restart"
+      },
+      "node_reconnect": {
+        "default": "mdi:lan-connect"
+      },
+      "reboot": {
+        "default": "mdi:restart"
+      },
+      "reboot_nodes": {
+        "default": "mdi:restart"
+      },
+      "reconnect_nodes": {
+        "default": "mdi:lan-connect"
+      },
+      "rescan_clients": {
+        "default": "mdi:magnify-scan"
+      },
+      "restart_dns": {
+        "default": "mdi:dns"
+      },
+      "restart_firewall": {
+        "default": "mdi:wall-fire"
+      },
+      "restart_httpd": {
+        "default": "mdi:restart"
+      },
+      "restart_upnp": {
+        "default": "mdi:router-network"
+      },
+      "restart_wan": {
+        "default": "mdi:wan"
+      },
+      "restart_wired": {
+        "default": "mdi:ethernet"
+      },
+      "restart_wireless": {
+        "default": "mdi:wifi-refresh"
+      },
+      "wan_reconnect": {
+        "default": "mdi:wan"
+      },
+      "wan_reconnect_secondary": {
+        "default": "mdi:wan"
+      }
+    },
+    "device_tracker": {
+      "client": {
+        "default": "mdi:lan-disconnect",
+        "state": {
+          "home": "mdi:lan-connect"
+        }
+      }
+    },
+    "event": {
+      "client_connected": {
+        "default": "mdi:lan-connect"
+      },
+      "client_disconnected": {
+        "default": "mdi:lan-disconnect"
+      },
+      "new_client": {
+        "default": "mdi:new-box"
+      },
+      "new_node": {
+        "default": "mdi:access-point-plus"
+      },
+      "node_connected": {
+        "default": "mdi:access-point-check"
+      },
+      "node_disconnected": {
+        "default": "mdi:access-point-off"
+      }
+    },
+    "light": {
+      "aura": {
+        "default": "mdi:led-strip-variant-off",
+        "state": {
+          "on": "mdi:led-strip-variant"
+        }
+      },
+      "aura_zone": {
+        "default": "mdi:led-strip-variant-off",
+        "state": {
+          "on": "mdi:led-strip-variant"
+        }
+      },
+      "led": {
+        "default": "mdi:led-off",
+        "state": {
+          "on": "mdi:led-on"
+        }
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "default": "mdi:web",
+        "state": {
+          "block": "mdi:web-off",
+          "schedule": "mdi:web-clock"
+        }
+      }
+    },
+    "sensor": {
+      "aimesh": {
+        "default": "mdi:devices"
+      },
+      "backhaul": {
+        "default": "mdi:transit-connection-variant"
+      },
+      "backhaul_link_rate": {
+        "default": "mdi:ethernet"
+      },
+      "backhaul_rssi": {
+        "default": "mdi:wifi"
+      },
+      "boot_time": {
+        "default": "mdi:restart"
+      },
+      "connected_devices": {
+        "default": "mdi:devices"
+      },
+      "cpu": {
+        "default": "mdi:cpu-32-bit"
+      },
+      "dsl_datarate_down": {
+        "default": "mdi:download-network-outline"
+      },
+      "dsl_datarate_up": {
+        "default": "mdi:upload-network-outline"
+      },
+      "guest_connected_devices": {
+        "default": "mdi:account-multiple"
+      },
+      "ip_address": {
+        "default": "mdi:ip-network"
+      },
+      "latest_connected": {
+        "default": "mdi:clock-plus-outline"
+      },
+      "load_average_1": {
+        "default": "mdi:cpu-32-bit"
+      },
+      "load_average_15": {
+        "default": "mdi:cpu-32-bit"
+      },
+      "load_average_5": {
+        "default": "mdi:cpu-32-bit"
+      },
+      "monitored_connected_since": {
+        "default": "mdi:clock-start"
+      },
+      "monitored_connection": {
+        "default": "mdi:wifi",
+        "state": {
+          "wired": "mdi:ethernet"
+        }
+      },
+      "monitored_internet_access": {
+        "default": "mdi:web",
+        "state": {
+          "block": "mdi:web-off",
+          "schedule": "mdi:web-clock"
+        }
+      },
+      "monitored_network": {
+        "default": "mdi:wifi"
+      },
+      "monitored_node": {
+        "default": "mdi:router-wireless"
+      },
+      "monitored_rx_rate": {
+        "default": "mdi:download-network"
+      },
+      "monitored_signal": {
+        "default": "mdi:wifi-strength-2"
+      },
+      "monitored_tx_rate": {
+        "default": "mdi:upload-network"
+      },
+      "openvpn_client_state": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "connected": "mdi:check-network-outline"
+        }
+      },
+      "openvpn_peer_address": {
+        "default": "mdi:ip-network"
+      },
+      "openvpn_peer_remote_address": {
+        "default": "mdi:ip-network-outline"
+      },
+      "openvpn_server_state": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "connected": "mdi:check-network-outline"
+        }
+      },
+      "port": {
+        "default": "mdi:ethernet"
+      },
+      "port_forwarding_rule": {
+        "default": "mdi:router-network"
+      },
+      "ram": {
+        "default": "mdi:memory"
+      },
+      "temperature_cpu": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_2g1": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_2g2": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_5g1": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_5g2": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_6g1": {
+        "default": "mdi:thermometer"
+      },
+      "temperature_radio_6g2": {
+        "default": "mdi:thermometer"
+      },
+      "total_connected_devices": {
+        "default": "mdi:devices"
+      },
+      "traffic_download": {
+        "default": "mdi:download-outline"
+      },
+      "traffic_download_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_download_speed_avg": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_phy_download_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_phy_rx_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_phy_tx_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_phy_upload_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_rx_speed": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_rx_speed_avg": {
+        "default": "mdi:download-network-outline"
+      },
+      "traffic_tx_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_tx_speed_avg": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_upload": {
+        "default": "mdi:upload-outline"
+      },
+      "traffic_upload_speed": {
+        "default": "mdi:upload-network-outline"
+      },
+      "traffic_upload_speed_avg": {
+        "default": "mdi:upload-network-outline"
+      },
+      "uptime": {
+        "default": "mdi:timer-outline"
+      },
+      "usb_port": {
+        "default": "mdi:usb-port"
+      },
+      "wan_ip": {
+        "default": "mdi:ip"
+      },
+      "wan_ip_extra": {
+        "default": "mdi:ip"
+      },
+      "wan_ip_secondary": {
+        "default": "mdi:ip"
+      },
+      "wan_ip_secondary_extra": {
+        "default": "mdi:ip"
+      },
+      "wireguard_client_state": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "connected": "mdi:check-network-outline"
+        }
+      },
+      "wireguard_peer_address": {
+        "default": "mdi:ip-network"
+      }
+    },
+    "switch": {
+      "aura_night_mode": {
+        "default": "mdi:weather-night"
+      },
+      "block_internet": {
+        "default": "mdi:lock-open-variant-outline",
+        "state": {
+          "on": "mdi:lock-outline"
+        }
+      },
+      "firewall": {
+        "default": "mdi:shield-off-outline",
+        "state": {
+          "on": "mdi:wall-fire"
+        }
+      },
+      "network": {
+        "default": "mdi:access-point-network-off",
+        "state": {
+          "on": "mdi:access-point-network"
+        }
+      },
+      "network_hidden": {
+        "default": "mdi:eye-outline",
+        "state": {
+          "on": "mdi:eye-off-outline"
+        }
+      },
+      "openvpn_client": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      },
+      "openvpn_server": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      },
+      "parental_control": {
+        "default": "mdi:magnify",
+        "state": {
+          "on": "mdi:magnify-expand"
+        }
+      },
+      "port_forwarding": {
+        "default": "mdi:lan-disconnect",
+        "state": {
+          "on": "mdi:lan-connect"
+        }
+      },
+      "wan_enable": {
+        "default": "mdi:wan"
+      },
+      "wan_enable_secondary": {
+        "default": "mdi:wan"
+      },
+      "wifi_2g1": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wifi_2g2": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wifi_5g1": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wifi_5g2": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wifi_6g1": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wifi_6g2": {
+        "default": "mdi:wifi-off",
+        "state": {
+          "on": "mdi:wifi"
+        }
+      },
+      "wireguard_client": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      },
+      "wireguard_server": {
+        "default": "mdi:close-network-outline",
+        "state": {
+          "on": "mdi:check-network-outline"
+        }
+      }
+    },
+    "update": {
+      "firmware": {
+        "default": "mdi:update"
+      },
+      "firmware_beta": {
+        "default": "mdi:update"
+      }
+    }
+  }
+}

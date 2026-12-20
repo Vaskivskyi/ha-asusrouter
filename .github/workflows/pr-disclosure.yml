@@ -1,0 +1,20 @@
+name: PR disclosure
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-disclosure-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: PR disclosure
+    uses: Vaskivskyi/asusrouter/.github/workflows/pr-disclosure-reusable.yml@dev
+    secrets:
+      app_id: ${{ secrets.AR_APP_ID }}
+      app_key: ${{ secrets.AR_APP_KEY }}

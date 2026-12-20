@@ -1,270 +1,1102 @@
 {
   "config": {
-    "flow_title": "{name} ({host})",
+    "flow_title": "{name}",
     "step": {
       "find": {
-        "title": "Pridať zariadenie",
-        "description": "Ako pridať svoje zariadenie",
+        "title": "Umiestnenie zariadenia",
+        "description": "Ako nájsť svoje zariadenie",
         "data": {
-          "host": "Hostiteľ / IP adresa"
+          "host": "Názov hostiteľa / IP adresa"
         }
       },
       "credentials": {
         "title": "Prihlasovacie údaje",
         "description": "Rovnaké ako pre webový panel zariadenia",
         "data": {
-          "username": "Uživateľské meno",
+          "username": "Používateľské meno",
           "password": "Heslo",
-          "port": "Port (0 pre použitie východzej hodnoty)",
+          "port": "Port (0 pre použitie predvolenej hodnoty)",
           "ssl": "Použiť pripojenie SSL"
         }
       },
-      "operation": {
-        "title": "Prevádzkový režim",
+      "reauth_confirm": {
+        "title": "Opätovné overenie",
+        "description": "Zariadenie `{host}` odmietlo uložené prihlasovacie údaje",
         "data": {
-          "mode": "[NT] Device mode",
-          "enable_control": "Povoliť ovládanie zariadenia",
-          "split_intervals": "Povoliť intervaly aktualizáce pre každý senzor"
+          "username": "Používateľské meno",
+          "password": "Heslo"
         }
       },
-      "options": {
-        "title": "[NT] Additional options",
-        "menu_options": {
-          "connected_devices": "[NT] Connected devices",
-          "intervals": "Intervaly aktualizácie",
-          "interfaces": "Rozhrania sledovania",
-          "events": "Udalosti Home Assistant",
-          "security": "Možnosti zabezpečenia",
-          "finish": "[NT] Save and finish"
-        }
-      },
-      "connected_devices": {
-        "title": "Connected devices",
+      "reconfigure": {
+        "title": "Nastavenia pripojenia",
+        "description": "Zmeňte, ako sa Home Assistant pripája k vášmu zariadeniu",
         "data": {
-          "track_devices": "Povoliť sledovanie zariadení",
-          "client_device": "[NT] Create a device when I enable device_tracker entity",
-          "clients_in_attr": "[NT] Store clients list in attributes of the connected devices sensor",
-          "client_filter": "[NT] Filter clients",
-          "client_filter_list": "[NT] List of clients to filter (only active if filter is enabled)",
-          "force_clients": "[NT] Force clients update",
-          "force_clients_waittime": "[NT] Wait time (force update -> check) (seconds)",
-          "latest_connected": "Počet najnovších pripojených zariadení pre uloženie",
-          "interval_devices": "[NT] Devices / AiMesh update",
-          "consider_home": "Považovať zariadenie že je doma (po poslednom 'online' stave)",
-          "create_devices": "Create HA devices when creating clients entities"
-        }
-      },
-      "intervals": {
-        "title": "Intervaly aktualizácie",
-        "description": "Hodnoty sú v sekundách",
-        "data": {
-          "cache_time": "Čas medzipamäti",
-          "scan_interval": "Aktualizácia entít",
-          "interval_cpu": "Údaje CPU",
-          "interval_firmware": "Údaje firmwaru",
-          "interval_gwlan": "Interval GWLAN",
-          "interval_light": "Stav LED",
-          "interval_misc": "Rôzne údaje",
-          "interval_network": "Údaje o štatistikách siete",
-          "interval_parental_control": "Údaje rodičovskej kontroly",
-          "interval_ports": "Údaje portov",
-          "interval_ram": "Údaje RAM",
-          "interval_sysinfo": "Údaje systémové info",
-          "interval_temperature": "Údaje o teplote",
-          "interval_vpn": "Údaje VPN",
-          "interval_wan": "Údaje WAN",
-          "interval_wlan": "Údaje WLAN"
-        }
-      },
-      "interfaces": {
-        "title": "Rozhranie sledovania",
-        "data": {
-          "interfaces": "Vyberte sieťové rozhranie sledovania",
-          "units_speed": "Jednotky pre rýchlost",
-          "units_traffic": "Jednotky pre sieťovú prevádzku"
-        }
-      },
-      "events": {
-        "title": "Udalosti",
-        "description": "Ktoré udalosti sa majú oznamovať",
-        "data": {
-          "device_connected": "Zariadenie pripojené (zariadenie nebolo predtým sledované)",
-          "device_disconnected": "Zariadenie odpojené",
-          "device_reconnected": "Zariadenie bolo znovu pripojené (toto zariadenie už bolo sledované)",
-          "node_connected": "[NT] AiMesh node connected (not seen before)",
-          "node_disconnected": "[NT] AiMesh node disconnected",
-          "node_reconnected": "[NT] AiMesh node reconnected"
-        }
-      },
-      "security": {
-        "title": "Zabezpečenie",
-        "data": {
-          "hide_passwords": "Skryť heslá zo senzorov a atribútov"
+          "host": "Názov hostiteľa / IP adresa",
+          "username": "Používateľské meno",
+          "password": "Heslo",
+          "port": "Port (0 pre použitie predvolenej hodnoty)",
+          "ssl": "Použiť pripojenie SSL"
         }
       }
     },
     "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
-      "cannot_resolve_host": "Nedá sa rozpoznať názov hostiteľa. Skúste použiť IP adresu",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
-      "connection_refused": "Pripojenie odmietnuté",
-      "error": "Nepodarilo se pripojiť",
+      "access_error": "Chyba prístupu. Podrobnosti nájdete v protokole",
+      "cannot_resolve": "Nedá sa rozpoznať názov hostiteľa. Skúste použiť IP adresu",
+      "connection_error": "Chyba pripojenia. Podrobnosti nájdete v protokole",
+      "error": "Nepodarilo sa pripojiť",
       "login_blocked": "Prihlásenie je blokované zariadením. Počkajte prosím",
-      "password_missing": "Chýba heslo",
-      "timeout": "[NT] Timeout error",
+      "no_identifier": "Zariadenie nehlási sériové číslo ani MAC adresu",
+      "timeout": "Vypršal časový limit",
       "unknown": "Neznáma chyba",
       "wrong_credentials": "Chybné prihlasovacie údaje"
     },
     "abort": {
-      "already_configured": "[NT] Device is already configured",
-      "no_serial": "[NT] This device does not provide serial number. Discovery aborted",
-      "not_router": "[NT] Not an Asus router. Cannot be configured"
+      "already_configured": "Zariadenie je už nakonfigurované",
+      "reauth_successful": "Opätovné overenie bolo úspešné",
+      "reconfigure_successful": "Zmena konfigurácie bola úspešná",
+      "unique_id_mismatch": "Toto je iné zariadenie. Operácia prerušená"
     }
   },
-  "options": {
-    "step": {
-      "options": {
-        "title": "Zmena konfigurácií",
-        "menu_options": {
-          "credentials": "Prihlasovacie údaje a nastavenie pripojenia",
-          "operation": "Prevádzkový režim",
-          "connected_devices": "[NT] Connected devices",
-          "intervals": "Intervaly aktualizácie",
-          "interfaces": "Rozhrania sledovania",
-          "events": "Udalosti Home Assistant",
-          "security": "Možnosti zabezpečenia",
-          "finish": "[NT] Save and finish",
-          "device": "Parametre identifikácie a pripojenia"
+  "config_subentries": {
+    "client": {
+      "entry_type": "Sledovaný klient",
+      "initiate_flow": {
+        "user": "Pridať sledovaného klienta"
+      },
+      "step": {
+        "user": {
+          "title": "Sledovaný klient",
+          "description": "Jedno zariadenie so všetkými MAC adresami, s ktorými sa pripája",
+          "data": {
+            "macs": "Klienti",
+            "name": "Názov"
+          },
+          "data_description": {
+            "macs": "Vyberte klientov hlásených zariadením alebo zadajte MAC adresy",
+            "name": "Nechajte prázdne na použitie názvu, ktorý hlási zariadenie"
+          }
+        },
+        "reconfigure": {
+          "title": "Sledovaný klient",
+          "description": "Jedno zariadenie so všetkými MAC adresami, s ktorými sa pripája",
+          "data": {
+            "macs": "Klienti",
+            "name": "Názov"
+          },
+          "data_description": {
+            "macs": "Vyberte klientov hlásených zariadením alebo zadajte MAC adresy",
+            "name": "Nechajte prázdne na použitie názvu, ktorý hlási zariadenie"
+          }
         }
       },
-      "credentials": {
-        "title": "Prihlasovacie údaje",
-        "description": "Rovnaké ako pre webový panel zariadenia",
-        "data": {
-          "username": "Uživateľské meno",
-          "password": "Heslo",
-          "port": "Port (0 pre použitie východzej hodnoty)",
-          "ssl": "Použiť pripojenie SSL"
+      "error": {
+        "invalid_mac": "Neplatná MAC adresa",
+        "mac_monitored": "MAC adresa už patrí inému sledovanému klientovi",
+        "no_macs": "Pridajte aspoň jednu MAC adresu"
+      },
+      "abort": {
+        "reconfigure_successful": "Sledovaný klient bol aktualizovaný"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "Server OpenVPN"
+    },
+    "port_forwarding": {
+      "name": "Presmerovanie portov"
+    },
+    "wireguard_server": {
+      "name": "Server WireGuard"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Chrbticová sieť",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Izolácia AP"
+          },
+          "bands": {
+            "name": "Pásma"
+          },
+          "hidden": {
+            "name": "Skrytá"
+          },
+          "lan_access": {
+            "name": "Prístup k LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Režim filtra MAC",
+            "state": {
+              "allow": "Povoliť",
+              "deny": "Zakázať",
+              "disabled": "Vypnuté"
+            }
+          },
+          "schedule_mode": {
+            "name": "Režim plánu",
+            "state": {
+              "disabled": "Vypnuté",
+              "one_time": "Jednorazovo",
+              "scheduled": "Naplánované"
+            }
+          },
+          "type": {
+            "name": "Typ"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
       },
-      "operation": {
-        "title": "Prevádzkový režim",
-        "data": {
-          "mode": "[NT] Device mode",
-          "enable_control": "Povoliť ovladanie zariadenia",
-          "split_intervals": "Povoliť intervaly aktualizácie pre každý senzor"
+      "connected": {
+        "name": "Pripojené"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Zapnuté"
+          },
+          "hostname": {
+            "name": "Názov hostiteľa"
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "old_name": {
+            "name": "Predchádzajúci názov hostiteľa"
+          },
+          "replace_status": {
+            "name": "Stav nahradenia"
+          },
+          "server": {
+            "name": "Server"
+          },
+          "status": {
+            "name": "Stav"
+          },
+          "updated": {
+            "name": "Aktualizované"
+          }
         }
+      },
+      "dual_wan": {
+        "name": "Duálna WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Režim",
+            "state": {
+              "failover": "Prevzatie pri zlyhaní",
+              "fallback": "Návrat",
+              "load_balance": "Vyvažovanie záťaže"
+            }
+          },
+          "priority": {
+            "name": "Priorita"
+          }
+        }
+      },
+      "internet": {
+        "name": "Internet",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "wan_unit": {
+            "name": "Číslo WAN"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Spojenie"
+          },
+          "primary": {
+            "name": "Primárna"
+          },
+          "protocol": {
+            "name": "Protokol"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "Agregácia WAN",
+        "state_attributes": {
+          "ports": {
+            "name": "Porty"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "Sekundárna WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Spojenie"
+          },
+          "primary": {
+            "name": "Primárna"
+          },
+          "protocol": {
+            "name": "Protokol"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Skontrolovať verejnú IP"
+      },
+      "clean_up_clients": {
+        "name": "Vyčistiť klientov"
+      },
+      "node_reboot": {
+        "name": "Reštartovať"
+      },
+      "node_reconnect": {
+        "name": "Znova pripojiť"
+      },
+      "reboot": {
+        "name": "Reštartovať"
+      },
+      "reboot_nodes": {
+        "name": "Reštartovať všetky uzly"
+      },
+      "reconnect_nodes": {
+        "name": "Znova pripojiť všetky uzly"
+      },
+      "rescan_clients": {
+        "name": "Znova vyhľadať klientov"
+      },
+      "restart_dns": {
+        "name": "Reštartovať server DNS"
+      },
+      "restart_firewall": {
+        "name": "Reštartovať firewall"
+      },
+      "restart_httpd": {
+        "name": "Reštartovať server HTTP"
+      },
+      "restart_upnp": {
+        "name": "Reštartovať UPnP"
+      },
+      "restart_wan": {
+        "name": "Reštartovať WAN"
+      },
+      "restart_wired": {
+        "name": "Reštartovať káblovú sieť"
+      },
+      "restart_wireless": {
+        "name": "Reštartovať bezdrôtovú sieť"
+      },
+      "wan_reconnect": {
+        "name": "Znova pripojiť WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Znova pripojiť sekundárnu WAN"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Klient pripojený",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Pripojené od"
+          },
+          "connection_type": {
+            "name": "Typ pripojenia"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Pripojené"
+            }
+          },
+          "guest": {
+            "name": "Sieť pre hostí"
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "name": {
+            "name": "Názov"
+          },
+          "node": {
+            "name": "Uzol"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Klient odpojený",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Pripojené od"
+          },
+          "connection_type": {
+            "name": "Typ pripojenia"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Odpojené"
+            }
+          },
+          "guest": {
+            "name": "Sieť pre hostí"
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "name": {
+            "name": "Názov"
+          },
+          "node": {
+            "name": "Uzol"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Nový klient",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Pripojené od"
+          },
+          "connection_type": {
+            "name": "Typ pripojenia"
+          },
+          "event_type": {
+            "state": {
+              "new": "Nový"
+            }
+          },
+          "guest": {
+            "name": "Sieť pre hostí"
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "name": {
+            "name": "Názov"
+          },
+          "node": {
+            "name": "Uzol"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Nový uzol AiMesh",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Nový"
+            }
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Názov"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "Uzol AiMesh pripojený",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Pripojené"
+            }
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Názov"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "Uzol AiMesh odpojený",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Odpojené"
+            }
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "mac": {
+            "name": "MAC adresa"
+          },
+          "model": {
+            "name": "Model"
+          },
+          "name": {
+            "name": "Názov"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Blikanie",
+              "breathing": "Dýchanie",
+              "color_cycle": "Striedanie farieb",
+              "comet": "Kométa",
+              "custom": "Vlastný",
+              "event": "Udalosť",
+              "evolution": "Evolúcia",
+              "flash": "Záblesk",
+              "gradient": "Prechod",
+              "marquee": "Bežiace svetlo",
+              "rainbow": "Dúha",
+              "starry_night": "Hviezdna noc",
+              "static": "Statický",
+              "strobing": "Stroboskop",
+              "wave": "Vlna",
+              "yoyo": "Jojo"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Zóna Aura {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Blikanie",
+              "breathing": "Dýchanie",
+              "color_cycle": "Striedanie farieb",
+              "comet": "Kométa",
+              "custom": "Vlastný",
+              "event": "Udalosť",
+              "evolution": "Evolúcia",
+              "flash": "Záblesk",
+              "gradient": "Prechod",
+              "marquee": "Bežiace svetlo",
+              "rainbow": "Dúha",
+              "starry_night": "Hviezdna noc",
+              "static": "Statický",
+              "strobing": "Stroboskop",
+              "wave": "Vlna",
+              "yoyo": "Jojo"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Rodičovská kontrola",
+        "state": {
+          "block": "Blokovať",
+          "off": "Vypnuté",
+          "schedule": "Plán"
+        }
+      }
+    },
+    "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Celkom"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Chrbticové spojenie",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "Powerline",
+          "wired": "Káblové",
+          "wireless_2g1": "Bezdrôtová sieť 2.4 GHz",
+          "wireless_2g2": "Bezdrôtová sieť 2.4 GHz-2",
+          "wireless_5g1": "Bezdrôtová sieť 5 GHz",
+          "wireless_5g2": "Bezdrôtová sieť 5 GHz-2",
+          "wireless_6g1": "Bezdrôtová sieť 6 GHz",
+          "wireless_6g2": "Bezdrôtová sieť 6 GHz-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Nadradený uzol"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Rýchlosť chrbticového spojenia",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "RSSI chrbticového spojenia"
+      },
+      "boot_time": {
+        "name": "Čas spustenia"
       },
       "connected_devices": {
-        "title": "Connected devices",
-        "data": {
-          "track_devices": "Povoliť sledovanie zariadení",
-          "client_device": "[NT] Create a device when I enable device_tracker entity",
-          "clients_in_attr": "[NT] Store clients list in attributes of the connected devices sensor",
-          "client_filter": "[NT] Filter clients",
-          "client_filter_list": "[NT] List of clients to filter (only active if filter is enabled)",
-          "force_clients": "[NT] Force clients update",
-          "force_clients_waittime": "[NT] Wait time (force update -> check) (seconds)",
-          "latest_connected": "Počet najnovších pripojených zariadení pre uloženie",
-          "interval_devices": "[NT] Devices / AiMesh update",
-          "consider_home": "Považovať zariadenie že je doma (po poslednom 'online' stave)",
-          "create_devices": "Create HA devices when creating clients entities"
-        }
+        "name": "Pripojené zariadenia"
       },
-      "intervals": {
-        "title": "Intervaly aktualizáce",
-        "description": "Hodnoty sú v sekundách",
-        "data": {
-          "cache_time": "Čas mezipamäte",
-          "scan_interval": "Aktualizácia entít",
-          "interval_cpu": "Údaje CPU",
-          "interval_firmware": "Údaje firmwaru",
-          "interval_gwlan": "Interval GWLAN",
-          "interval_light": "Stav LED",
-          "interval_misc": "Rôzne údaje",
-          "interval_network": "Údaje o statistikách siete",
-          "interval_parental_control": "Údaje rodičovskej kontroly",
-          "interval_ports": "Údaje portov",
-          "interval_ram": "Údaje RAM",
-          "interval_sysinfo": "Údaje systémové info",
-          "interval_temperature": "Údaje o teplote",
-          "interval_vpn": "Údaje VPN",
-          "interval_wan": "Údaje WAN",
-          "interval_wlan": "Údaje WLAN"
-        }
+      "cpu": {
+        "name": "CPU"
       },
-      "interfaces": {
-        "title": "Rozhranie sledovania",
-        "data": {
-          "interfaces": "Vyberte sieťové rozhranie sledovania",
-          "units_speed": "Jednotky pre rýchlosť",
-          "units_traffic": "Jednotky pre sieťovú prevádzku"
-        }
+      "dsl_datarate_down": {
+        "name": "Rýchlosť sťahovania DSL"
       },
-      "events": {
-        "title": "Udalosti",
-        "description": "Ktoré udalosti sa majú oznamovať",
-        "data": {
-          "device_connected": "Zariadenie pripojené (zariadenie nebolo predtým sledované)",
-          "device_disconnected": "Zariadenie odpojené",
-          "device_reconnected": "Zariadenie bolo znovu pripojené (toto zariadenie už bolo sledované)",
-          "node_connected": "[NT] AiMesh node connected (not seen before)",
-          "node_disconnected": "[NT] AiMesh node disconnected",
-          "node_reconnected": "[NT] AiMesh node reconnected"
-        }
+      "dsl_datarate_up": {
+        "name": "Rýchlosť odosielania DSL"
       },
-      "security": {
-        "title": "Zabezpečenie",
-        "data": {
-          "hide_passwords": "Skryť heslá zo senzorov a atribútov"
-        }
-      }
-    },
-    "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
-      "connection_refused": "Pripojenie odmietnuté",
-      "error": "Nepodarilo se pripojiť",
-      "login_blocked": "Prihlásenie je blokované zariadením. Čakaje prosím",
-      "not_confirmed": "Nepotvrdené",
-      "timeout": "[NT] Timeout error",
-      "unknown": "Neznámá chyba",
-      "wrong_credentials": "Chybné prihlasovacie údaje"
-    }
-  },
-  "services": {
-    "device_internet_access": {
-      "name": "Device internet access control",
-      "description": "Change device internet access using parental control feature of the router. Please, refer to the documentation for the additional possible parameters",
-      "fields": {
-        "entities": {
-          "name": "Entities",
-          "description": "Select device(s) to change internet access settings"
-        },
+      "guest_connected_devices": {
+        "name": "Pripojené zariadenia hostí"
+      },
+      "ip_address": {
+        "name": "IP adresa"
+      },
+      "latest_connected": {
+        "name": "Naposledy pripojené"
+      },
+      "load_average_1": {
+        "name": "Priemerné zaťaženie (1 min)"
+      },
+      "load_average_15": {
+        "name": "Priemerné zaťaženie (15 min)"
+      },
+      "load_average_5": {
+        "name": "Priemerné zaťaženie (5 min)"
+      },
+      "monitored_connected_since": {
+        "name": "Pripojené od"
+      },
+      "monitored_connection": {
+        "name": "Pripojenie",
         "state": {
-          "name": "State",
-          "description": "Set the state for the device(s)"
+          "wired": "Káblové",
+          "wireless_2g1": "Bezdrôtová sieť 2.4 GHz",
+          "wireless_2g2": "Bezdrôtová sieť 2.4 GHz-2",
+          "wireless_5g1": "Bezdrôtová sieť 5 GHz",
+          "wireless_5g2": "Bezdrôtová sieť 5 GHz-2",
+          "wireless_6g1": "Bezdrôtová sieť 6 GHz",
+          "wireless_6g2": "Bezdrôtová sieť 6 GHz-2"
         }
+      },
+      "monitored_internet_access": {
+        "name": "Prístup na internet",
+        "state": {
+          "allow": "Povolené",
+          "block": "Blokované",
+          "schedule": "Plán"
+        }
+      },
+      "monitored_network": {
+        "name": "Sieť",
+        "state_attributes": {
+          "guest": {
+            "name": "Sieť pre hostí"
+          },
+          "sdn": {
+            "name": "Typ siete"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Uzol"
+      },
+      "monitored_rx_rate": {
+        "name": "Rýchlosť spojenia (sťahovanie)"
+      },
+      "monitored_signal": {
+        "name": "Signál"
+      },
+      "monitored_tx_rate": {
+        "name": "Rýchlosť spojenia (odosielanie)"
+      },
+      "openvpn_client_state": {
+        "name": "Stav klienta OpenVPN {name}",
+        "state": {
+          "connected": "Pripojené",
+          "connecting": "Pripája sa",
+          "disconnected": "Odpojené",
+          "error": "Chyba"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Pripojené od"
+          },
+          "state_reason": {
+            "name": "Dôvod stavu"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "Adresa {name}"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "Vzdialená adresa {name}"
+      },
+      "openvpn_server_state": {
+        "name": "Stav {unit}",
+        "state": {
+          "connected": "Spustený",
+          "connecting": "Spúšťa sa",
+          "disconnected": "Zastavený",
+          "error": "Chyba"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Kód chyby"
+          }
+        }
+      },
+      "port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Možnosti"
+          },
+          "max_rate": {
+            "name": "Maximálna rýchlosť"
+          },
+          "role": {
+            "name": "Rola",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
+      "ram": {
+        "name": "RAM"
+      },
+      "temperature_cpu": {
+        "name": "Teplota CPU"
+      },
+      "temperature_radio_2g1": {
+        "name": "Teplota 2.4 GHz"
+      },
+      "temperature_radio_2g2": {
+        "name": "Teplota 2.4 GHz-2"
+      },
+      "temperature_radio_5g1": {
+        "name": "Teplota 5 GHz"
+      },
+      "temperature_radio_5g2": {
+        "name": "Teplota 5 GHz-2"
+      },
+      "temperature_radio_6g1": {
+        "name": "Teplota 6 GHz"
+      },
+      "temperature_radio_6g2": {
+        "name": "Teplota 6 GHz-2"
+      },
+      "total_connected_devices": {
+        "name": "Celkom pripojených zariadení"
+      },
+      "traffic_download": {
+        "name": "Sťahovanie {link}"
+      },
+      "traffic_download_speed": {
+        "name": "Rýchlosť sťahovania {link}"
+      },
+      "traffic_download_speed_avg": {
+        "name": "Priemerná rýchlosť sťahovania {link}"
+      },
+      "traffic_phy_download_speed": {
+        "name": "Fyzická rýchlosť sťahovania {link}"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "Fyzická rýchlosť sťahovania {link}"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "Fyzická rýchlosť odosielania {link}"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "Fyzická rýchlosť odosielania {link}"
+      },
+      "traffic_rx_speed": {
+        "name": "Rýchlosť sťahovania {link}"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "Priemerná rýchlosť sťahovania {link}"
+      },
+      "traffic_tx_speed": {
+        "name": "Rýchlosť odosielania {link}"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "Priemerná rýchlosť odosielania {link}"
+      },
+      "traffic_upload": {
+        "name": "Odosielanie {link}"
+      },
+      "traffic_upload_speed": {
+        "name": "Rýchlosť odosielania {link}"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "Priemerná rýchlosť odosielania {link}"
+      },
+      "uptime": {
+        "name": "Doba prevádzky"
+      },
+      "usb_port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Možnosti"
+          },
+          "max_rate": {
+            "name": "Maximálna rýchlosť"
+          },
+          "role": {
+            "name": "Rola",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Brána"
+          },
+          "mask": {
+            "name": "Maska"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "Ďalšia IP WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Brána"
+          },
+          "mask": {
+            "name": "Maska"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "IP sekundárnej WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Brána"
+          },
+          "mask": {
+            "name": "Maska"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "Ďalšia IP sekundárnej WAN",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Brána"
+          },
+          "mask": {
+            "name": "Maska"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "Stav klienta WireGuard {name}",
+        "state": {
+          "connected": "Pripojené",
+          "connecting": "Pripája sa",
+          "disconnected": "Odpojené",
+          "error": "Chyba"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Dôvod stavu"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "Adresa {name}"
       }
     },
-    "remove_trackers": {
-      "name": "Remove device trackers",
-      "description": "Remove device trackers from the device registry. Please, keep in mind, when run, the service will remove selected trackers from watching and will allow you to remove the entities manually.",
-      "fields": {
-        "entities": {
-          "name": "Entities",
-          "description": "Select device(s) to remove from the device registry"
+    "switch": {
+      "aura_night_mode": {
+        "name": "Nočný režim Aura"
+      },
+      "block_internet": {
+        "name": "Blokovať internet"
+      },
+      "firewall": {
+        "name": "Firewall"
+      },
+      "network": {
+        "name": "Sieť {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "Izolácia AP"
+          },
+          "bands": {
+            "name": "Pásma"
+          },
+          "hidden": {
+            "name": "Skrytá"
+          },
+          "lan_access": {
+            "name": "Prístup k LAN"
+          },
+          "mac_filter_mode": {
+            "name": "Režim filtra MAC",
+            "state": {
+              "allow": "Povoliť",
+              "deny": "Zakázať",
+              "disabled": "Vypnuté"
+            }
+          },
+          "schedule_mode": {
+            "name": "Režim plánu",
+            "state": {
+              "disabled": "Vypnuté",
+              "one_time": "Jednorazovo",
+              "scheduled": "Naplánované"
+            }
+          },
+          "type": {
+            "name": "Typ"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
+      },
+      "network_hidden": {
+        "name": "Sieť {name} skrytá"
+      },
+      "openvpn_client": {
+        "name": "Klient OpenVPN {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Rodičovská kontrola"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Sekundárna WAN"
+      },
+      "wifi_2g1": {
+        "name": "Bezdrôtová sieť 2.4 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Bezdrôtová sieť 2.4 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Bezdrôtová sieť 5 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Bezdrôtová sieť 5 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Bezdrôtová sieť 6 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Bezdrôtová sieť 6 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Kanál"
+          },
+          "channel_bandwidth": {
+            "name": "Šírka kanála",
+            "state": {
+              "auto": "Automaticky"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Kód krajiny"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "Klient WireGuard {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmvér"
+      },
+      "firmware_beta": {
+        "name": "Firmvér (beta)"
       }
     }
   },
-  "selector": {
-    "set_pc_rule": {
-      "options": {
-        "allow": "Allow access",
-        "block": "Block access",
-        "remove": "Remove rule from the list"
-      }
+  "exceptions": {
+    "action_failed": {
+      "message": "Nedá sa spustiť akcia {entity}"
+    },
+    "action_not_applied": {
+      "message": "Akcia pre {entity} nebola vykonaná"
+    },
+    "clients_unread": {
+      "message": "Klientov nemožno vyčistiť, kým nie sú načítaní"
+    },
+    "monitored_client": {
+      "message": "Najprv odstráňte sledovaného klienta tohto zariadenia"
     }
   }
 }
