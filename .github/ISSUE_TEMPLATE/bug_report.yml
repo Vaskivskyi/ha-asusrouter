@@ -1,5 +1,5 @@
 name: Bug report
-description: Report an issue with AsusRouter Integration
+description: Something does not work as expected
 title: "[Bug] "
 labels: ["bug"]
 assignees:
@@ -8,35 +8,97 @@ body:
   - type: markdown
     attributes:
       value: >
-        Please, only report bugs using this form. If you would like to submit a feature request, use the [feature request][forms] form.
-        To add a new device to the compatibility list, use the [device support][forms] form.
+        Use this form to report a bug in the AsusRouter integration: something that does not work as expected
 
-        [forms]: https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose
-  - type: input
-    id: device_model
-    validations:
-      required: true
-    attributes:
-      label: Device model
-      description: >
-        Please, put in the full model of your device, as stated in the web panel of your router (or on the Asus webpage), e.g. `RT-AX88U`.
-      placeholder: RT-
-  - type: input
-    id: firmware_version
-    validations:
-      required: true
-    attributes:
-      label: Firmware version
-      description: >
-        Please, provide the full version of the firmware, e.g. `3.0.0.4.386.5_2` or `3.0.0.4.386_48631-g10d88e5`
-      placeholder: 3.0.0.4.
+
+        For a device compatibility report, please use the device form. Feature ideas and questions go to
+        [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions)
   - type: textarea
     id: bug_details
     validations:
       required: true
     attributes:
       label: Bug details
+      description: Describe what you see and what you expected. The more detail you provide, the easier it is to understand and fix
+  - type: input
+    id: integration_version
+    validations:
+      required: true
+    attributes:
+      label: Integration version
+      placeholder: "1.0.0"
+  - type: input
+    id: ha_version
+    validations:
+      required: true
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.2"
+  - type: input
+    id: device_model
+    validations:
+      required: true
+    attributes:
+      label: Device model
+      description: The router the integration connects to (the main AiMesh router)
+      placeholder: "GT-BE19000AI"
+  - type: dropdown
+    id: firmware_type
+    validations:
+      required: true
+    attributes:
+      label: Firmware type
+      options:
+        - Stock
+        - Merlin
+        - Gnuton
+  - type: input
+    id: firmware_version
+    validations:
+      required: true
+    attributes:
+      label: Firmware version
+      description: The full version of the router firmware, as shown in the WebUI
+      placeholder: "3.0.0.6.102_40497 / 3004.388.10_2"
+  - type: textarea
+    id: aimesh_nodes
+    attributes:
+      label: AiMesh nodes
       description: >
-        Please, describe the issue. The more details you provide, the easier it would be to understand the issue.
-
-        Keep in mind, that the description should also be clear, so I will be able to help you with it.
+        Optional. One node per line: the model first, then its firmware version
+      placeholder: |
+        RT-AX88U, 3.0.0.4.388_24386
+        RT-AX58U, 3004.388.10_2
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Optional. The full log lines related to the issue, as they are
+      render: shell
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >
+        Optional, but very helpful. Download them in Settings → Devices & services → AsusRouter → ⋮ → Download diagnostics,
+        and attach the file here. IP and MAC addresses in the file are replaced with fake ones
+  - type: dropdown
+    id: ai_use
+    validations:
+      required: true
+    attributes:
+      label: AI use
+      description: >
+        Please describe only what you see yourself. AI-generated analysis, guesses about the code
+        or suggested fixes are not needed and make the report harder to work with
+      options:
+        - No AI was used
+        - AI helped with the language only
+        - AI wrote parts of this text
+  - type: checkboxes
+    id: ai_check
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have checked every statement in this text myself
+          required: true

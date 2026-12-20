@@ -8,37 +8,76 @@ body:
   - type: markdown
     attributes:
       value: >
-        **This form is ONLY for reporting devices that work well with the integration.**
-        
-        If your device has issues or doesn't work properly, use the [bug report][forms] form instead.
-        To submit a feature request, use the [feature request][forms] form.
+        **This form is ONLY for reporting devices that work well with the integration**
 
-        [forms]: https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose
+
+        If something does not work, please use the bug report form. Feature ideas and questions go to
+        [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions)
   - type: input
     id: device_model
     validations:
       required: true
     attributes:
       label: Device model
-      description: >
-        Please, put in the full model of your device, as stated in the web panel of your router (or on the Asus webpage), e.g. `RT-AX88U`.
-      placeholder: RT-
+      description: The router the integration connects to (the main AiMesh router)
+      placeholder: "GT-BE19000AI"
+  - type: dropdown
+    id: firmware_type
+    validations:
+      required: true
+    attributes:
+      label: Firmware type
+      options:
+        - Stock
+        - Merlin
+        - Gnuton
   - type: input
     id: firmware_version
     validations:
       required: true
     attributes:
       label: Firmware version
+      description: The full version of the router firmware, as shown in the WebUI
+      placeholder: "3.0.0.6.102_40497 / 3004.388.10_2"
+  - type: textarea
+    id: aimesh_nodes
+    attributes:
+      label: AiMesh nodes
       description: >
-        Please, provide the full version of the firmware, e.g. `3.0.0.4.386.5_2` or `3.0.0.4.386_48631-g10d88e5`
-      placeholder: 3.0.0.4.
+        Optional. One node per line: the model first, then its firmware version
+      placeholder: |
+        RT-AX88U, 3.0.0.4.388_24386
+        RT-AX58U, 3004.388.10_2
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      description: Optional. The version of the integration you used
+      placeholder: "1.0.0"
   - type: textarea
     id: support_details
     validations:
       required: true
     attributes:
       label: Support details
+      description: Confirm that your device works well with the integration. Anything worth knowing about your setup is welcome
+  - type: dropdown
+    id: ai_use
+    validations:
+      required: true
+    attributes:
+      label: AI use
       description: >
-        Please confirm that your device works well with the integration. Describe what features work correctly and any other positive feedback. 
-        
-        **Note: This form is only for reporting working devices. If you have issues or problems, please use the bug report form instead.**
+        Please describe only what you see yourself. AI-generated analysis, guesses about the code
+        or suggested fixes are not needed and make the report harder to work with
+      options:
+        - No AI was used
+        - AI helped with the language only
+        - AI wrote parts of this text
+  - type: checkboxes
+    id: ai_check
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have checked every statement in this text myself
+          required: true
