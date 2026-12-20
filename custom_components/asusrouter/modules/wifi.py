@@ -1,0 +1,69 @@
+"""AsusRouter WiFi module."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from asusrouter.modules.wifi import (
+    ARWiFiAction,
+    ARWiFiBand,
+    ARWiFiBandwidth,
+    ARWiFiField,
+    ARWiFiSourceUniversal,
+)
+from homeassistant.const import EntityCategory
+
+from ..entity import ARSwitchDescription
+from ..helpers import BAND_LABELS, get_item
+
+if TYPE_CHECKING:
+    from ..bridge import ARBridge
+
+
+def _get_bandwidth(bandwidth: ARWiFiBandwidth | None) -> int | str | None:
+    """Get the channel bandwidth in MHz, `auto` when the radio decides."""
+
+    if bandwidth is None or bandwidth is ARWiFiBandwidth.UNKNOWN:
+        return None
+    if bandwidth is ARWiFiBandwidth.AUTO:
+        return "auto"
+    return bandwidth.value
+
+
+def _get_attributes(radio: dict[ARWiFiField, Any]) -> dict[str, Any]:
+    """Get the attributes of a radio."""
+
+    return {
+        "channel": radio.get(ARWiFiField.CHANNEL),
+        "channel_bandwidth": _get_bandwidth(radio.get(ARWiFiField.BANDWIDTH)),
+        "chanspec": radio.get(ARWiFiField.CHANNEL_SPEC),
+        "country_code": radio.get(ARWiFiField.COUNTRY),
+    }
+
+
+def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
+    """Get the description of the switch of a radio."""
+
+    def _has_band(bridge: ARBridge) -> bool:
+        """Check whether the device has the band."""
+
+        return band in bridge.identity.wifi
+
+    return ARSwitchDescription(
+        key=f"wifi_{band.value}",
+        translation_key=f"wifi_{band.value}",
+        source=ARWiFiSourceUniversal,
+        unique_id_name=f"Wireless {label}",
+        # The device reports its radios by band, not keyed by its MAC
+        data_fn=lambda data: get_item(data, band),
+        value_fn=lambda radio: radio.get(ARWiFiField.STATE),
+        attributes_fn=_get_attributes,
+        action_fn=lambda state, _: ARWiFiAction(band, state),
+        supported_fn=_has_band,
+        entity_category=EntityCategory.CONFIG,
+    )
+
+
+SWITCHES: tuple[ARSwitchDescription, ...] = tuple(
+    _get_radio_switch(band, label) for band, label in BAND_LABELS.items()
+)

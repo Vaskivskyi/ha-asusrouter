@@ -1,0 +1,1506 @@
+{
+  "device_page_base": "https://asusrouter.vaskivskyi.com/devices/",
+  "wifi_generations": [
+    {
+      "id": "bn",
+      "label": "WiFi 8 | 802.11bn"
+    },
+    {
+      "id": "be",
+      "label": "WiFi 7 | 802.11be"
+    },
+    {
+      "id": "axe",
+      "label": "WiFi 6E | 802.11axe"
+    },
+    {
+      "id": "ax",
+      "label": "WiFi 6 | 802.11ax"
+    },
+    {
+      "id": "ac",
+      "label": "WiFi 5 | 802.11ac"
+    },
+    {
+      "id": "n",
+      "label": "WiFi 4 | 802.11n"
+    }
+  ],
+  "statuses": {
+    "confirmed": {
+      "emoji": "💚",
+      "label": "Confirmed"
+    },
+    "expected": {
+      "emoji": "💛",
+      "label": "Expected to work"
+    },
+    "not_supported": {
+      "emoji": "❌",
+      "label": "Not supported"
+    }
+  },
+  "devices": [
+    {
+      "name": "4G-AC55U",
+      "slug": "4G-AC55U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "380_8102"
+        ]
+      },
+      "amazon": "https://link.amazon/B0eQOrnF2"
+    },
+    {
+      "name": "4G-AC86U",
+      "slug": "4G-AC86U",
+      "wifi": "ac",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0cRiLww3"
+    },
+    {
+      "name": "4G-AX56",
+      "slug": "4G-AX56",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0fEYqzSk"
+    },
+    {
+      "name": "4G-BE58",
+      "slug": "4G-BE58",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0gQENd9N"
+    },
+    {
+      "name": "BRT-AC828",
+      "slug": "BRT-AC828",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_70348"
+        ]
+      },
+      "amazon": "https://link.amazon/B00PFyq6q"
+    },
+    {
+      "name": "DSL-AC68U",
+      "slug": "DSL-AC68U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_47534",
+          "386_50117"
+        ],
+        "merlin": [
+          "386.4-gnuton2",
+          "386.7_2-gnuton1"
+        ]
+      },
+      "amazon": "https://link.amazon/B0eX2Yyzl"
+    },
+    {
+      "name": "DSL-AX82U",
+      "slug": "DSL-AX82U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "386.07_0-gnuton0_beta2"
+        ]
+      },
+      "amazon": "https://link.amazon/B0fG9a8bY"
+    },
+    {
+      "name": "GS7",
+      "slug": "GS7",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0aujLU7u"
+    },
+    {
+      "name": "GS7 Air",
+      "slug": "GS7Air",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B07ZNZOsW"
+    },
+    {
+      "name": "GS7 Pro Max",
+      "slug": "GS7ProMax",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B050bzo9R"
+    },
+    {
+      "name": "GS-BE7200",
+      "slug": "GS-BE7200",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0aHzbtOG"
+    },
+    {
+      "name": "GS-BE7200X",
+      "slug": "GS-BE7200X",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0akFCqew"
+    },
+    {
+      "name": "GS-BE12000",
+      "slug": "GS-BE12000",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0b6QoSrE"
+    },
+    {
+      "name": "GS-BE18000",
+      "slug": "GS-BE18000",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0h3aNRYQ"
+    },
+    {
+      "name": "GT6",
+      "slug": "GT6",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_25133"
+        ]
+      },
+      "amazon": "https://link.amazon/B05u0QhSj"
+    },
+    {
+      "name": "GT-AC2900",
+      "slug": "GT-AC2900",
+      "wifi": "ac",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0iUU3eXI"
+    },
+    {
+      "name": "GT-AX6000",
+      "slug": "GT-AX6000",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "388.7_beta1",
+          "102.5_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B02t67fdK"
+    },
+    {
+      "name": "GT-AX11000",
+      "slug": "GT-AX11000",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_24403"
+        ],
+        "merlin": [
+          "386.7_2",
+          "388.1_0",
+          "388.4_0",
+          "388.7_0_rog"
+        ]
+      },
+      "amazon": "https://link.amazon/B05BDEt7V"
+    },
+    {
+      "name": "GT-AX11000 Pro",
+      "slug": "GT-AX11000Pro",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_24198",
+          "102_34735"
+        ],
+        "merlin": [
+          "388.7_0_rog"
+        ]
+      },
+      "amazon": "https://link.amazon/B02OtuJjC"
+    },
+    {
+      "name": "GT-AXE11000",
+      "slug": "GT-AXE11000",
+      "wifi": "axe",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0aZGld2H"
+    },
+    {
+      "name": "GT-AXE16000",
+      "slug": "GT-AXE16000",
+      "wifi": "axe",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_21617",
+          "388_24329"
+        ],
+        "merlin": [
+          "388.7_beta1_rog",
+          "388.7_0_rog",
+          "388.8_2_rog",
+          "102.8_4"
+        ]
+      },
+      "amazon": "https://link.amazon/B06mQFjW9"
+    },
+    {
+      "name": "GT-BE96",
+      "slug": "GT-BE96",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B04EBN4vg"
+    },
+    {
+      "name": "GT-BE96_AI",
+      "slug": "GT-BE96AI",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B079YIblw"
+    },
+    {
+      "name": "GT-BE98",
+      "slug": "GT-BE98",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_34372",
+          "102_39448"
+        ],
+        "merlin": [
+          "102.4_1-gnuton1_rog"
+        ]
+      },
+      "amazon": "https://link.amazon/B0dirdIaI"
+    },
+    {
+      "name": "GT-BE98 Pro",
+      "slug": "GT-BE98Pro",
+      "wifi": "be",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B04wqFz4r"
+    },
+    {
+      "name": "GT-BE19000",
+      "slug": "GT-BE19000",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_39244"
+        ]
+      },
+      "amazon": "https://link.amazon/B02YeybWG"
+    },
+    {
+      "name": "GT-BE19000AI",
+      "slug": "GT-BE19000AI",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_40456",
+          "102_40717"
+        ]
+      },
+      "amazon": "https://link.amazon/B0aWY1dRN"
+    },
+    {
+      "name": "GT-BN96X",
+      "slug": "GT-BN96X",
+      "wifi": "bn",
+      "status": "expected",
+      "amazon": "https://link.amazon/B01JM8xoX"
+    },
+    {
+      "name": "GT-BN98",
+      "slug": "GT-BN98",
+      "wifi": "bn",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0cfBZqgf"
+    },
+    {
+      "name": "GT-BN98 Pro",
+      "slug": "GT-BN98Pro",
+      "wifi": "bn",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0fzQknta"
+    },
+    {
+      "name": "Lyra Mini",
+      "slug": "LyraMini",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_41615"
+        ]
+      },
+      "amazon": "https://link.amazon/B00Fubpkg"
+    },
+    {
+      "name": "PRT-BE5000",
+      "slug": "PRT-BE5000",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0ghClebb"
+    },
+    {
+      "name": "RP-AX56",
+      "slug": "RP-AX56",
+      "wifi": "ax",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B0hOMp5e5"
+    },
+    {
+      "name": "RP-AX58",
+      "slug": "RP-AX58",
+      "wifi": "ax",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B0663MJpn"
+    },
+    {
+      "name": "RP-BE58",
+      "slug": "RP-BE58",
+      "wifi": "be",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B0c45qhVY"
+    },
+    {
+      "name": "RT-AC51U",
+      "slug": "RT-AC51U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "380_8591"
+        ]
+      },
+      "amazon": "https://link.amazon/B040OJpkR"
+    },
+    {
+      "name": "RT-AC52U B1",
+      "slug": "RT-AC52UB1",
+      "wifi": "ac",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B06pOlYz3"
+    },
+    {
+      "name": "RT-AC56U",
+      "slug": "RT-AC56U",
+      "wifi": "ac",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0bT1FDyD"
+    },
+    {
+      "name": "RT-AC57U V3",
+      "slug": "RT-AC57UV3",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_21649"
+        ]
+      },
+      "amazon": "https://link.amazon/B0ilPL1pt"
+    },
+    {
+      "name": "RT-AC58U",
+      "slug": "RT-AC58U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52134"
+        ]
+      },
+      "amazon": "https://link.amazon/B0aJLKfQ6"
+    },
+    {
+      "name": "RT-AC66U",
+      "slug": "RT-AC66U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "380.70_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0byVZpf6"
+    },
+    {
+      "name": "RT-AC66U B1",
+      "slug": "RT-AC66UB1",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_51255"
+        ]
+      },
+      "amazon": "https://link.amazon/B0efwTWWy"
+    },
+    {
+      "name": "RT-AC68U",
+      "slug": "RT-AC68U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_49703"
+        ],
+        "merlin": [
+          "386.5_2",
+          "386.7_0",
+          "386.13_0",
+          "386.14_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0hY3Lmd5"
+    },
+    {
+      "name": "RT-AC85P",
+      "slug": "RT-AC85P",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52516"
+        ]
+      },
+      "amazon": "https://link.amazon/B0hikGcRi"
+    },
+    {
+      "name": "RT-AC86U",
+      "slug": "RT-AC86U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_48260",
+          "386_49709"
+        ],
+        "merlin": [
+          "386.7_0",
+          "386.7_2",
+          "386.9_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0daKc7IZ"
+    },
+    {
+      "name": "RT-AC87U",
+      "slug": "RT-AC87U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52545"
+        ],
+        "merlin": [
+          "384.13_10"
+        ]
+      },
+      "amazon": "https://link.amazon/B04RZuC2w"
+    },
+    {
+      "name": "RT-AC88U",
+      "slug": "RT-AC88U",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_48260"
+        ],
+        "merlin": [
+          "386.5_0",
+          "386.7_beta1",
+          "386.12_2",
+          "386.14_2"
+        ]
+      },
+      "amazon": "https://link.amazon/B0eQumLgW"
+    },
+    {
+      "name": "RT-AC1200",
+      "slug": "RT-AC1200",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "380_10931"
+        ]
+      },
+      "amazon": "https://link.amazon/B00PcdSR3"
+    },
+    {
+      "name": "RT-AC1200G+",
+      "slug": "RT-AC1200G+",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52272"
+        ]
+      },
+      "amazon": "https://link.amazon/B0c4Z8NoJ"
+    },
+    {
+      "name": "RT-AC3100",
+      "slug": "RT-AC3100",
+      "wifi": "ac",
+      "status": "expected",
+      "amazon": "https://link.amazon/B09osMgz4"
+    },
+    {
+      "name": "RT-AC3200",
+      "slug": "RT-AC3200",
+      "wifi": "ac",
+      "status": "expected",
+      "amazon": "https://link.amazon/B01lbcOKb"
+    },
+    {
+      "name": "RT-AC5300",
+      "slug": "RT-AC5300",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "386.7_2"
+        ]
+      },
+      "amazon": "https://link.amazon/B06LrTeDn"
+    },
+    {
+      "name": "RT-ACRH17",
+      "slug": "RT-ACRH17",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "382_52517"
+        ]
+      },
+      "amazon": "https://link.amazon/B0bmdvXYe"
+    },
+    {
+      "name": "RT-AX50",
+      "slug": "RT-AX50",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B08JuH9Rg"
+    },
+    {
+      "name": "RT-AX52",
+      "slug": "RT-AX52",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B05oi3jIF"
+    },
+    {
+      "name": "RT-AX52 Pro",
+      "slug": "RT-AX52Pro",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B06fmaxsm"
+    },
+    {
+      "name": "RT-AX53U",
+      "slug": "RT-AX53U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_69061"
+        ]
+      },
+      "amazon": "https://link.amazon/B07FHlQwp"
+    },
+    {
+      "name": "RT-AX54HP",
+      "slug": "RT-AX54HP",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_69195"
+        ]
+      },
+      "amazon": "https://link.amazon/B0aW7yedC"
+    },
+    {
+      "name": "RT-AX55",
+      "slug": "RT-AX55",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_50410",
+          "386_52041"
+        ]
+      },
+      "amazon": "https://link.amazon/B0iKgUSlD"
+    },
+    {
+      "name": "RT-AX56U",
+      "slug": "RT-AX56U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_51712",
+          "386_52090"
+        ],
+        "merlin": [
+          "386.7_2",
+          "388.1_0",
+          "388.2_2"
+        ]
+      },
+      "amazon": "https://link.amazon/B0aXJXCpn"
+    },
+    {
+      "name": "RT-AX56U V2",
+      "slug": "RT-AX56UV2",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_52315"
+        ]
+      },
+      "amazon": "https://link.amazon/B05GPZ4ck"
+    },
+    {
+      "name": "RT-AX57",
+      "slug": "RT-AX57",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0jb2Uw2O"
+    },
+    {
+      "name": "RT-AX57 Go",
+      "slug": "RT-AX57Go",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B09yi7FV8"
+    },
+    {
+      "name": "RT-AX57M",
+      "slug": "RT-AX57M",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B07BJHXwU"
+    },
+    {
+      "name": "RT-AX58U",
+      "slug": "RT-AX58U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_49674",
+          "388_22237"
+        ],
+        "merlin": [
+          "386.3_2",
+          "386.7_2",
+          "388.1_0",
+          "388.4_0",
+          "388.7_0",
+          "388.8_4",
+          "388.9_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0cFiMwu5"
+    },
+    {
+      "name": "RT-AX58U V2",
+      "slug": "RT-AX58UV2",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0djZATZG"
+    },
+    {
+      "name": "RT-AX59U",
+      "slug": "RT-AX59U",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B07tCvM7G"
+    },
+    {
+      "name": "RT-AX68U",
+      "slug": "RT-AX68U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_21732"
+        ]
+      },
+      "amazon": "https://link.amazon/B09PUJpUY"
+    },
+    {
+      "name": "RT-AX82U",
+      "slug": "RT-AX82U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_48664",
+          "386_49674",
+          "388_25017"
+        ],
+        "merlin": [
+          "388.8_4-gnuton1"
+        ]
+      },
+      "amazon": "https://link.amazon/B0idzomjp"
+    },
+    {
+      "name": "RT-AX82U V2",
+      "slug": "RT-AX82UV2",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B02XuIZOO"
+    },
+    {
+      "name": "RT-AX86S",
+      "slug": "RT-AX86S",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_46061",
+          "386_48260",
+          "386_49447",
+          "388_22525"
+        ],
+        "merlin": [
+          "386.7_2",
+          "388.9_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B04fKCFt5"
+    },
+    {
+      "name": "RT-AX86U",
+      "slug": "RT-AX86U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_46061",
+          "386_48260",
+          "386_49447",
+          "388_22525",
+          "388_24436"
+        ],
+        "merlin": [
+          "386.7_2",
+          "388.4_0",
+          "388.6_2",
+          "388.7_beta1",
+          "388.8_2",
+          "388.8_4",
+          "388.9_0",
+          "388.10_0",
+          "388.11_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B06NXtI16"
+    },
+    {
+      "name": "RT-AX86U Pro",
+      "slug": "RT-AX86UPro",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23565"
+        ],
+        "merlin": [
+          "102.5_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0ack6tGj"
+    },
+    {
+      "name": "RT-AX88U",
+      "slug": "RT-AX88U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_45934",
+          "386_48631",
+          "388_24198",
+          "388_24209",
+          "388_24346"
+        ],
+        "merlin": [
+          "386.5_2",
+          "386.8_0",
+          "388.1_0",
+          "388.2_0",
+          "388.4_0",
+          "388.7_0",
+          "388.8_2",
+          "388.10_0",
+          "388.11_0",
+          "388.13_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0e3TkFOA"
+    },
+    {
+      "name": "RT-AX88U Pro",
+      "slug": "RT-AX88UPro",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_33308"
+        ],
+        "merlin": [
+          "388.4_0",
+          "102.7_2"
+        ]
+      },
+      "amazon": "https://link.amazon/B04x6DgVo"
+    },
+    {
+      "name": "RT-AX89X",
+      "slug": "RT-AX89X",
+      "wifi": "ax",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B0bVD2YuW"
+    },
+    {
+      "name": "RT-AX92U",
+      "slug": "RT-AX92U",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_46061",
+          "388_23630"
+        ]
+      },
+      "amazon": "https://link.amazon/B0iiIyHCr"
+    },
+    {
+      "name": "RT-AX3000",
+      "slug": "RT-AX3000",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "388.9"
+        ]
+      },
+      "amazon": "https://link.amazon/B09iWfWlQ"
+    },
+    {
+      "name": "RT-AX3000E",
+      "slug": "RT-AX3000E",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B03bWwY6p"
+    },
+    {
+      "name": "RT-AX3000P",
+      "slug": "RT-AX3000P",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B07HrsJia"
+    },
+    {
+      "name": "RT-AX3000S",
+      "slug": "RT-AX3000S",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0ceNxECK"
+    },
+    {
+      "name": "RT-AX5400",
+      "slug": "RT-AX5400",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B03u5bylN"
+    },
+    {
+      "name": "RT-AXE7800",
+      "slug": "RT-AXE7800",
+      "wifi": "axe",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_22068"
+        ]
+      },
+      "amazon": "https://link.amazon/B08VBWhg0"
+    },
+    {
+      "name": "RT-BE50",
+      "slug": "RT-BE50",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B02OgkwNu"
+    },
+    {
+      "name": "RT-BE55",
+      "slug": "RT-BE55",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B062NMY90"
+    },
+    {
+      "name": "RT-BE58 Go",
+      "slug": "RT-BE58Go",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0eiSwbcD"
+    },
+    {
+      "name": "RT-BE58U",
+      "slug": "RT-BE58U",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_37090"
+        ]
+      },
+      "amazon": "https://link.amazon/B00ZPNxMA"
+    },
+    {
+      "name": "RT-BE58U V2",
+      "slug": "RT-BE58UV2",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_39407"
+        ]
+      },
+      "amazon": "https://link.amazon/B018hfL8X"
+    },
+    {
+      "name": "RT-BE59",
+      "slug": "RT-BE59",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0dvp6sDX"
+    },
+    {
+      "name": "RT-BE82U",
+      "slug": "RT-BE82U",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_39447"
+        ]
+      },
+      "amazon": "https://link.amazon/B06gXC9Dh"
+    },
+    {
+      "name": "RT-BE86U",
+      "slug": "RT-BE86U",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "merlin": [
+          "102.7_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0eDQufQa"
+    },
+    {
+      "name": "RT-BE88U",
+      "slug": "RT-BE88U",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_39256",
+          "102_39396"
+        ],
+        "merlin": [
+          "102.5_0",
+          "102.7_0",
+          "102.8_2",
+          "102.9_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0fJ4TCpv"
+    },
+    {
+      "name": "RT-BE90U",
+      "slug": "RT-BE90U",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B07Xxobvr"
+    },
+    {
+      "name": "RT-BE92U",
+      "slug": "RT-BE92U",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_37563",
+          "102_38961",
+          "102_39063",
+          "102_40311"
+        ],
+        "merlin": [
+          "102.9_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0cBuJuWO"
+    },
+    {
+      "name": "RT-BE96U",
+      "slug": "RT-BE96U",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0amdPJwm"
+    },
+    {
+      "name": "RT-BE3600",
+      "slug": "RT-BE3600",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B04Pu6ufi"
+    },
+    {
+      "name": "RT-BE3600E",
+      "slug": "RT-BE3600E",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B01Dw3iUx"
+    },
+    {
+      "name": "RT-BE3600HP",
+      "slug": "RT-BE3600HP",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0cGdjVth"
+    },
+    {
+      "name": "RT-BE3600S",
+      "slug": "RT-BE3600S",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B00OXPL5D"
+    },
+    {
+      "name": "RT-N66U",
+      "slug": "RT-N66U",
+      "wifi": "n",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B00p5Rs1x"
+    },
+    {
+      "name": "TUF-AX3000",
+      "slug": "TUF-AX3000",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0bMgWj1L"
+    },
+    {
+      "name": "TUF-AX3000 V2",
+      "slug": "TUF-AX3000V2",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23785",
+          "388_24050"
+        ]
+      },
+      "amazon": "https://link.amazon/B0axJm1bg"
+    },
+    {
+      "name": "TUF-AX4200",
+      "slug": "TUF-AX4200",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0hyXc95Q"
+    },
+    {
+      "name": "TUF-AX5400",
+      "slug": "TUF-AX5400",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_50224",
+          "388_21224",
+          "388_22525",
+          "388_23285",
+          "388_24121",
+          "388_24358"
+        ],
+        "merlin": [
+          "388.4_0"
+        ]
+      },
+      "amazon": "https://link.amazon/B0aCO8nJb"
+    },
+    {
+      "name": "TUF-AX6000",
+      "slug": "TUF-AX6000",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_32432"
+        ]
+      },
+      "amazon": "https://link.amazon/B026F66me"
+    },
+    {
+      "name": "TUF-BE3600",
+      "slug": "TUF-BE3600",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0cCbF45w"
+    },
+    {
+      "name": "TUF-BE3600 V2",
+      "slug": "TUF-BE3600V2",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0aMIrQxA"
+    },
+    {
+      "name": "TUF-BE6500",
+      "slug": "TUF-BE6500",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_57247"
+        ]
+      },
+      "amazon": "https://link.amazon/B01lLPkV2"
+    },
+    {
+      "name": "TUF-BE9400",
+      "slug": "TUF-BE9400",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_58501"
+        ]
+      },
+      "amazon": "https://link.amazon/B04q7rgtj"
+    },
+    {
+      "name": "ZenWiFi BD4",
+      "slug": "ZenWiFiBD4",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_58396"
+        ]
+      },
+      "amazon": "https://link.amazon/B0fII76aM"
+    },
+    {
+      "name": "ZenWiFi BD4 Outdoor",
+      "slug": "ZenWiFiBD4Outdoor",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B08IQSMxp"
+    },
+    {
+      "name": "ZenWiFi BD5",
+      "slug": "ZenWiFiBD5",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B04z55YZs"
+    },
+    {
+      "name": "ZenWiFi BD5 Outdoor",
+      "slug": "ZenWiFiBD5Outdoor",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B087I93XG"
+    },
+    {
+      "name": "ZenWiFi BE5000 Pro",
+      "slug": "ZenWiFiBE5000Pro",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B08VBvtEE"
+    },
+    {
+      "name": "ZenWiFi BN12",
+      "slug": "ZenWiFiBN12",
+      "wifi": "bn",
+      "status": "expected",
+      "amazon": "https://link.amazon/B01e3QH3b"
+    },
+    {
+      "name": "ZenWiFi BN12X",
+      "slug": "ZenWiFiBN12X",
+      "wifi": "bn",
+      "status": "expected",
+      "amazon": "https://link.amazon/B05jTe1RK"
+    },
+    {
+      "name": "ZenWiFi BQ16",
+      "slug": "ZenWiFiBQ16",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_24694",
+          "102_39265"
+        ]
+      },
+      "amazon": "https://link.amazon/B06Si28mA"
+    },
+    {
+      "name": "ZenWiFi BQ16 Pro",
+      "slug": "ZenWiFiBQ16Pro",
+      "wifi": "be",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_37026"
+        ]
+      },
+      "amazon": "https://link.amazon/B006yrPAg"
+    },
+    {
+      "name": "ZenWiFi BT6",
+      "slug": "ZenWiFiBT6",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0ckERHY8"
+    },
+    {
+      "name": "ZenWiFi BT7",
+      "slug": "ZenWiFiBT7",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0aiZXIjS"
+    },
+    {
+      "name": "ZenWiFi BT8",
+      "slug": "ZenWiFiBT8",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B06IMYxFo"
+    },
+    {
+      "name": "ZenWiFi BT8P",
+      "slug": "ZenWiFiBT8P",
+      "wifi": "be",
+      "status": "expected",
+      "amazon": "https://link.amazon/B09Zbfzud"
+    },
+    {
+      "name": "ZenWiFi BT10",
+      "slug": "ZenWiFiBT10",
+      "wifi": "be",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B04cUdwqZ"
+    },
+    {
+      "name": "ZenWiFi CD6",
+      "slug": "ZenWiFiACMini(CD6)",
+      "wifi": "ac",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_49693"
+        ]
+      },
+      "amazon": "https://link.amazon/B0hbP4lH2"
+    },
+    {
+      "name": "ZenWiFi ET8",
+      "slug": "ZenWiFiET8",
+      "wifi": "axe",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23759"
+        ]
+      },
+      "amazon": "https://link.amazon/B0ioZ8rez"
+    },
+    {
+      "name": "ZenWiFi ET9",
+      "slug": "ZenWiFiET9",
+      "wifi": "axe",
+      "status": "expected",
+      "amazon": "https://link.amazon/B06mCT3tA"
+    },
+    {
+      "name": "ZenWiFi Pro ET12",
+      "slug": "ZenWiFiProET12",
+      "wifi": "axe",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23013"
+        ]
+      },
+      "amazon": "https://link.amazon/B0cvPjXw3"
+    },
+    {
+      "name": "ZenWiFi Pro XT12",
+      "slug": "ZenWiFiProXT12",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_22127",
+          "102_35186",
+          "102_35254"
+        ]
+      },
+      "amazon": "https://link.amazon/B07ukVn9q"
+    },
+    {
+      "name": "ZenWiFi XC5",
+      "slug": "ZenWiFiAXHybrid(XC5)",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B01u4WtKB"
+    },
+    {
+      "name": "ZenWiFi XD4",
+      "slug": "ZenWiFiAXMini(XD4)",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_48790",
+          "386_49599"
+        ]
+      },
+      "amazon": "https://link.amazon/B08gTYISg"
+    },
+    {
+      "name": "ZenWiFi XD4 Plus",
+      "slug": "ZenWiFiXD4Plus",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_69276"
+        ]
+      },
+      "amazon": "https://link.amazon/B08V86Qv6"
+    },
+    {
+      "name": "ZenWiFi XD4 Pro",
+      "slug": "ZenWiFiXD4Pro",
+      "wifi": "ax",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B01M3tRLu"
+    },
+    {
+      "name": "ZenWiFi XD4S",
+      "slug": "ZenWiFiXD4S",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B09d2T7lQ"
+    },
+    {
+      "name": "ZenWiFi XD5",
+      "slug": "ZenWiFiXD5",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23949"
+        ]
+      },
+      "amazon": "https://link.amazon/B0gRUMQ9S"
+    },
+    {
+      "name": "ZenWiFi XD6",
+      "slug": "ZenWiFiXD6",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_21380"
+        ]
+      },
+      "amazon": "https://link.amazon/B09tOARTE"
+    },
+    {
+      "name": "ZenWiFi XD6S",
+      "slug": "ZenWiFiXD6S",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_21380",
+          "388_23813"
+        ]
+      },
+      "amazon": "https://link.amazon/B0gfTQHFK"
+    },
+    {
+      "name": "ZenWiFi XP4",
+      "slug": "ZenWiFiAXHybrid(XP4)",
+      "wifi": "ax",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B0az4OzXA"
+    },
+    {
+      "name": "ZenWiFi XT8",
+      "slug": "ZenWiFiAX(XT8)",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "386_48706",
+          "388_23285"
+        ],
+        "merlin": [
+          "386.7_2-gnuton1"
+        ]
+      },
+      "amazon": "https://link.amazon/B0apPmuZf"
+    },
+    {
+      "name": "ZenWiFi XT9",
+      "slug": "ZenWiFiXT9",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_23285"
+        ]
+      },
+      "amazon": "https://link.amazon/B02D938iu"
+    }
+  ]
+}

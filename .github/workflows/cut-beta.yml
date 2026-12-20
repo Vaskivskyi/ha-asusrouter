@@ -1,0 +1,41 @@
+name: Cut beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Beta version, e.g. 1.0.0b0"
+        required: true
+        type: string
+      lib_version:
+        description: "asusrouter version to pin (default: latest on PyPI)"
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: "Commit or branch to cut from"
+        required: false
+        default: dev
+        type: string
+      force:
+        description: "Reset rc even if its head is in no released tag"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  cut:
+    name: Cut beta
+    uses: Vaskivskyi/asusrouter/.github/workflows/cut-beta-reusable.yml@dev
+    with:
+      version: ${{ inputs.version }}
+      ref: ${{ inputs.ref }}
+      force: ${{ inputs.force }}
+      bump_script: scripts/set_version.py
+      bump_args: ${{ inputs.lib_version && format('--lib {0}', inputs.lib_version) || '' }}
+    secrets:
+      app_id: ${{ secrets.AR_APP_ID }}
+      app_key: ${{ secrets.AR_APP_KEY }}

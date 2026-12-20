@@ -1,26 +1,94 @@
+<!-- This file is generated from `readme/` by `scripts/build_readme.py`. Do not edit it directly. -->
+
+<!-- ha-marketplace:exclude-start -->
+
 [![GitHub Release](https://img.shields.io/github/release/Vaskivskyi/ha-asusrouter.svg?style=for-the-badge&color=blue)](https://github.com/Vaskivskyi/ha-asusrouter/releases) [![License](https://img.shields.io/github/license/Vaskivskyi/ha-asusrouter.svg?style=for-the-badge&color=yellow)](LICENSE)<a href="https://github.com/Vaskivskyi/ha-asusrouter/actions/workflows/build.yaml"><img src="https://img.shields.io/github/actions/workflow/status/Vaskivskyi/ha-asusrouter/build.yaml?branch=main&style=for-the-badge" alt="Build Status" align="right" /></a><br/>
-[![HACS Default](https://img.shields.io/badge/HACS-default-blue.svg?style=for-the-badge)](https://hacs.xyz) [![Community forum discussion](https://img.shields.io/badge/COMMUNITY-FORUM-success?style=for-the-badge&color=yellow)](https://community.home-assistant.io/t/custom-component-asusrouter-integration/416111)<a href="https://www.buymeacoffee.com/vaskivskyi" target="_blank"><img src="https://asusrouter.vaskivskyi.com/BuyMeACoffee.png" alt="Buy Me A Coffee" style="height: 28px !important;" align="right" /></a><br/>
-[![Installations](https://img.shields.io/endpoint?url=https://ha-analytics.vaskivskyi.com/badges/asusrouter/total.json&style=for-the-badge&color=blue)](https://github.com/Vaskivskyi/ha-custom-analytics)
+[![Marketplace](https://img.shields.io/badge/MARKETPLACE-AsusRouter-blue.svg?style=for-the-badge)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration) [![Community forum discussion](https://img.shields.io/badge/COMMUNITY-FORUM-success?style=for-the-badge&color=yellow)](https://community.home-assistant.io/t/custom-component-asusrouter-integration/416111)<br/>
+[![Installations](https://img.shields.io/endpoint?url=https://ha-analytics.vaskivskyi.com/badges/asusrouter/total.json&style=for-the-badge&color=blue)](https://github.com/Vaskivskyi/ha-analytics)
 
-<div align=center><img src="https://asusrouter.vaskivskyi.com/logo.svg" width="300px"></div>
+<!-- ha-marketplace:exclude-end -->
 
-## Monitor and control your AsusWRT-powered router from Home Assistant
+<div align="center">
 
-`AsusRouter` is a custom integration for Home Assistant to monitor and control your AsusWRT (and [AsusWRT-Merlin](https://www.asuswrt-merlin.net/))-powered router using the [AsusRouter](https://github.com/Vaskivskyi/asusrouter) python library.
+![AsusRouter](https://asusrouter.vaskivskyi.com/logo-small.svg)
 
-The integration uses the native HTTP(S) API (the same way as WebUI) and relies on direct communication with your device.
+</div>
 
-## Documentation and tips
+[![Buy Me A Coffee](https://asusrouter.vaskivskyi.com/BuyMeACoffee-badge.png)](https://www.buymeacoffee.com/vaskivskyi) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | [📖 Documentation](https://asusrouter.vaskivskyi.com/integration/) | [⭐️ Star AsusRouter](https://github.com/Vaskivskyi/ha-asusrouter) | [⭐️ AsusRouter library](https://github.com/Vaskivskyi/asusrouter)
 
-You can find the full documentation on the [official webpage](https://asusrouter.vaskivskyi.com/).
+## AsusRouter
 
-### Use HTTPS connection
+**AsusRouter** is the Home Assistant integration of the AsusRouter project to monitor and control your network devices: routers, AiMesh nodes and repeaters running ASUSWRT, stock firmware, [ASUSWRT-Merlin](https://www.asuswrt-merlin.net/) or [Gnuton](https://gnuton.asuswrt-merlin.net/). It is built on the [AsusRouter library](https://github.com/Vaskivskyi/asusrouter)
 
-It is recommended to use an HTTPS connection to your router (SSL). While both the SSL and non-SSL connections are fully supported, some devices might have issues with disconnects on HTTP. In order to use SSL, you need to enable it in the router settings: `Administration -> System -> Local Access Config -> Authentication Method`. Put it to `BOTH` (recommended) or `HTTPS`. Make note of the port number (default is `8443`).
+The integration talks directly to the device API, the same way the ASUS Router mobile app does. Everything stays local; no cloud account is needed
 
-### Connected devices number
+## Documentation
 
-The integration might show a different number of connected devices compared to the WebUI network map. In this case, refer to the number of devices shown in the `AiMesh` section of the WebUI. Those two are different regardless of the actual use of AiMesh.
+The full documentation is on the [AsusRouter website](https://asusrouter.vaskivskyi.com/integration/): [Installation](https://asusrouter.vaskivskyi.com/integration/installation/), [Configuration](https://asusrouter.vaskivskyi.com/integration/configuration/), [Features](https://asusrouter.vaskivskyi.com/integration/features/) and [FAQ](https://asusrouter.vaskivskyi.com/integration/faq/)
+
+> [!IMPORTANT]
+> Updating from a 0.x version? Read [Migrating from 0.x](https://asusrouter.vaskivskyi.com/integration/migration/) first: entities, events and services have changed
+
+## Requirements
+
+- A device running ASUSWRT: stock firmware, [ASUSWRT-Merlin](https://www.asuswrt-merlin.net/) or [Gnuton](https://gnuton.asuswrt-merlin.net/)
+- Home Assistant `2026.11.0` or newer
+- Username and password you use to log in to the device
+
+Firmware `5.x.x` of some DSL models is **not supported**: it is not ASUSWRT. Tested devices and their firmware are listed on the [Devices](https://asusrouter.vaskivskyi.com/devices/) page
+
+> [!NOTE]
+> The integration can have issues when it runs at the same time as the Home Assistant core ASUSWRT integration: both use the `asusrouter` library, and they may need different versions of it. Please check the release notes of the version you use: each release mentions its limitations
+
+> [!WARNING]
+> Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older
+
+## Features
+
+- System status: CPU, RAM, temperatures, uptime, load average
+- Clients: device trackers, client counts, connection events, monitored clients with combined trackers
+- AiMesh: every node as its own device, backhaul, node firmware, node events
+- WAN and internet status, including dual WAN and WAN aggregation
+- Traffic and speed of every link the device reports
+- WiFi radios and networks, including guest and SDN networks
+- VPN clients and servers, WireGuard and OpenVPN peers
+- Ports, port forwarding, parental control, DDNS
+- LED, Aura RGB, firmware updates, reboot and service restarts
+
+What is created depends on the device and its firmware: entities exist only for what the device reports. [Full list of features](https://asusrouter.vaskivskyi.com/integration/features/)
+
+## Setup
+
+Go to **Settings** > **Devices & services** > **Add integration** and select **AsusRouter**
+
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=asusrouter)
+<!-- ha-marketplace:exclude-end -->
+
+The setup asks for:
+
+- Hostname or IP address of the device
+- Username and password you use to log in to the device
+- Port, `0` for the default one (`8443` with SSL, `80` without)
+- Whether to use an SSL connection (on by default)
+
+The integration has no options: every entity is created from what the device reports. Connection settings can be changed later with **Reconfigure** in the entry menu
+
+<!-- ha-marketplace:exclude-start -->
+
+## Installation
+
+#### Marketplace
+
+On Home Assistant 2026.11 and newer, go to **Settings** > **Marketplace**, search for `AsusRouter` and select **Install**
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration)
+
+If you use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
+
+#### Manual
+
+Copy `custom_components/asusrouter/` of the [latest release](https://github.com/Vaskivskyi/ha-asusrouter/releases/latest) to `custom_components/asusrouter/` in your Home Assistant configuration folder and restart Home Assistant
 
 ## :loudspeaker: Do you want to add AsusRouter to the default HA Core integrations?
 
@@ -28,201 +96,86 @@ The integration might show a different number of connected devices compared to t
 
 [Add AsusRouter integration to HA Core - Feature Requests - Home Assistant Community (home-assistant.io)](https://community.home-assistant.io/t/add-asusrouter-integration-to-ha-core/515756?u=vaskivskyi)
 
-## Firmware limitations
-
-Firmware versions `3.0.0.4.x` and `3.0.0.6.x` are fully supported (older versions might have a limited amount of sensors available). When talking about the FW, `3.0.0.4` might be missed since it is the same all the time. Important is only the last part, e.g. `386.48631` or `102.xxxxx` for the stock or `386.7` for Merlin FW.
-
-Firmware `5.x.x` (some DSL models) is **NOT supported** (not AsusWRT).
-
-[More about firmware versions](https://asusrouter.vaskivskyi.com/guide/faq/#firmware)
-
-## Installation
-
-#### HACS
-
-You can add this repository to your HACS:
-`HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
-
-#### Manual
-
-Copy content of the [stable branch](https://github.com/Vaskivskyi/ha-asusrouter/tree/stable) `custom_components/asusrouter/` to `custom_components/asusrouter/` in your Home Assistant folder.
-
-## Usage
-
-After AsusRouter is installed, you can add your device from Home Assistant UI.
-
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=asusrouter)
-
-To connect to the device you need to provide the following data:
-
-- IP address or hostname
-- Username (the one you use to log into the WebUI)
-- Password
-- Whether to use an SSL connection
-
-Almost all the integration settings can be reconfigured later via the `Configure` button on the Integrations' page without the need to remove your device and add it again.
-
-[![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
-
-## Features
-
-AsusRouter supports 14+ groups of features, including monitoring of:
-
-- connected device, CPU, guest WLAN, LED, Aura RGB, load average, network, OpenVPN, parental control, ports, RAM, temperature, WAN, WLAN.
-
-and control of:
-
-- guest WLAN, LED, Aura RGB, OpenVPN, parental control, WLAN.
-
-as well as the following HA platforms:
-
-- `binary_sensor`, `button`, `device_tracker`, `light`, `sensor`, `switch`, `update`
-
-and HA events and services.
-
-[Full list of features](https://asusrouter.vaskivskyi.com/features/)
-
 ## Supported devices
 
-AsusRouter supports virtually every AsusWRT-powered device. This list is purely based on the reports from the users. Other devices with the compatible firmware should work as well.
+AsusRouter supports virtually every ASUSWRT-powered device. The list below is based on reports from users: other devices with compatible firmware should work as well. Each model links to its page; the **find it** links point to Amazon[^amazon]
 
-### WiFi 7 | 802.11be
+<details>
+<summary><b>WiFi 8 | 802.11bn</b> — 5 devices</summary>
 
-| Model                                                                           | Status              | Tested firmware            | Find it on Amazon[^amazon]                                                             |
-| ------------------------------------------------------------------------------- | ------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
-| [GT-BE19000](https://asusrouter.vaskivskyi.com/devices/GT-BE19000.md)           | 💛 Expected to work |                            | <a href="https://amzn.to/3yGFU7U" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-BE98](https://asusrouter.vaskivskyi.com/devices/GT-BE98.md)                 | 💚 Confirmed        | Stock:<li>`102_34372`</li> | <a href="https://amzn.to/3vGztgz" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-BE98 Pro](https://asusrouter.vaskivskyi.com/devices/GT-BE98Pro.md)          | 💛 Expected to work |                            | <a href="https://amzn.to/3uoSjeR" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-BE58U](https://asusrouter.vaskivskyi.com/devices/RT-BE58U.md)               | 💛 Expected to work |                            | <a href="https://amzn.to/4bHsdo4" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-BE88U](https://asusrouter.vaskivskyi.com/devices/RT-BE88U.md)               | 💛 Expected to work |                            | <a href="https://amzn.to/3TAGCKY" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-BE92U](https://asusrouter.vaskivskyi.com/devices/RT-BE92U.md)               | 💛 Expected to work |                            | <a href="https://amzn.to/4c1E8gg" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-BE96U](https://asusrouter.vaskivskyi.com/devices/RT-BE96U.md)               | 💛 Expected to work |                            | <a href="https://amzn.to/3vJu8oD" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-BE3600](https://asusrouter.vaskivskyi.com/devices/TUF-BE3600.md)           | 💛 Expected to work |                            | <a href="https://amzn.to/3VhHoyt" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-BE6500](https://asusrouter.vaskivskyi.com/devices/TUF-BE6500.md)           | 💛 Expected to work |                            | <a href="https://amzn.to/3X3Xltv" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi BD4](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBD4.md)          | 💛 Expected to work |                            | <a href="https://amzn.to/3Kfulr1" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi BQ16](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBQ16.md)        | 💛 Expected to work |                            | <a href="https://amzn.to/4bgVvdo" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi BQ16 Pro](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBQ16Pro.md) | 💛 Expected to work |                            | <a href="https://amzn.to/3MNcw48" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi BT10](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT10.md)        | 💛 Expected to work |                            | <a href="https://amzn.to/48F5wiB" rel="nofollow sponsored" target="_blank">find it</a> |
+**💛 Expected to work:** [GT-BN96X](https://asusrouter.vaskivskyi.com/devices/GT-BN96X/) ([find it](https://link.amazon/B01JM8xoX)), [GT-BN98](https://asusrouter.vaskivskyi.com/devices/GT-BN98/) ([find it](https://link.amazon/B0cfBZqgf)), [GT-BN98 Pro](https://asusrouter.vaskivskyi.com/devices/GT-BN98Pro/) ([find it](https://link.amazon/B0fzQknta)), [ZenWiFi BN12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBN12/) ([find it](https://link.amazon/B01e3QH3b)), [ZenWiFi BN12X](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBN12X/) ([find it](https://link.amazon/B05jTe1RK))
 
-### WiFi 6e | 802.11axe
+</details>
 
-| Model                                                                           | Status              | Tested firmware                                                                   | Find it on Amazon[^amazon]                                                             |
-| ------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [GT-AXE11000](https://asusrouter.vaskivskyi.com/devices/GT-AXE11000.md)         | 💛 Expected to work |                                                                                   | <a href="https://amzn.to/3Gotj9R" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-AXE16000](https://asusrouter.vaskivskyi.com/devices/GT-AXE16000.md)         | 💚 Confirmed        | Stock:<li>`388.21617`</li>Merlin:<li>`388.7_beta1_rog`</li><li>`388.7_0_rog`</li> | <a href="https://amzn.to/3vObLyZ" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AXE7800](https://asusrouter.vaskivskyi.com/devices/RT-AXE7800.md)           | 💚 Confirmed        | Stock:<li>`388_22068`</li>                                                        | <a href="https://amzn.to/3jUr2LU" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi ET8](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET8.md)          | 💚 Confirmed        | Stock:<li>`388.23759`</li>                                                        | <a href="https://amzn.to/3Iks0La" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi ET9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET9.md)          | 💛 Expected to work |                                                                                   | <a href="https://amzn.to/3RbMKJa" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi Pro ET12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProET12.md) | 💚 Confirmed        | Stock:<li>`388.23013`</li>                                                        | <a href="https://amzn.to/3GTz68P" rel="nofollow sponsored" target="_blank">find it</a> |
+<details>
+<summary><b>WiFi 7 | 802.11be</b> — 48 devices</summary>
 
-### WiFi 6 | 802.11ax
+**💚 Confirmed:** [GT-BE98](https://asusrouter.vaskivskyi.com/devices/GT-BE98/) ([find it](https://link.amazon/B0dirdIaI)), [GT-BE98 Pro](https://asusrouter.vaskivskyi.com/devices/GT-BE98Pro/) ([find it](https://link.amazon/B04wqFz4r)), [GT-BE19000](https://asusrouter.vaskivskyi.com/devices/GT-BE19000/) ([find it](https://link.amazon/B02YeybWG)), [GT-BE19000AI](https://asusrouter.vaskivskyi.com/devices/GT-BE19000AI/) ([find it](https://link.amazon/B0aWY1dRN)), [RP-BE58](https://asusrouter.vaskivskyi.com/devices/RP-BE58/) ([find it](https://link.amazon/B0c45qhVY)), [RT-BE58U](https://asusrouter.vaskivskyi.com/devices/RT-BE58U/) ([find it](https://link.amazon/B00ZPNxMA)), [RT-BE58U V2](https://asusrouter.vaskivskyi.com/devices/RT-BE58UV2/) ([find it](https://link.amazon/B018hfL8X)), [RT-BE82U](https://asusrouter.vaskivskyi.com/devices/RT-BE82U/) ([find it](https://link.amazon/B06gXC9Dh)), [RT-BE86U](https://asusrouter.vaskivskyi.com/devices/RT-BE86U/) ([find it](https://link.amazon/B0eDQufQa)), [RT-BE88U](https://asusrouter.vaskivskyi.com/devices/RT-BE88U/) ([find it](https://link.amazon/B0fJ4TCpv)), [RT-BE92U](https://asusrouter.vaskivskyi.com/devices/RT-BE92U/) ([find it](https://link.amazon/B0cBuJuWO)), [TUF-BE6500](https://asusrouter.vaskivskyi.com/devices/TUF-BE6500/) ([find it](https://link.amazon/B01lLPkV2)), [TUF-BE9400](https://asusrouter.vaskivskyi.com/devices/TUF-BE9400/) ([find it](https://link.amazon/B04q7rgtj)), [ZenWiFi BD4](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBD4/) ([find it](https://link.amazon/B0fII76aM)), [ZenWiFi BQ16](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBQ16/) ([find it](https://link.amazon/B06Si28mA)), [ZenWiFi BQ16 Pro](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBQ16Pro/) ([find it](https://link.amazon/B006yrPAg)), [ZenWiFi BT10](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT10/) ([find it](https://link.amazon/B04cUdwqZ))
 
-| Model                                                                                          | Status              | Tested firmware                                                                                                                                                                       | Find it on Amazon[^amazon]                                                             |
-| ---------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [DSL-AX82U](https://asusrouter.vaskivskyi.com/devices/DSL-AX82U.md)                            | 💚 Confirmed        | Merlin:<li>`386.07_0-gnuton0_beta2`</li>                                                                                                                                              | <a href="https://amzn.to/3G87vyR" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-AX11000](https://asusrouter.vaskivskyi.com/devices/GT-AX11000.md)                          | 💚 Confirmed        | Merlin:<li>`386.7_2`</li><li>`388.1_0`</li><li>`388.4_0`</li><li>`388.7_0_rog`</li>                                                                                                   | <a href="https://amzn.to/3WDzOMT" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-AX11000 Pro](https://asusrouter.vaskivskyi.com/devices/GT-AX11000Pro.md)                   | 💚 Confirmed        | Stock:<li>`388.24198`</li>Merlin:<li>`388.7_0_rog`</li>                                                                                                                               | <a href="https://amzn.to/3VUNbHl" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT-AX6000](https://asusrouter.vaskivskyi.com/devices/GT-AX6000.md)                            | 💛 Expected to work | Merlin:<li>`388.7_beta1`</li>                                                                                                                                                         | <a href="https://amzn.to/3GrKHKG" rel="nofollow sponsored" target="_blank">find it</a> |
-| [GT6](https://asusrouter.vaskivskyi.com/devices/GT6.md)                                        | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3GmPCfR" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RP-AX56](https://asusrouter.vaskivskyi.com/devices/RP-AX56.md)                                | 💚 Confirmed        |                                                                                                                                                                                       | <a href="https://amzn.to/3MpZSY8" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX3000P](https://asusrouter.vaskivskyi.com/devices/RT-AX3000P.md)                          | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3RPa2UO" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX52](https://asusrouter.vaskivskyi.com/devices/RT-AX52.md)                                | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/40Ph3sO" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX53U](https://asusrouter.vaskivskyi.com/devices/RT-AX53U.md)                              | 💚 Confirmed        | Stock:<li>`386.69061`</li>                                                                                                                                                            | <a href="https://amzn.to/49jEgqO" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX5400](https://asusrouter.vaskivskyi.com/devices/RT-AX5400.md)                            | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/4aCdvyu" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX55](https://asusrouter.vaskivskyi.com/devices/RT-AX55.md)                                | 💚 Confirmed        | Stock:<li>`386.50410`</li><li>`386.52041`</li>                                                                                                                                        | <a href="https://amzn.to/3Z2ath5" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX56U](https://asusrouter.vaskivskyi.com/devices/RT-AX56U.md)                              | 💚 Confirmed        | Merlin:<li>`386.7_2`</li><li>`388.1_0`</li><li>`388.2_2`</li>                                                                                                                         | <a href="https://amzn.to/3vrIeuz" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX57](https://asusrouter.vaskivskyi.com/devices/RT-AX57.md)                                | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3IWnZNx" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX57 Go](https://asusrouter.vaskivskyi.com/devices/RT-AX57Go.md)                           | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/47kE9db" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX57M](https://asusrouter.vaskivskyi.com/devices/RT-AX57M.md)                              | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3vbVl6k" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX58U](https://asusrouter.vaskivskyi.com/devices/RT-AX58U.md)                              | 💚 Confirmed        | Stock:<li>`386.49674`</li><li>`388.22237`</li>Merlin:<li>`386.7_2`</li><li>`388.1_0`</li><li>`388.4_0`</li><li>`388.7.0`</li>                                                         | <a href="https://amzn.to/3jHri0L" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX59U](https://asusrouter.vaskivskyi.com/devices/RT-AX59U.md)                              | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3CVCVYO" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX68U](https://asusrouter.vaskivskyi.com/devices/RT-AX68U.md)                              | 💚 Confirmed        | Stock:<li>`388.21732`</li>                                                                                                                                                            | <a href="https://amzn.to/3WzRwk5" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX82U](https://asusrouter.vaskivskyi.com/devices/RT-AX82U.md)                              | 💚 Confirmed        | Stock:<li>`386.48664`</li><li>`386.49674`</li>Merlin:<li>`388.8_4-gnuton1`</li>                                                                                                       | <a href="https://amzn.to/3Gv2Bxi" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX86S](https://asusrouter.vaskivskyi.com/devices/RT-AX86S.md)                              | 💚 Confirmed        | Stock:<li>`386.46061`</li><li>`386.48260`</li><li>`386.49447`</li><li>`388.22525`</li>Merlin:<li>`386.7_2`</li>                                                                       | <a href="https://amzn.to/3GuKac5" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX86U](https://asusrouter.vaskivskyi.com/devices/RT-AX86U.md)                              | 💚 Confirmed        | Stock:<li>`386.46061`</li><li>`386.48260`</li><li>`386.49447`</li><li>`388.22525`</li>Merlin:<li>`386.7_2`</li><li>`388.4_0`</li><li>`388.7_beta1`</li>                               | <a href="https://amzn.to/3WCBcPO" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX86U Pro](https://asusrouter.vaskivskyi.com/devices/RT-AX86UPro.md)                       | 💚 Confirmed        | Stock:<li>`388.23565`</li>                                                                                                                                                            | <a href="https://amzn.to/3ZDM41T" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX88U](https://asusrouter.vaskivskyi.com/devices/RT-AX88U.md)                              | 💚 Confirmed        | Stock:<li>`386.45934`</li><li>`386.48631`</li><li>`388.24198`</li>Merlin:<li>`386.5_2`</li><li>`386.8_0`</li><li>`388.1_0`</li><li>`388.2_0`</li><li>`388.4_0`</li><li>`388.7_0`</li> | <a href="https://amzn.to/3i2VfYu" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX88U Pro](https://asusrouter.vaskivskyi.com/devices/RT-AX88UPro.md)                       | 💚 Confirmed        | Merlin:<li>`388.4_0`</li>                                                                                                                                                             | <a href="https://amzn.to/3QNDpFZ" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX89X](https://asusrouter.vaskivskyi.com/devices/RT-AX89X.md)                              | 💚 Confirmed        |                                                                                                                                                                                       | <a href="https://amzn.to/3i55b3S" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AX92U](https://asusrouter.vaskivskyi.com/devices/RT-AX92U.md)                              | 💚 Confirmed        | Stock:<li>`386.46061`</li>                                                                                                                                                            | <a href="https://amzn.to/3jJJgzt" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-AX3000 V2](https://asusrouter.vaskivskyi.com/devices/TUF-AX3000V2.md)                     | 💚 Confirmed        | Stock:<li>`388.23785`</li>                                                                                                                                                            | <a href="https://amzn.to/3QzzD4C" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-AX4200](https://asusrouter.vaskivskyi.com/devices/TUF-AX4200.md)                          | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3kexPjC" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-AX5400](https://asusrouter.vaskivskyi.com/devices/TUF-AX5400.md)                          | 💚 Confirmed        | Stock:<li>`386.50224`</li><li>`388.21224`</li><li>`388.22525`</li><li>`388.23285`</li><li>`388.24121`</li>Merlin:<li>`388.4_0`</li>                                                   | <a href="https://amzn.to/3hXgzyQ" rel="nofollow sponsored" target="_blank">find it</a> |
-| [TUF-AX6000](https://asusrouter.vaskivskyi.com/devices/TUF-AX6000.md)                          | 💚 Confirmed        | Stock:<li>`388.32432`</li>                                                                                                                                                            | <a href="https://amzn.to/3CXqxaG" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi AX (XT8)](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAX(XT8).md>)              | 💚 Confirmed        | Stock:<li>`386.48706`</li><li>`388.23285`</li>Merlin:<li>`386.7_2-gnuton1`</li>                                                                                                       | <a href="https://amzn.to/3GuvY2L" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi AX Hybrid (XP4)](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAXHybrid(XP4).md>) | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3Itxnbb" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi AX Mini (XD4)](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAXMini(XD4).md>)     | 💚 Confirmed        | Stock:<li>`386.48790`</li><li>`386.49599`</li>                                                                                                                                        | <a href="https://amzn.to/3hYGuGl" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi Pro XT12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProXT12.md)                | 💚 Confirmed        | Stock:<li>`388.22127`</li>                                                                                                                                                            | <a href="https://amzn.to/3im6UC5" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XD4 Plus](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD4Plus.md)                | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3XtYOWp" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XD4S](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD4S.md)                       | 💛 Expected to work |                                                                                                                                                                                       | <a href="https://amzn.to/3E341xI" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XD5](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD5.md)                         | 💚 Confirmed        | Stock:<li>`388.23949`</li>                                                                                                                                                            | <a href="https://amzn.to/3YrhgjM" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XD6](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD6.md)                         | 💚 Confirmed        | Stock:<li>`388.21380`</li>                                                                                                                                                            | <a href="https://amzn.to/3jW23s4" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XD6S](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD6S.md)                       | 💚 Confirmed        | Stock:<li>`388.21380`</li>                                                                                                                                                            | <a href="https://amzn.to/3YMbyIZ" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi XT9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXT9.md)                         | 💚 Confirmed        | Stock:<li>`388_23285`</li>                                                                                                                                                            | <a href="https://amzn.to/3JZOgLF" rel="nofollow sponsored" target="_blank">find it</a> |
+**💛 Expected to work:** [4G-BE58](https://asusrouter.vaskivskyi.com/devices/4G-BE58/) ([find it](https://link.amazon/B0gQENd9N)), [GS7](https://asusrouter.vaskivskyi.com/devices/GS7/) ([find it](https://link.amazon/B0aujLU7u)), [GS7 Air](https://asusrouter.vaskivskyi.com/devices/GS7Air/) ([find it](https://link.amazon/B07ZNZOsW)), [GS7 Pro Max](https://asusrouter.vaskivskyi.com/devices/GS7ProMax/) ([find it](https://link.amazon/B050bzo9R)), [GS-BE7200](https://asusrouter.vaskivskyi.com/devices/GS-BE7200/) ([find it](https://link.amazon/B0aHzbtOG)), [GS-BE7200X](https://asusrouter.vaskivskyi.com/devices/GS-BE7200X/) ([find it](https://link.amazon/B0akFCqew)), [GS-BE12000](https://asusrouter.vaskivskyi.com/devices/GS-BE12000/) ([find it](https://link.amazon/B0b6QoSrE)), [GS-BE18000](https://asusrouter.vaskivskyi.com/devices/GS-BE18000/) ([find it](https://link.amazon/B0h3aNRYQ)), [GT-BE96](https://asusrouter.vaskivskyi.com/devices/GT-BE96/) ([find it](https://link.amazon/B04EBN4vg)), [GT-BE96_AI](https://asusrouter.vaskivskyi.com/devices/GT-BE96AI/) ([find it](https://link.amazon/B079YIblw)), [PRT-BE5000](https://asusrouter.vaskivskyi.com/devices/PRT-BE5000/) ([find it](https://link.amazon/B0ghClebb)), [RT-BE50](https://asusrouter.vaskivskyi.com/devices/RT-BE50/) ([find it](https://link.amazon/B02OgkwNu)), [RT-BE55](https://asusrouter.vaskivskyi.com/devices/RT-BE55/) ([find it](https://link.amazon/B062NMY90)), [RT-BE58 Go](https://asusrouter.vaskivskyi.com/devices/RT-BE58Go/) ([find it](https://link.amazon/B0eiSwbcD)), [RT-BE59](https://asusrouter.vaskivskyi.com/devices/RT-BE59/) ([find it](https://link.amazon/B0dvp6sDX)), [RT-BE90U](https://asusrouter.vaskivskyi.com/devices/RT-BE90U/) ([find it](https://link.amazon/B07Xxobvr)), [RT-BE96U](https://asusrouter.vaskivskyi.com/devices/RT-BE96U/) ([find it](https://link.amazon/B0amdPJwm)), [RT-BE3600](https://asusrouter.vaskivskyi.com/devices/RT-BE3600/) ([find it](https://link.amazon/B04Pu6ufi)), [RT-BE3600E](https://asusrouter.vaskivskyi.com/devices/RT-BE3600E/) ([find it](https://link.amazon/B01Dw3iUx)), [RT-BE3600HP](https://asusrouter.vaskivskyi.com/devices/RT-BE3600HP/) ([find it](https://link.amazon/B0cGdjVth)), [RT-BE3600S](https://asusrouter.vaskivskyi.com/devices/RT-BE3600S/) ([find it](https://link.amazon/B00OXPL5D)), [TUF-BE3600](https://asusrouter.vaskivskyi.com/devices/TUF-BE3600/) ([find it](https://link.amazon/B0cCbF45w)), [TUF-BE3600 V2](https://asusrouter.vaskivskyi.com/devices/TUF-BE3600V2/) ([find it](https://link.amazon/B0aMIrQxA)), [ZenWiFi BD4 Outdoor](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBD4Outdoor/) ([find it](https://link.amazon/B08IQSMxp)), [ZenWiFi BD5](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBD5/) ([find it](https://link.amazon/B04z55YZs)), [ZenWiFi BD5 Outdoor](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBD5Outdoor/) ([find it](https://link.amazon/B087I93XG)), [ZenWiFi BE5000 Pro](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBE5000Pro/) ([find it](https://link.amazon/B08VBvtEE)), [ZenWiFi BT6](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT6/) ([find it](https://link.amazon/B0ckERHY8)), [ZenWiFi BT7](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT7/) ([find it](https://link.amazon/B0aiZXIjS)), [ZenWiFi BT8](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT8/) ([find it](https://link.amazon/B06IMYxFo)), [ZenWiFi BT8P](https://asusrouter.vaskivskyi.com/devices/ZenWiFiBT8P/) ([find it](https://link.amazon/B09Zbfzud))
 
-### WiFi 5 | 802.11ac
+</details>
 
-| Model                                                                                     | Status              | Tested firmware                                                                                             | Find it on Amazon[^amazon]                                                             |
-| ----------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [4G-AC55U](https://asusrouter.vaskivskyi.com/devices/4G-AC55U.md)                         | 💚 Confirmed        | Stock:<li>`380.8102`</li>                                                                                   | <a href="https://amzn.to/3jIWQDu" rel="nofollow sponsored" target="_blank">find it</a> |
-| [BRT-AC828](https://asusrouter.vaskivskyi.com/devices/BRT-AC828.md)                       | 💚 Confirmed        | Stock:<li>`382_70348`</li>                                                                                  | <a href="https://amzn.to/3X2wSL5" rel="nofollow sponsored" target="_blank">find it</a> |
-| [DSL-AC68U](https://asusrouter.vaskivskyi.com/devices/DSL-AC68U.md)                       | 💚 Confirmed        | Stock:<li>`386.47534`</li><li>`386.50117`</li>Merlin:<li>`386.4-gnuton2`</li><li>`386.7_2-gnuton1`</li>     | <a href="https://amzn.to/3Z5k32H" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC51U](https://asusrouter.vaskivskyi.com/devices/RT-AC51U.md)                         | 💚 Confirmed        | Stock:<li>`380.8591`</li>                                                                                   | <a href="https://amzn.to/3WMy2sq" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC52U B1](https://asusrouter.vaskivskyi.com/devices/RT-AC52UB1.md)                    | 💚 Confirmed        |                                                                                                             | <a href="https://amzn.to/3QcrCkk" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC5300](https://asusrouter.vaskivskyi.com/devices/RT-AC5300.md)                       | 💚 Confirmed        | Merlin:<li>`386.7_2`</li>                                                                                   | <a href="https://amzn.to/3ZcJQpY" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC57U V3](https://asusrouter.vaskivskyi.com/devices/RT-AC57UV3.md)                    | 💚 Confirmed        | Stock:<li>`386.21649`</li>                                                                                  | <a href="https://amzn.to/3VAxDbx" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC58U](https://asusrouter.vaskivskyi.com/devices/RT-AC58U.md)                         | 💚 Confirmed        |                                                                                                             | <a href="https://amzn.to/3G98Mpl" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC66U](https://asusrouter.vaskivskyi.com/devices/RT-AC66U.md)                         | 💚 Confirmed        | Merlin:<li>`380.70_0`</li>                                                                                  | <a href="https://amzn.to/3WTtTD8" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC66U B1](https://asusrouter.vaskivskyi.com/devices/RT-AC66UB1.md)                    | 💚 Confirmed        | Stock:<li>`386.51255`</li>                                                                                  | <a href="https://amzn.to/3vtZ4Jm" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC68U](https://asusrouter.vaskivskyi.com/devices/RT-AC68U.md)                         | 💚 Confirmed        | Stock:<li>`386.49703`</li>Merlin:<li>`386.5_2`</li><li>`386.7_0`</li>                                       | <a href="https://amzn.to/3i6dQTE" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC85P](https://asusrouter.vaskivskyi.com/devices/RT-AC85P.md)                         | 💚 Confirmed        | Stock:<li>`382.52516`</li>                                                                                  | <a href="https://amzn.to/3kMiDdU" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC86U](https://asusrouter.vaskivskyi.com/devices/RT-AC86U.md)                         | 💚 Confirmed        | Stock:<li>`386.48260`</li><li>`386.49709`</li>Merlin:<li>`386.7_0`</li><li>`386.7_2`</li><li>`386.9_0`</li> | <a href="https://amzn.to/3CbRarK" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC87U](https://asusrouter.vaskivskyi.com/devices/RT-AC87U.md)                         | 💚 Confirmed        | Merlin:<li>`384.13_10`</li>                                                                                 | <a href="https://amzn.to/3i4sUkE" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-AC88U](https://asusrouter.vaskivskyi.com/devices/RT-AC88U.md)                         | 💚 Confirmed        | Stock:<li>`386.48260`</li>Merlin:<li>`386.5_0`</li><li>`386.7_beta1`</li><li>`386.12_2`</li>                | <a href="https://amzn.to/3FYRYBy" rel="nofollow sponsored" target="_blank">find it</a> |
-| [RT-ACRH17](https://asusrouter.vaskivskyi.com/devices/RT-ACRH17.md)                       | 💚 Confirmed        | Stock:<li>`382.52517`</li>                                                                                  | <a href="https://amzn.to/3i6dWL0" rel="nofollow sponsored" target="_blank">find it</a> |
-| [ZenWiFi AC Mini(CD6)](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiACMini(CD6).md>) | 💛 Expected to work |                                                                                                             | <a href="https://amzn.to/3RU7vrL" rel="nofollow sponsored" target="_blank">find it</a> |
+<details>
+<summary><b>WiFi 6E | 802.11axe</b> — 6 devices</summary>
 
-### WiFi 4 | 802.11n
+**💚 Confirmed:** [GT-AXE16000](https://asusrouter.vaskivskyi.com/devices/GT-AXE16000/) ([find it](https://link.amazon/B06mQFjW9)), [RT-AXE7800](https://asusrouter.vaskivskyi.com/devices/RT-AXE7800/) ([find it](https://link.amazon/B08VBWhg0)), [ZenWiFi ET8](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET8/) ([find it](https://link.amazon/B0ioZ8rez)), [ZenWiFi Pro ET12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProET12/) ([find it](https://link.amazon/B0cvPjXw3))
 
-| Model                                                           | Status       | Tested firmware | Find it on Amazon[^amazon]                                                             |
-| --------------------------------------------------------------- | ------------ | --------------- | -------------------------------------------------------------------------------------- |
-| [RT-N66U](https://asusrouter.vaskivskyi.com/devices/RT-N66U.md) | 💚 Confirmed |                 | <a href="https://amzn.to/3i7eP5Z" rel="nofollow sponsored" target="_blank">find it</a> |
+**💛 Expected to work:** [GT-AXE11000](https://asusrouter.vaskivskyi.com/devices/GT-AXE11000/) ([find it](https://link.amazon/B0aZGld2H)), [ZenWiFi ET9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET9/) ([find it](https://link.amazon/B06mCT3tA))
 
-## New features development
+</details>
 
-Here is the list of features being in process of development or considered for the future development. If you cannot find the feature you would like to have in the integration, please, open a [new feature request](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose).
+<details>
+<summary><b>WiFi 6 | 802.11ax</b> — 54 devices</summary>
 
-<table>
+**💚 Confirmed:** [DSL-AX82U](https://asusrouter.vaskivskyi.com/devices/DSL-AX82U/) ([find it](https://link.amazon/B0fG9a8bY)), [GT6](https://asusrouter.vaskivskyi.com/devices/GT6/) ([find it](https://link.amazon/B05u0QhSj)), [GT-AX6000](https://asusrouter.vaskivskyi.com/devices/GT-AX6000/) ([find it](https://link.amazon/B02t67fdK)), [GT-AX11000](https://asusrouter.vaskivskyi.com/devices/GT-AX11000/) ([find it](https://link.amazon/B05BDEt7V)), [GT-AX11000 Pro](https://asusrouter.vaskivskyi.com/devices/GT-AX11000Pro/) ([find it](https://link.amazon/B02OtuJjC)), [RP-AX56](https://asusrouter.vaskivskyi.com/devices/RP-AX56/) ([find it](https://link.amazon/B0hOMp5e5)), [RP-AX58](https://asusrouter.vaskivskyi.com/devices/RP-AX58/) ([find it](https://link.amazon/B0663MJpn)), [RT-AX53U](https://asusrouter.vaskivskyi.com/devices/RT-AX53U/) ([find it](https://link.amazon/B07FHlQwp)), [RT-AX54HP](https://asusrouter.vaskivskyi.com/devices/RT-AX54HP/) ([find it](https://link.amazon/B0aW7yedC)), [RT-AX55](https://asusrouter.vaskivskyi.com/devices/RT-AX55/) ([find it](https://link.amazon/B0iKgUSlD)), [RT-AX56U](https://asusrouter.vaskivskyi.com/devices/RT-AX56U/) ([find it](https://link.amazon/B0aXJXCpn)), [RT-AX56U V2](https://asusrouter.vaskivskyi.com/devices/RT-AX56UV2/) ([find it](https://link.amazon/B05GPZ4ck)), [RT-AX58U](https://asusrouter.vaskivskyi.com/devices/RT-AX58U/) ([find it](https://link.amazon/B0cFiMwu5)), [RT-AX68U](https://asusrouter.vaskivskyi.com/devices/RT-AX68U/) ([find it](https://link.amazon/B09PUJpUY)), [RT-AX82U](https://asusrouter.vaskivskyi.com/devices/RT-AX82U/) ([find it](https://link.amazon/B0idzomjp)), [RT-AX86S](https://asusrouter.vaskivskyi.com/devices/RT-AX86S/) ([find it](https://link.amazon/B04fKCFt5)), [RT-AX86U](https://asusrouter.vaskivskyi.com/devices/RT-AX86U/) ([find it](https://link.amazon/B06NXtI16)), [RT-AX86U Pro](https://asusrouter.vaskivskyi.com/devices/RT-AX86UPro/) ([find it](https://link.amazon/B0ack6tGj)), [RT-AX88U](https://asusrouter.vaskivskyi.com/devices/RT-AX88U/) ([find it](https://link.amazon/B0e3TkFOA)), [RT-AX88U Pro](https://asusrouter.vaskivskyi.com/devices/RT-AX88UPro/) ([find it](https://link.amazon/B04x6DgVo)), [RT-AX89X](https://asusrouter.vaskivskyi.com/devices/RT-AX89X/) ([find it](https://link.amazon/B0bVD2YuW)), [RT-AX92U](https://asusrouter.vaskivskyi.com/devices/RT-AX92U/) ([find it](https://link.amazon/B0iiIyHCr)), [RT-AX3000](https://asusrouter.vaskivskyi.com/devices/RT-AX3000/) ([find it](https://link.amazon/B09iWfWlQ)), [TUF-AX3000 V2](https://asusrouter.vaskivskyi.com/devices/TUF-AX3000V2/) ([find it](https://link.amazon/B0axJm1bg)), [TUF-AX5400](https://asusrouter.vaskivskyi.com/devices/TUF-AX5400/) ([find it](https://link.amazon/B0aCO8nJb)), [TUF-AX6000](https://asusrouter.vaskivskyi.com/devices/TUF-AX6000/) ([find it](https://link.amazon/B026F66me)), [ZenWiFi Pro XT12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProXT12/) ([find it](https://link.amazon/B07ukVn9q)), [ZenWiFi XD4](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAXMini(XD4)/>) ([find it](https://link.amazon/B08gTYISg)), [ZenWiFi XD4 Plus](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD4Plus/) ([find it](https://link.amazon/B08V86Qv6)), [ZenWiFi XD4 Pro](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD4Pro/) ([find it](https://link.amazon/B01M3tRLu)), [ZenWiFi XD5](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD5/) ([find it](https://link.amazon/B0gRUMQ9S)), [ZenWiFi XD6](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD6/) ([find it](https://link.amazon/B09tOARTE)), [ZenWiFi XD6S](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD6S/) ([find it](https://link.amazon/B0gfTQHFK)), [ZenWiFi XP4](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAXHybrid(XP4)/>) ([find it](https://link.amazon/B0az4OzXA)), [ZenWiFi XT8](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAX(XT8)/>) ([find it](https://link.amazon/B0apPmuZf)), [ZenWiFi XT9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXT9/) ([find it](https://link.amazon/B02D938iu))
 
-<tr><th>Group</th><th>Feature</th><th>Status</th></tr>
+**💛 Expected to work:** [4G-AX56](https://asusrouter.vaskivskyi.com/devices/4G-AX56/) ([find it](https://link.amazon/B0fEYqzSk)), [RT-AX50](https://asusrouter.vaskivskyi.com/devices/RT-AX50/) ([find it](https://link.amazon/B08JuH9Rg)), [RT-AX52](https://asusrouter.vaskivskyi.com/devices/RT-AX52/) ([find it](https://link.amazon/B05oi3jIF)), [RT-AX52 Pro](https://asusrouter.vaskivskyi.com/devices/RT-AX52Pro/) ([find it](https://link.amazon/B06fmaxsm)), [RT-AX57](https://asusrouter.vaskivskyi.com/devices/RT-AX57/) ([find it](https://link.amazon/B0jb2Uw2O)), [RT-AX57 Go](https://asusrouter.vaskivskyi.com/devices/RT-AX57Go/) ([find it](https://link.amazon/B09yi7FV8)), [RT-AX57M](https://asusrouter.vaskivskyi.com/devices/RT-AX57M/) ([find it](https://link.amazon/B07BJHXwU)), [RT-AX58U V2](https://asusrouter.vaskivskyi.com/devices/RT-AX58UV2/) ([find it](https://link.amazon/B0djZATZG)), [RT-AX59U](https://asusrouter.vaskivskyi.com/devices/RT-AX59U/) ([find it](https://link.amazon/B07tCvM7G)), [RT-AX82U V2](https://asusrouter.vaskivskyi.com/devices/RT-AX82UV2/) ([find it](https://link.amazon/B02XuIZOO)), [RT-AX3000E](https://asusrouter.vaskivskyi.com/devices/RT-AX3000E/) ([find it](https://link.amazon/B03bWwY6p)), [RT-AX3000P](https://asusrouter.vaskivskyi.com/devices/RT-AX3000P/) ([find it](https://link.amazon/B07HrsJia)), [RT-AX3000S](https://asusrouter.vaskivskyi.com/devices/RT-AX3000S/) ([find it](https://link.amazon/B0ceNxECK)), [RT-AX5400](https://asusrouter.vaskivskyi.com/devices/RT-AX5400/) ([find it](https://link.amazon/B03u5bylN)), [TUF-AX3000](https://asusrouter.vaskivskyi.com/devices/TUF-AX3000/) ([find it](https://link.amazon/B0bMgWj1L)), [TUF-AX4200](https://asusrouter.vaskivskyi.com/devices/TUF-AX4200/) ([find it](https://link.amazon/B0hyXc95Q)), [ZenWiFi XC5](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiAXHybrid(XC5)/>) ([find it](https://link.amazon/B01u4WtKB)), [ZenWiFi XD4S](https://asusrouter.vaskivskyi.com/devices/ZenWiFiXD4S/) ([find it](https://link.amazon/B09d2T7lQ))
 
-<tr><td>Connected device</td><td><ol>
-<li>Per-device traffic monitoring (<a href="https://github.com/Vaskivskyi/ha-asusrouter/issues/220">#220</a>)</li>
-<li>Possibility to use DHCP `hostname` value for device tracking (<a href="https://github.com/Vaskivskyi/ha-asusrouter/issues/119">#119</a>)</li>
-</ol></td><td>
-<b>considered</b>
-</td></tr>
+</details>
 
-</table>
+<details>
+<summary><b>WiFi 5 | 802.11ac</b> — 25 devices</summary>
+
+**💚 Confirmed:** [4G-AC55U](https://asusrouter.vaskivskyi.com/devices/4G-AC55U/) ([find it](https://link.amazon/B0eQOrnF2)), [BRT-AC828](https://asusrouter.vaskivskyi.com/devices/BRT-AC828/) ([find it](https://link.amazon/B00PFyq6q)), [DSL-AC68U](https://asusrouter.vaskivskyi.com/devices/DSL-AC68U/) ([find it](https://link.amazon/B0eX2Yyzl)), [Lyra Mini](https://asusrouter.vaskivskyi.com/devices/LyraMini/) ([find it](https://link.amazon/B00Fubpkg)), [RT-AC51U](https://asusrouter.vaskivskyi.com/devices/RT-AC51U/) ([find it](https://link.amazon/B040OJpkR)), [RT-AC52U B1](https://asusrouter.vaskivskyi.com/devices/RT-AC52UB1/) ([find it](https://link.amazon/B06pOlYz3)), [RT-AC57U V3](https://asusrouter.vaskivskyi.com/devices/RT-AC57UV3/) ([find it](https://link.amazon/B0ilPL1pt)), [RT-AC58U](https://asusrouter.vaskivskyi.com/devices/RT-AC58U/) ([find it](https://link.amazon/B0aJLKfQ6)), [RT-AC66U](https://asusrouter.vaskivskyi.com/devices/RT-AC66U/) ([find it](https://link.amazon/B0byVZpf6)), [RT-AC66U B1](https://asusrouter.vaskivskyi.com/devices/RT-AC66UB1/) ([find it](https://link.amazon/B0efwTWWy)), [RT-AC68U](https://asusrouter.vaskivskyi.com/devices/RT-AC68U/) ([find it](https://link.amazon/B0hY3Lmd5)), [RT-AC85P](https://asusrouter.vaskivskyi.com/devices/RT-AC85P/) ([find it](https://link.amazon/B0hikGcRi)), [RT-AC86U](https://asusrouter.vaskivskyi.com/devices/RT-AC86U/) ([find it](https://link.amazon/B0daKc7IZ)), [RT-AC87U](https://asusrouter.vaskivskyi.com/devices/RT-AC87U/) ([find it](https://link.amazon/B04RZuC2w)), [RT-AC88U](https://asusrouter.vaskivskyi.com/devices/RT-AC88U/) ([find it](https://link.amazon/B0eQumLgW)), [RT-AC1200](https://asusrouter.vaskivskyi.com/devices/RT-AC1200/) ([find it](https://link.amazon/B00PcdSR3)), [RT-AC1200G+](https://asusrouter.vaskivskyi.com/devices/RT-AC1200G+/) ([find it](https://link.amazon/B0c4Z8NoJ)), [RT-AC5300](https://asusrouter.vaskivskyi.com/devices/RT-AC5300/) ([find it](https://link.amazon/B06LrTeDn)), [RT-ACRH17](https://asusrouter.vaskivskyi.com/devices/RT-ACRH17/) ([find it](https://link.amazon/B0bmdvXYe)), [ZenWiFi CD6](<https://asusrouter.vaskivskyi.com/devices/ZenWiFiACMini(CD6)/>) ([find it](https://link.amazon/B0hbP4lH2))
+
+**💛 Expected to work:** [4G-AC86U](https://asusrouter.vaskivskyi.com/devices/4G-AC86U/) ([find it](https://link.amazon/B0cRiLww3)), [GT-AC2900](https://asusrouter.vaskivskyi.com/devices/GT-AC2900/) ([find it](https://link.amazon/B0iUU3eXI)), [RT-AC56U](https://asusrouter.vaskivskyi.com/devices/RT-AC56U/) ([find it](https://link.amazon/B0bT1FDyD)), [RT-AC3100](https://asusrouter.vaskivskyi.com/devices/RT-AC3100/) ([find it](https://link.amazon/B09osMgz4)), [RT-AC3200](https://asusrouter.vaskivskyi.com/devices/RT-AC3200/) ([find it](https://link.amazon/B01lbcOKb))
+
+</details>
+
+<details>
+<summary><b>WiFi 4 | 802.11n</b> — 1 device</summary>
+
+**💚 Confirmed:** [RT-N66U](https://asusrouter.vaskivskyi.com/devices/RT-N66U/) ([find it](https://link.amazon/B00p5Rs1x))
+
+</details>
+
+## New features
+
+Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/). If you cannot find the feature you would like to have, suggest it in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions/categories/ideas)
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Support the integration
 
-### Issues and Pull requests
+### Issues and pull requests
 
-If you have found an issue working with the integration or just want to ask for a new feature, please fill in a new [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose).
-
-You are also welcome to submit [pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) to the repository!
+If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
-This integration is a free-time project. If you like it, you can support me by buying a coffee.
+This integration is a free-time project. If you like it, you can [buy me a coffee](https://www.buymeacoffee.com/vaskivskyi)
 
-<a href="https://www.buymeacoffee.com/vaskivskyi" target="_blank"><img src="https://asusrouter.vaskivskyi.com/BuyMeACoffee.png" alt="Buy Me A Coffee" style="height: 60px !important;"></a>
+<!-- ha-marketplace:exclude-start -->
+You can also support the integration by using the Amazon links in the device list. Any purchase, even one not related to the product, might bring a small commission to the project
+<!-- ha-marketplace:exclude-end -->
 
-Moreover, you can support the integration by using the Amazon links provided in the device lists. Any purchase (even not related to the exact product) might bring a small commission to the project.
+<!-- ha-marketplace:exclude-start -->
 
 ## Thanks to
 
-The initial codebase (from April 2022) for this integration is highly based on Home Assistant core integration [AsusWRT](https://www.home-assistant.io/integrations/asuswrt/) and [ollo69/ha_asuswrt_custom](https://github.com/ollo69/ha_asuswrt_custom).
+The first releases of the integration in April 2022 were influenced by the Home Assistant core integration [AsusWRT](https://www.home-assistant.io/integrations/asuswrt/) and [ollo69/ha_asuswrt_custom](https://github.com/ollo69/ha_asuswrt_custom). Thanks to their authors
 
 [^amazon]: As an Amazon Associate I earn from qualifying purchases. Not like I ever got anything yet (:
+
+<!-- ha-marketplace:exclude-end -->

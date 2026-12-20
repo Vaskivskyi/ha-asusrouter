@@ -2,89 +2,103 @@
 
 from __future__ import annotations
 
+from dataclasses import fields, is_dataclass
+from datetime import date, datetime, time, timedelta
+from enum import Enum
 from typing import Any
 
+from asusrouter.tools.security import REDACTED, ARSensitive
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import (
-    ASUSROUTER,
-    DEVICE_ATTRIBUTE_LAST_ACTIVITY,
-    DOMAIN,
-    TO_REDACT,
-    TO_REDACT_ATTRS,
-    TO_REDACT_DEV,
-    TO_REDACT_STATE,
-)
-from .router import ARDevice
+from . import ARConfigEntry
+
+# Entry data identifying the user or the device
+TO_REDACT_ENTRY = {
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    "title",
+    "unique_id",
+}
+# Free text of the device data, which the library cannot mask
+TO_REDACT_DATA = {
+    "name",
+    "password",
+    "private_key",
+    "public_key",
+    "serial",
+    "ssid",
+    "username",
+}
+
+
+def _to_scalar(value: Any) -> Any:
+    """Convert a value without items to plain data."""
+
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    if isinstance(value, datetime | date | time):
+        return value.isoformat()
+    if isinstance(value, timedelta):
+        return value.total_seconds()
+
+    return str(value)
+
+
+def _to_plain(value: Any) -> Any:
+    """Convert a value to plain data, masking every identifier."""
+
+    # An identifier that cannot be masked, like an SSID, is redacted
+    if isinstance(value, ARSensitive):
+        return _to_scalar(value.mask() if value.maskable else REDACTED)
+    # A number member reads better by its name
+    if isinstance(value, Enum):
+        return value.value if isinstance(value, str) else value.name.lower()
+    if isinstance(value, dict):
+        return {
+            str(_to_plain(key)): _to_plain(item) for key, item in value.items()
+        }
+    if isinstance(value, list | tuple | set | frozenset):
+        return [_to_plain(item) for item in value]
+    if is_dataclass(value) and not isinstance(value, type):
+        return {
+            field.name: _to_plain(getattr(value, field.name))
+            for field in fields(value)
+        }
+
+    return _to_scalar(value)
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-) -> dict[str, dict[str, Any]]:
-    """Return diagnostics for a config entry."""
+    hass: HomeAssistant, config_entry: ARConfigEntry
+) -> dict[str, Any]:
+    """Return the diagnostics of a config entry."""
 
-    data = {"entry": async_redact_data(entry.as_dict(), TO_REDACT)}
+    runtime_data = config_entry.runtime_data
+    identity = runtime_data.bridge.identity
 
-    router: ARDevice = hass.data[DOMAIN][entry.entry_id][ASUSROUTER]
-
-    # Gather information how this device is represented in Home Assistant
-    device_registry = dr.async_get(hass)
-    entity_registry = er.async_get(hass)
-    hass_device = device_registry.async_get(router.device_id)
-    if not hass_device:
-        return data
-
-    data["device"] = {
-        **async_redact_data(hass_device.dict_repr, TO_REDACT_DEV),
-        "entities": {},
-        "tracked_devices": [],
-    }
-
-    hass_entities = er.async_entries_for_device(
-        entity_registry,
-        device_id=hass_device.id,
-        include_disabled_entities=True,
-    )
-
-    for entity_entry in hass_entities:
-        state = hass.states.get(entity_entry.entity_id)
-        state_dict = None
-        if state:
-            state_dict = dict(state.as_dict())
-            # The entity_id is already provided at root level.
-            state_dict.pop("entity_id", None)
-            # The context doesn't provide useful information in this case.
-            state_dict.pop("context", None)
-            # Remove sensitive info from attributes.
-            if "attributes" in state_dict:
-                state_dict["attributes"] = async_redact_data(
-                    dict(state_dict["attributes"]), TO_REDACT_ATTRS
-                )
-            # Remove sensitive info from sensors states.
-            if entity_entry.original_name in TO_REDACT_STATE:
-                state_dict = async_redact_data(state_dict, "state")
-
-        data["device"]["entities"][entity_entry.entity_id] = {
-            **async_redact_data(
-                entity_entry.as_partial_dict,
-                TO_REDACT,
-            ),
-            "state": state_dict,
-        }
-
-    for device in router.devices.values():
-        data["device"]["tracked_devices"].append(
+    return {
+        "entry": async_redact_data(config_entry.as_dict(), TO_REDACT_ENTRY),
+        "device": {
+            "brand": identity.brand,
+            "firmware": str(identity.firmware),
+            "model": identity.model,
+            "model_original": identity.model_original,
+            "operation_mode": _to_plain(identity.operation_mode),
+            "support": _to_plain(identity.support),
+            "wifi": _to_plain(identity.wifi),
+        },
+        "nodes": len(runtime_data.nodes),
+        "sources": [
             {
-                "name": device.name,
-                "ip_address": device.ip_address,
-                "last_activity": device.extra_state_attributes.get(
-                    DEVICE_ATTRIBUTE_LAST_ACTIVITY, None
+                "source": type(source).__name__,
+                "last_update_success": coordinator.last_update_success,
+                "data": async_redact_data(
+                    _to_plain(coordinator.data), TO_REDACT_DATA
                 ),
             }
-        )
-
-    return data
+            for source, coordinator in runtime_data.coordinators.items()
+        ],
+    }

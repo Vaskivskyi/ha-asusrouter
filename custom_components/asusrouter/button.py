@@ -2,107 +2,42 @@
 
 from __future__ import annotations
 
-import logging
-from typing import Any
-
-from asusrouter.modules.state import AsusState
 from homeassistant.components.button import ButtonEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-
-from .const import (
-    ASUSROUTER,
-    CONF_MODE,
-    DOMAIN,
-    ROUTER,
-    STATIC_BUTTONS,
-    STATIC_BUTTONS_OPTIONAL,
+from homeassistant.helpers.entity_platform import (
+    AddConfigEntryEntitiesCallback,
 )
-from .dataclass import ARButtonDescription
-from .helpers import to_unique_id
-from .router import ARDevice
 
-_LOGGER = logging.getLogger(__name__)
+from . import ARConfigEntry
+from .entity import ARButtonDescription, AREntity, async_setup_entities
+from .modules import BUTTONS
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    config_entry: ARConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up AsusRouter buttons."""
 
-    buttons = STATIC_BUTTONS.copy()
-
-    router: ARDevice = hass.data[DOMAIN][config_entry.entry_id][ASUSROUTER]
-    entities = []
-
-    if config_entry.options.get(CONF_MODE) == ROUTER:
-        buttons.extend(STATIC_BUTTONS_OPTIONAL)
-
-    for button in buttons:
-        try:
-            entities.append(ARButton(router, button))
-        except Exception as ex:  # noqa: BLE001
-            _LOGGER.warning(ex)
-
-    async_add_entities(entities)
+    async_setup_entities(config_entry, BUTTONS, ARButton, async_add_entities)
 
 
-class ARButton(ButtonEntity):
+class ARButton(AREntity, ButtonEntity):
     """AsusRouter button."""
 
-    def __init__(
-        self,
-        router: ARDevice,
-        description: ARButtonDescription,
-    ) -> None:
-        """Initialize AsusRouter button."""
+    entity_description: ARButtonDescription
 
-        self.router = router
-        self.api = router.bridge.api
+    async def async_press(self) -> None:
+        """Run the action of the button."""
 
-        self._attr_device_info = router.device_info
-        self._attr_name = f"{router._conf_name} {description.name}"
-        self._attr_unique_id = to_unique_id(f"{router.mac}_{description.name}")
-        self._attr_capability_attributes = description.capabilities
+        description = self.entity_description
+        if description.press_fn is not None:
+            description.press_fn(self.hass, self.coordinator.config_entry)
+            return
 
-        self._state = description.state
-        self._state_args = description.state_args
-        self._state_expect_modify = description.state_expect_modify
-
-        if description.icon:
-            self._attr_icon = description.icon
-
-    async def async_press(
-        self,
-        **kwargs: Any,
-    ) -> None:
-        """Press button."""
-
-        kwargs = self._state_args if self._state_args is not None else {}
-
-        await self._set_state(
-            state=self._state,
-            expect_modify=self._state_expect_modify,
-            **kwargs,
-        )
-
-    async def _set_state(
-        self,
-        state: AsusState,
-        expect_modify: bool = False,
-        **kwargs: Any,
-    ) -> None:
-        """Set switch state."""
-
-        try:
-            _LOGGER.debug("Pressing %s", state)
-            result = await self.api.async_set_state(
-                state=state, expect_modify=expect_modify, **kwargs
+        if description.action_fn is not None:
+            # A restart leaves nothing to read back right away
+            await self._async_run_action(
+                description.action_fn(self._device_data), refresh=False
             )
-            if not result:
-                _LOGGER.debug("Didn't manage to press %s", state)
-        except Exception as ex:  # noqa: BLE001
-            _LOGGER.error("Pressing %s caused an exception: %s", state, ex)

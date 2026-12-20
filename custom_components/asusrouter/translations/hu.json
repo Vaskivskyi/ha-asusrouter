@@ -1,10 +1,10 @@
 {
   "config": {
-    "flow_title": "{name} ({host})",
+    "flow_title": "{name}",
     "step": {
       "find": {
         "title": "Az eszköz helye",
-        "description": "Hogyan található meg készüléke",
+        "description": "Hogyan találja meg az eszközt",
         "data": {
           "host": "Gazdanév / IP-cím"
         }
@@ -16,254 +16,1087 @@
           "username": "Felhasználónév",
           "password": "Jelszó",
           "port": "Port (0 az alapértelmezett érték használatához)",
-          "ssl": "SSL kapcsolat használata"
+          "ssl": "SSL-kapcsolat használata"
         }
       },
-      "operation": {
-        "title": "Üzemmód",
+      "reauth_confirm": {
+        "title": "Újrahitelesítés",
+        "description": "A(z) `{host}` eszköz elutasította a mentett hitelesítő adatokat",
         "data": {
-          "mode": "Eszköz mód",
-          "enable_control": "Eszközvezérlés engedélyezése",
-          "split_intervals": "Érzékelőnkénti frissítési időközök engedélyezése"
+          "username": "Felhasználónév",
+          "password": "Jelszó"
         }
       },
-      "options": {
-        "title": "További beállítások",
-        "menu_options": {
-          "connected_devices": "Csatlakoztatott eszközök",
-          "intervals": "Frissítési időközök",
-          "interfaces": "Interfészek a monitorozáshoz",
-          "events": "Home Assistant események",
-          "security": "Biztonsági beállítások",
-          "finish": "Mentés és bezárás"
-        }
-      },
-      "connected_devices": {
-        "title": "Csatlakoztatott eszközök",
+      "reconfigure": {
+        "title": "Kapcsolati beállítások",
+        "description": "Módosítsa, hogyan éri el a Home Assistant az eszközt",
         "data": {
-          "track_devices": "Eszközkövetők engedélyezése",
-          "client_device": "[NT] Create a device when I enable device_tracker entity",
-          "clients_in_attr": "[NT] Store clients list in attributes of the connected devices sensor",
-          "client_filter": "[NT] Filter clients",
-          "client_filter_list": "[NT] List of clients to filter (only active if filter is enabled)",
-          "force_clients": "[NT] Force clients update",
-          "force_clients_waittime": "[NT] Wait time (force update -> check) (seconds)",
-          "latest_connected": "A legutóbb csatlakoztatott eszközök tárolásának maximális száma",
-          "interval_devices": "Eszközök / AiMesh frissítés",
-          "consider_home": "Otthon van az eszköz (az utolsó „online” állapot utáni megállapítás)",
-          "create_devices": "Create HA devices when creating clients entities"
-        }
-      },
-      "intervals": {
-        "title": "Frissítési időközök",
-        "description": "Az értékek másodpercben vannak megadva",
-        "data": {
-          "cache_time": "Gyorsítótárazási idő",
-          "scan_interval": "Az entitások frissítése",
-          "interval_cpu": "CPU adatok",
-          "interval_firmware": "Firmware adatok",
-          "interval_gwlan": "GWLAN intervallum",
-          "interval_light": "LED adatok",
-          "interval_misc": "Egyéb adatok",
-          "interval_network": "Hálózati statisztikai adatok",
-          "interval_parental_control": "Szülői felügyeleti adatok",
-          "interval_ports": "Portok adatai",
-          "interval_ram": "RAM adatok",
-          "interval_sysinfo": "Rendszerinfo adatok",
-          "interval_temperature": "Hőmérséklet adatok",
-          "interval_vpn": "VPN adat",
-          "interval_wan": "WAN adat",
-          "interval_wlan": "WLAN adat"
-        }
-      },
-      "interfaces": {
-        "title": "Interfészek a monitorozáshoz",
-        "data": {
-          "interfaces": "Válassza ki a figyelni kívánt hálózati interfészeket",
-          "units_speed": "Sebesség mértékegységei",
-          "units_traffic": "Egységek a forgalom számára"
-        }
-      },
-      "events": {
-        "title": "Események",
-        "description": "Milyen eseményeket kell felvetni",
-        "data": {
-          "device_connected": "Eszköz csatlakoztatva (új eszköz)",
-          "device_disconnected": "Az eszköz leválasztva",
-          "device_reconnected": "Az eszköz újracsatlakozva",
-          "node_connected": "AiMesh csomópont csatlakoztatva (új eszköz)",
-          "node_disconnected": "Az AiMesh csomópont nem csatlakozik",
-          "node_reconnected": "Az AiMesh csomópont újracsatlakozva"
-        }
-      },
-      "security": {
-        "title": "Biztonság",
-        "data": {
-          "hide_passwords": "Jelszavak elrejtése az érzékelők és attribútumok elől"
+          "host": "Gazdanév / IP-cím",
+          "username": "Felhasználónév",
+          "password": "Jelszó",
+          "port": "Port (0 az alapértelmezett érték használatához)",
+          "ssl": "SSL-kapcsolat használata"
         }
       }
     },
     "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
-      "cannot_resolve_host": "Nem lehet sikerült hálózati nevévvel. Próbálja meg IP címmel",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
-      "connection_refused": "Kapcsolódás elutasítva",
+      "access_error": "Hozzáférési hiba. A részleteket lásd a naplóban",
+      "cannot_resolve": "A gazdanév nem oldható fel. Próbálja meg az IP-címmel",
+      "connection_error": "Kapcsolódási hiba. A részleteket lásd a naplóban",
       "error": "Nem sikerült csatlakozni",
-      "login_blocked": "A bejelentkezést az eszköz blokkolja. Kérlek várjon",
-      "password_missing": "Hiányzó jelszó",
-      "timeout": "[NT] Timeout error",
+      "login_blocked": "A bejelentkezést az eszköz blokkolja. Kérjük, várjon",
+      "no_identifier": "Az eszköz nem jelent sem sorozatszámot, sem MAC-címet",
+      "timeout": "Időtúllépés",
       "unknown": "Ismeretlen hiba",
       "wrong_credentials": "Nem megfelelő hitelesítő adatok"
     },
     "abort": {
       "already_configured": "Az eszköz már konfigurálva van",
-      "no_serial": "Ez a készülék nem közölt sorozatszámot. A felfedezés megszakadt",
-      "not_router": "Nem Asus router, az eszköz nem konfigurálható."
+      "reauth_successful": "Az újrahitelesítés sikeres volt",
+      "reconfigure_successful": "Az újrakonfigurálás sikeres volt",
+      "unique_id_mismatch": "Ez egy másik eszköz. A művelet megszakítva"
     }
   },
-  "options": {
-    "step": {
-      "options": {
-        "title": "A módosítandó konfigurációk",
-        "menu_options": {
-          "credentials": "Hitelesítési adatok és kapcsolat",
-          "operation": "Üzemmód",
-          "connected_devices": "Csatlakoztatott eszközök",
-          "intervals": "Frissítési időközök",
-          "interfaces": "Interfészek a monitorozáshoz",
-          "events": "Home Assistant események",
-          "security": "Biztonsági beállítások",
-          "finish": "Mentés és bezárás"
+  "config_subentries": {
+    "client": {
+      "entry_type": "Figyelt kliens",
+      "initiate_flow": {
+        "user": "Figyelt kliens hozzáadása"
+      },
+      "step": {
+        "user": {
+          "title": "Figyelt kliens",
+          "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
+          "data": {
+            "macs": "Kliensek",
+            "name": "Név"
+          },
+          "data_description": {
+            "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "name": "Hagyja üresen az eszköz által jelentett név használatához"
+          }
+        },
+        "reconfigure": {
+          "title": "Figyelt kliens",
+          "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
+          "data": {
+            "macs": "Kliensek",
+            "name": "Név"
+          },
+          "data_description": {
+            "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "name": "Hagyja üresen az eszköz által jelentett név használatához"
+          }
         }
       },
-      "credentials": {
-        "title": "Hitelesítő adatok",
-        "description": "Ugyanaz, mint az eszköz webpaneljénél",
-        "data": {
-          "username": "Felhasználónév",
-          "password": "Jelszó",
-          "port": "Port (0 az alapértelmezett érték használatához)",
-          "ssl": "SSL kapcsolat használata"
+      "error": {
+        "invalid_mac": "Érvénytelen MAC-cím",
+        "mac_monitored": "Egy MAC-cím már egy másik figyelt klienshez tartozik",
+        "no_macs": "Adjon meg legalább egy MAC-címet"
+      },
+      "abort": {
+        "reconfigure_successful": "A figyelt kliens frissítve"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "OpenVPN-szerver"
+    },
+    "port_forwarding": {
+      "name": "Porttovábbítás"
+    },
+    "wireguard_server": {
+      "name": "WireGuard-szerver"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "Gerinchálózat",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP-elkülönítés"
+          },
+          "bands": {
+            "name": "Sávok"
+          },
+          "hidden": {
+            "name": "Rejtett"
+          },
+          "lan_access": {
+            "name": "LAN-hozzáférés"
+          },
+          "mac_filter_mode": {
+            "name": "MAC-szűrő módja",
+            "state": {
+              "allow": "Engedélyezés",
+              "deny": "Tiltás",
+              "disabled": "Kikapcsolva"
+            }
+          },
+          "schedule_mode": {
+            "name": "Ütemezési mód",
+            "state": {
+              "disabled": "Kikapcsolva",
+              "one_time": "Egyszeri",
+              "scheduled": "Ütemezett"
+            }
+          },
+          "type": {
+            "name": "Típus"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
       },
-      "operation": {
-        "title": "Üzemmód",
-        "data": {
-          "mode": "Eszköz mód",
-          "enable_control": "Eszközvezérlés engedélyezése",
-          "split_intervals": "Érzékelőnkénti frissítési időközök engedélyezése"
+      "connected": {
+        "name": "Csatlakoztatva"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "Bekapcsolva"
+          },
+          "hostname": {
+            "name": "Gazdanév"
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "old_name": {
+            "name": "Korábbi gazdanév"
+          },
+          "replace_status": {
+            "name": "Csere állapota"
+          },
+          "server": {
+            "name": "Szerver"
+          },
+          "status": {
+            "name": "Állapot"
+          },
+          "updated": {
+            "name": "Frissítve"
+          }
         }
+      },
+      "dual_wan": {
+        "name": "Kettős WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "Mód",
+            "state": {
+              "failover": "Feladatátvétel",
+              "fallback": "Visszaállás",
+              "load_balance": "Terheléselosztás"
+            }
+          },
+          "priority": {
+            "name": "Prioritás"
+          }
+        }
+      },
+      "internet": {
+        "name": "Internet",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "wan_unit": {
+            "name": "WAN-egység"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Kapcsolat"
+          },
+          "primary": {
+            "name": "Elsődleges"
+          },
+          "protocol": {
+            "name": "Protokoll"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "WAN-összevonás",
+        "state_attributes": {
+          "ports": {
+            "name": "Portok"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "Másodlagos WAN",
+        "state_attributes": {
+          "link": {
+            "name": "Kapcsolat"
+          },
+          "primary": {
+            "name": "Elsődleges"
+          },
+          "protocol": {
+            "name": "Protokoll"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "Nyilvános IP ellenőrzése"
+      },
+      "clean_up_clients": {
+        "name": "Kliensek tisztítása"
+      },
+      "node_reboot": {
+        "name": "Újraindítás"
+      },
+      "node_reconnect": {
+        "name": "Újracsatlakozás"
+      },
+      "reboot": {
+        "name": "Újraindítás"
+      },
+      "reboot_nodes": {
+        "name": "Összes csomópont újraindítása"
+      },
+      "reconnect_nodes": {
+        "name": "Összes csomópont újracsatlakoztatása"
+      },
+      "rescan_clients": {
+        "name": "Kliensek újrakeresése"
+      },
+      "restart_dns": {
+        "name": "DNS-szerver újraindítása"
+      },
+      "restart_firewall": {
+        "name": "Tűzfal újraindítása"
+      },
+      "restart_httpd": {
+        "name": "HTTP-szerver újraindítása"
+      },
+      "restart_upnp": {
+        "name": "UPnP újraindítása"
+      },
+      "restart_wan": {
+        "name": "WAN újraindítása"
+      },
+      "restart_wired": {
+        "name": "Vezetékes hálózat újraindítása"
+      },
+      "restart_wireless": {
+        "name": "Vezeték nélküli hálózat újraindítása"
+      },
+      "wan_reconnect": {
+        "name": "WAN újracsatlakoztatása"
+      },
+      "wan_reconnect_secondary": {
+        "name": "Másodlagos WAN újracsatlakoztatása"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "Kliens csatlakozott",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Csatlakozás időpontja"
+          },
+          "connection_type": {
+            "name": "Kapcsolat típusa"
+          },
+          "event_type": {
+            "state": {
+              "connected": "Csatlakoztatva"
+            }
+          },
+          "guest": {
+            "name": "Vendég"
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "name": {
+            "name": "Név"
+          },
+          "node": {
+            "name": "Csomópont"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "Kliens lecsatlakozott",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Csatlakozás időpontja"
+          },
+          "connection_type": {
+            "name": "Kapcsolat típusa"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "Lecsatlakozva"
+            }
+          },
+          "guest": {
+            "name": "Vendég"
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "name": {
+            "name": "Név"
+          },
+          "node": {
+            "name": "Csomópont"
+          }
+        }
+      },
+      "new_client": {
+        "name": "Új kliens",
+        "state_attributes": {
+          "connected_since": {
+            "name": "Csatlakozás időpontja"
+          },
+          "connection_type": {
+            "name": "Kapcsolat típusa"
+          },
+          "event_type": {
+            "state": {
+              "new": "Új"
+            }
+          },
+          "guest": {
+            "name": "Vendég"
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "name": {
+            "name": "Név"
+          },
+          "node": {
+            "name": "Csomópont"
+          }
+        }
+      },
+      "new_node": {
+        "name": "Új AiMesh-csomópont",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Új"
+            }
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "model": {
+            "name": "Modell"
+          },
+          "name": {
+            "name": "Név"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "AiMesh-csomópont csatlakozott",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "Csatlakoztatva"
+            }
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "model": {
+            "name": "Modell"
+          },
+          "name": {
+            "name": "Név"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "AiMesh-csomópont lecsatlakozott",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "Lecsatlakozva"
+            }
+          },
+          "ip_address": {
+            "name": "IP-cím"
+          },
+          "mac": {
+            "name": "MAC-cím"
+          },
+          "model": {
+            "name": "Modell"
+          },
+          "name": {
+            "name": "Név"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Villogás",
+              "breathing": "Lélegzés",
+              "color_cycle": "Színváltás",
+              "comet": "Üstökös",
+              "custom": "Egyéni",
+              "event": "Esemény",
+              "evolution": "Evolúció",
+              "flash": "Villanás",
+              "gradient": "Színátmenet",
+              "marquee": "Futófény",
+              "rainbow": "Szivárvány",
+              "starry_night": "Csillagos éj",
+              "static": "Statikus",
+              "strobing": "Stroboszkóp",
+              "wave": "Hullám",
+              "yoyo": "Jojó"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Aura-zóna {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "Villogás",
+              "breathing": "Lélegzés",
+              "color_cycle": "Színváltás",
+              "comet": "Üstökös",
+              "custom": "Egyéni",
+              "event": "Esemény",
+              "evolution": "Evolúció",
+              "flash": "Villanás",
+              "gradient": "Színátmenet",
+              "marquee": "Futófény",
+              "rainbow": "Szivárvány",
+              "starry_night": "Csillagos éj",
+              "static": "Statikus",
+              "strobing": "Stroboszkóp",
+              "wave": "Hullám",
+              "yoyo": "Jojó"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "Szülői felügyelet",
+        "state": {
+          "block": "Tiltás",
+          "off": "Ki",
+          "schedule": "Ütemezés"
+        }
+      }
+    },
+    "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "Összesen"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "Gerinckapcsolat",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "Powerline",
+          "wired": "Vezetékes",
+          "wireless_2g1": "Vezeték nélküli 2.4 GHz",
+          "wireless_2g2": "Vezeték nélküli 2.4 GHz-2",
+          "wireless_5g1": "Vezeték nélküli 5 GHz",
+          "wireless_5g2": "Vezeték nélküli 5 GHz-2",
+          "wireless_6g1": "Vezeték nélküli 6 GHz",
+          "wireless_6g2": "Vezeték nélküli 6 GHz-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Szülő csomópont"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "Gerinckapcsolat sebessége",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "Gerinckapcsolat RSSI"
+      },
+      "boot_time": {
+        "name": "Indítás ideje"
       },
       "connected_devices": {
-        "title": "Csatlakoztatott eszközök",
-        "data": {
-          "track_devices": "Eszközkövetők engedélyezése",
-          "client_device": "[NT] Create a device when I enable device_tracker entity",
-          "clients_in_attr": "[NT] Store clients list in attributes of the connected devices sensor",
-          "client_filter": "[NT] Filter clients",
-          "client_filter_list": "[NT] List of clients to filter (only active if filter is enabled)",
-          "force_clients": "[NT] Force clients update",
-          "force_clients_waittime": "[NT] Wait time (force update -> check) (seconds)",
-          "latest_connected": "A legutóbb tárolandó csatlakoztatott eszközök száma",
-          "interval_devices": "Eszközök / AiMesh frissítés",
-          "consider_home": "Otthon van az eszköz (az utolsó „online” állapot utáni megállapítás)",
-          "create_devices": "Create HA devices when creating clients entities"
-        }
+        "name": "Csatlakoztatott eszközök"
       },
-      "intervals": {
-        "title": "Frissítési időközök",
-        "description": "Az értékeket másodpercben adja meg",
-        "data": {
-          "cache_time": "Gyorsítótárazási idő",
-          "scan_interval": "Az entitások frissítése",
-          "interval_cpu": "CPU adatok",
-          "interval_firmware": "Firmware adatok",
-          "interval_gwlan": "GWLAN intervallum",
-          "interval_light": "LED adatok",
-          "interval_misc": "Egyéb adatok",
-          "interval_network": "Hálózati statisztikai adatok",
-          "interval_parental_control": "Szülői felügyeleti adatok",
-          "interval_ports": "Portok adatai",
-          "interval_ram": "RAM adatok",
-          "interval_sysinfo": "Rendszerinfó adatok",
-          "interval_temperature": "Hőmérséklet adatok",
-          "interval_vpn": "VPN adatok",
-          "interval_wan": "WAN adatok",
-          "interval_wlan": "WLAN adatok"
-        }
+      "cpu": {
+        "name": "CPU"
       },
-      "interfaces": {
-        "title": "Interfészek a monitorozáshoz",
-        "data": {
-          "interfaces": "Válassza ki a figyelni kívánt hálózati interfészeket",
-          "units_speed": "Sebesség mértékegységei",
-          "units_traffic": "Egységek a forgalom számára"
-        }
+      "dsl_datarate_down": {
+        "name": "DSL letöltési sebesség"
       },
-      "events": {
-        "title": "Események",
-        "description": "Milyen eseményeket kell felvetni",
-        "data": {
-          "device_connected": "Eszköz csatlakoztatva (új eszköz)",
-          "device_disconnected": "Az eszköz leválasztva",
-          "device_reconnected": "Az eszköz újracsatlakozva",
-          "node_connected": "AiMesh csomópont csatlakoztatva (új eszköz)",
-          "node_disconnected": "Az AiMesh csomópont nem csatlakozik",
-          "node_reconnected": "Az AiMesh csomópont újracsatlakozva"
-        }
+      "dsl_datarate_up": {
+        "name": "DSL feltöltési sebesség"
       },
-      "security": {
-        "title": "Biztonság",
-        "data": {
-          "hide_passwords": "Jelszavak elrejtése az érzékelők és attribútumok elől"
-        }
-      }
-    },
-    "error": {
-      "access_error": "[NT] Access error. Refer to the log for details",
-      "connection_error": "[NT] Connection error. Refer to the log for details",
-      "connection_refused": "Kapcsolódás elutasítva",
-      "error": "Nem sikerült csatlakozni",
-      "login_blocked": "A bejelentkezést az eszköz blokkolja. Kérlek várjon",
-      "not_confirmed": "Meg kell erősíteni",
-      "timeout": "[NT] Timeout error",
-      "unknown": "Ismeretlen hiba",
-      "wrong_credentials": "Nem megfelelő hitelesítő adatok"
-    }
-  },
-  "services": {
-    "device_internet_access": {
-      "name": "Device internet access control",
-      "description": "Change device internet access using parental control feature of the router. Please, refer to the documentation for the additional possible parameters",
-      "fields": {
-        "entities": {
-          "name": "Entities",
-          "description": "Select device(s) to change internet access settings"
-        },
+      "guest_connected_devices": {
+        "name": "Csatlakoztatott vendégeszközök"
+      },
+      "ip_address": {
+        "name": "IP-cím"
+      },
+      "latest_connected": {
+        "name": "Legutóbb csatlakozott"
+      },
+      "load_average_1": {
+        "name": "Átlagos terhelés (1 perc)"
+      },
+      "load_average_15": {
+        "name": "Átlagos terhelés (15 perc)"
+      },
+      "load_average_5": {
+        "name": "Átlagos terhelés (5 perc)"
+      },
+      "monitored_connected_since": {
+        "name": "Csatlakozás időpontja"
+      },
+      "monitored_connection": {
+        "name": "Kapcsolat",
         "state": {
-          "name": "State",
-          "description": "Set the state for the device(s)"
+          "wired": "Vezetékes",
+          "wireless_2g1": "Vezeték nélküli 2.4 GHz",
+          "wireless_2g2": "Vezeték nélküli 2.4 GHz-2",
+          "wireless_5g1": "Vezeték nélküli 5 GHz",
+          "wireless_5g2": "Vezeték nélküli 5 GHz-2",
+          "wireless_6g1": "Vezeték nélküli 6 GHz",
+          "wireless_6g2": "Vezeték nélküli 6 GHz-2"
         }
+      },
+      "monitored_internet_access": {
+        "name": "Internet-hozzáférés",
+        "state": {
+          "allow": "Engedélyezve",
+          "block": "Tiltva",
+          "schedule": "Ütemezés"
+        }
+      },
+      "monitored_network": {
+        "name": "Hálózat",
+        "state_attributes": {
+          "guest": {
+            "name": "Vendég"
+          },
+          "sdn": {
+            "name": "Hálózat típusa"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "Csomópont"
+      },
+      "monitored_rx_rate": {
+        "name": "Kapcsolati sebesség (letöltés)"
+      },
+      "monitored_signal": {
+        "name": "Jel"
+      },
+      "monitored_tx_rate": {
+        "name": "Kapcsolati sebesség (feltöltés)"
+      },
+      "openvpn_client_state": {
+        "name": "OpenVPN-kliens {name} állapota",
+        "state": {
+          "connected": "Csatlakoztatva",
+          "connecting": "Csatlakozás",
+          "disconnected": "Lecsatlakozva",
+          "error": "Hiba"
+        },
+        "state_attributes": {
+          "connected_since": {
+            "name": "Csatlakozás időpontja"
+          },
+          "state_reason": {
+            "name": "Állapot oka"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "{name} címe"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "{name} távoli címe"
+      },
+      "openvpn_server_state": {
+        "name": "{unit} állapota",
+        "state": {
+          "connected": "Fut",
+          "connecting": "Indul",
+          "disconnected": "Leállítva",
+          "error": "Hiba"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "Hibakód"
+          }
+        }
+      },
+      "port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Képességek"
+          },
+          "max_rate": {
+            "name": "Maximális sebesség"
+          },
+          "role": {
+            "name": "Szerep",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
+      "ram": {
+        "name": "RAM"
+      },
+      "temperature_cpu": {
+        "name": "CPU-hőmérséklet"
+      },
+      "temperature_radio_2g1": {
+        "name": "2.4 GHz hőmérséklet"
+      },
+      "temperature_radio_2g2": {
+        "name": "2.4 GHz-2 hőmérséklet"
+      },
+      "temperature_radio_5g1": {
+        "name": "5 GHz hőmérséklet"
+      },
+      "temperature_radio_5g2": {
+        "name": "5 GHz-2 hőmérséklet"
+      },
+      "temperature_radio_6g1": {
+        "name": "6 GHz hőmérséklet"
+      },
+      "temperature_radio_6g2": {
+        "name": "6 GHz-2 hőmérséklet"
+      },
+      "total_connected_devices": {
+        "name": "Összes csatlakoztatott eszköz"
+      },
+      "traffic_download": {
+        "name": "{link} letöltés"
+      },
+      "traffic_download_speed": {
+        "name": "{link} letöltési sebesség"
+      },
+      "traffic_download_speed_avg": {
+        "name": "{link} átlagos letöltési sebesség"
+      },
+      "traffic_phy_download_speed": {
+        "name": "{link} PHY letöltési sebesség"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "{link} PHY letöltési sebesség"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "{link} PHY feltöltési sebesség"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "{link} PHY feltöltési sebesség"
+      },
+      "traffic_rx_speed": {
+        "name": "{link} letöltési sebesség"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "{link} átlagos letöltési sebesség"
+      },
+      "traffic_tx_speed": {
+        "name": "{link} feltöltési sebesség"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "{link} átlagos feltöltési sebesség"
+      },
+      "traffic_upload": {
+        "name": "{link} feltöltés"
+      },
+      "traffic_upload_speed": {
+        "name": "{link} feltöltési sebesség"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "{link} átlagos feltöltési sebesség"
+      },
+      "uptime": {
+        "name": "Üzemidő"
+      },
+      "usb_port": {
+        "name": "Port {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "Képességek"
+          },
+          "max_rate": {
+            "name": "Maximális sebesség"
+          },
+          "role": {
+            "name": "Szerep",
+            "state": {
+              "ai": "AI",
+              "ethernet": "Ethernet",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "Powerline",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Átjáró"
+          },
+          "mask": {
+            "name": "Maszk"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "További WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Átjáró"
+          },
+          "mask": {
+            "name": "Maszk"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "Másodlagos WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Átjáró"
+          },
+          "mask": {
+            "name": "Maszk"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "További másodlagos WAN-IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "Átjáró"
+          },
+          "mask": {
+            "name": "Maszk"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "WireGuard-kliens {name} állapota",
+        "state": {
+          "connected": "Csatlakoztatva",
+          "connecting": "Csatlakozás",
+          "disconnected": "Lecsatlakozva",
+          "error": "Hiba"
+        },
+        "state_attributes": {
+          "state_reason": {
+            "name": "Állapot oka"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "{name} címe"
       }
     },
-    "remove_trackers": {
-      "name": "Remove device trackers",
-      "description": "Remove device trackers from the device registry. Please, keep in mind, when run, the service will remove selected trackers from watching and will allow you to remove the entities manually.",
-      "fields": {
-        "entities": {
-          "name": "Entities",
-          "description": "Select device(s) to remove from the device registry"
+    "switch": {
+      "aura_night_mode": {
+        "name": "Aura éjszakai mód"
+      },
+      "block_internet": {
+        "name": "Internet tiltása"
+      },
+      "firewall": {
+        "name": "Tűzfal"
+      },
+      "network": {
+        "name": "{name} hálózat",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP-elkülönítés"
+          },
+          "bands": {
+            "name": "Sávok"
+          },
+          "hidden": {
+            "name": "Rejtett"
+          },
+          "lan_access": {
+            "name": "LAN-hozzáférés"
+          },
+          "mac_filter_mode": {
+            "name": "MAC-szűrő módja",
+            "state": {
+              "allow": "Engedélyezés",
+              "deny": "Tiltás",
+              "disabled": "Kikapcsolva"
+            }
+          },
+          "schedule_mode": {
+            "name": "Ütemezési mód",
+            "state": {
+              "disabled": "Kikapcsolva",
+              "one_time": "Egyszeri",
+              "scheduled": "Ütemezett"
+            }
+          },
+          "type": {
+            "name": "Típus"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
         }
+      },
+      "network_hidden": {
+        "name": "{name} hálózat rejtett"
+      },
+      "openvpn_client": {
+        "name": "OpenVPN-kliens {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "Szülői felügyelet"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "Másodlagos WAN"
+      },
+      "wifi_2g1": {
+        "name": "Vezeték nélküli 2.4 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "Vezeték nélküli 2.4 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "Vezeték nélküli 5 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "Vezeték nélküli 5 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "Vezeték nélküli 6 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "Vezeték nélküli 6 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "Csatorna"
+          },
+          "channel_bandwidth": {
+            "name": "Csatornaszélesség",
+            "state": {
+              "auto": "Automatikus"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "Országkód"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "WireGuard-kliens {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "firmware_beta": {
+        "name": "Firmware (béta)"
       }
     }
   },
-  "selector": {
-    "set_pc_rule": {
-      "options": {
-        "allow": "Allow access",
-        "block": "Block access",
-        "remove": "Remove rule from the list"
-      }
+  "exceptions": {
+    "action_failed": {
+      "message": "{entity} művelete nem futtatható"
+    },
+    "action_not_applied": {
+      "message": "{entity} nem hajtotta végre a műveletet"
+    },
+    "clients_unread": {
+      "message": "A kliensek nem tisztíthatók, amíg nincsenek beolvasva"
+    },
+    "monitored_client": {
+      "message": "Először távolítsa el az eszköz figyelt kliensét"
     }
   }
 }

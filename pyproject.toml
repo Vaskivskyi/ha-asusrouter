@@ -1,6 +1,6 @@
 [project]
 name            = "ha-asusrouter"
-version         = "0.40.3"
+version         = "1.0.0"
 license         = "Apache-2.0"
 requires-python = ">=3.14.2"
 readme          = "README.md"
@@ -12,12 +12,12 @@ classifiers     = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries",
 ]
 dependencies    = [
-    "asusrouter >=1.21.4,<2",
-    "homeassistant >=2026.8.0",
+    "asusrouter==2.0.0",
+    "homeassistant==2026.12.2",
 ]
 
 [project.urls]
@@ -27,30 +27,37 @@ dependencies    = [
 
 [dependency-groups]
 dev = [
-    "mypy>=1.15.0",
-    "pydantic>=2.10.6",
-    "ruff>=0.13.0",
-    "pre-commit>=4.3.0",
+    "mypy==2.4.1",
+    "pydantic==2.14.4",
+    "ruff==0.17.7",
+    "prek==0.6.1",
 ]
 test = [
-    "pytest>=8.3.5",
-    "pytest-asyncio>=0.25.3",
-    "pytest-cov>=6.0.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
 ]
 
-[tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
+[tool.pytest]
+testpaths = ["tests"]
+strict = true
 filterwarnings = [
+  "error",
   # ignore that specific HA DeprecationWarning coming from http component
   "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning:homeassistant\\.components\\.http",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = [
+    "custom_components/asusrouter",
 ]
 
 [tool.ruff]
 line-length = 79
-required-version = ">=0.12.8"
-src = ["asusrouter"]
+namespace-packages = ["custom_components"]
+src = []
 target-version = "py314"
 
 [tool.ruff.lint]
@@ -86,8 +93,6 @@ select = [
 
 ignore = [
     "D202",   # No blank lines allowed after function docstring (found {num_lines})
-    "D203",   # 1 blank line required before class docstring
-    "D213",   # Multi-line docstring summary should start at the second line
 ]
 
 [tool.ruff.lint.isort]
@@ -98,11 +103,18 @@ combine-as-imports = true
 split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
+# standalone maintenance CLIs, not an importable package
+"scripts/*" = [
+    "INP001", # File {filename} is part of an implicit namespace package
+    "S603",   # `subprocess` call: check for execution of untrusted input
+    "T201",   # `print` found
+]
 "tests/*" = [
     "S101",    # Use of `assert` detected
     "S105",    # Possible hardcoded password assigned to: "{}"
     "S106",    # Possible hardcoded password assigned to argument: "{}"
     "PLR0913", # Too many arguments in function definition ({c_args} > {max_args})
+    "PLR0917", # Too many positional arguments ({c_pos} > {max_pos})
 ]
 
 [tool.ruff.lint.pydocstyle]

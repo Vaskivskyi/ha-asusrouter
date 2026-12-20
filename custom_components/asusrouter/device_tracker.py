@@ -2,204 +2,99 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
-from homeassistant.components.device_tracker import ScannerEntity, SourceType
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-
-from .client import ARClient
-from .const import (
-    ASUSROUTER,
-    CONF_DEFAULT_TRACK_DEVICES,
-    CONF_TRACK_DEVICES,
-    DEFAULT_DEVICE_NAME,
-    DOMAIN,
+from asusrouter.tools.identifiers import MacAddress
+from homeassistant.components.device_tracker import ScannerEntity
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import (
+    CONNECTION_NETWORK_MAC,
+    DeviceInfo,
 )
-from .router import ARDevice
+from homeassistant.helpers.entity_platform import (
+    AddConfigEntryEntitiesCallback,
+)
 
-_LOGGER = logging.getLogger(__name__)
+from . import ARConfigEntry
+from .coordinator import ARCoordinator
+from .entity import AREntity, ARTrackerDescription, async_setup_entities
+from .helpers import to_mac
+from .modules import TRACKERS
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    config_entry: ARConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up device tracker for AsusRouter component."""
+    """Set up AsusRouter device trackers."""
 
-    # If device tracking is disabled
-    if (
-        config_entry.options.get(
-            CONF_TRACK_DEVICES, CONF_DEFAULT_TRACK_DEVICES
-        )
-        is False
-    ):
-        return
-
-    router = hass.data[DOMAIN][config_entry.entry_id][ASUSROUTER]
-    tracked: set = set()
-
-    @callback
-    def update_router():
-        """Update the values of the router."""
-
-        add_entities(router, async_add_entities, tracked)
-
-    router.async_on_close(
-        async_dispatcher_connect(hass, router.signal_device_new, update_router)
-    )
-
-    update_router()
+    async_setup_entities(config_entry, TRACKERS, ARTracker, async_add_entities)
 
 
-@callback
-def add_entities(
-    router: ARDevice,
-    async_add_entities: AddEntitiesCallback,
-    tracked: set[str],
-) -> None:
-    """Add new tracker entities from the router."""
+class ARTracker(AREntity, ScannerEntity):
+    """AsusRouter tracker of a client."""
 
-    new_tracked = []
+    # Named after the device of the client
+    _attr_name = None
 
-    for mac, device in router.devices.items():
-        if mac in tracked:
-            continue
-
-        new_tracked.append(ARDeviceEntity(router, device))
-        tracked.add(mac)
-
-    if new_tracked:
-        async_add_entities(new_tracked)
-
-
-class ARDeviceEntity(ScannerEntity):
-    """Connected device class."""
-
-    _attr_should_poll = False
+    entity_description: ARTrackerDescription
 
     def __init__(
         self,
-        router: ARDevice,
-        client: ARClient,
+        coordinator: ARCoordinator[Any],
+        description: ARTrackerDescription,
+        mac: MacAddress,
+        key: Any = None,
     ) -> None:
-        """Initialize connected device."""
+        """Initialize the tracker, a monitored one found by its MAC."""
 
-        self._router = router
-        self._client = client
-        self._attr_unique_id = f"{router.mac}_{client.mac_address}"
-        self._attr_name = client.name or DEFAULT_DEVICE_NAME
-        # Extend the defaults to keep `tracking_type`
-        self._attr_capability_attributes = {
-            **(self._attr_capability_attributes or {}),
-            "mac": client.mac_address,
-            "name": self._attr_name,
-        }
+        super().__init__(coordinator, description, mac, key)
 
-        # Assign device info if set up
-        if router.client_device is True and client.device is True:
-            self._attr_device_info = self._compile_device_info(
-                client.mac_address, client.name
+        # The monitored device holds the MAC, else Home Assistant builds a
+        # device of its own for the tracker
+        if self.subentry_id is not None and description.subentry_type is None:
+            self._attr_device_info = DeviceInfo(
+                connections={(CONNECTION_NETWORK_MAC, to_mac(key))}
             )
-        else:
-            # An empty device info marks a tracker without a device
-            self._attr_device_info = DeviceInfo()
-
-    def _compile_device_info(
-        self, mac_address: str, name: str | None
-    ) -> DeviceInfo:
-        """Compile device info."""
-
-        connections = {(dr.CONNECTION_NETWORK_MAC, mac_address)}
-        # An empty name would overwrite the existing device name
-        if name:
-            return DeviceInfo(
-                connections=connections,
-                name=name,
-                via_device_id=self._router.device_id,
-            )
-        return DeviceInfo(
-            connections=connections,
-            via_device_id=self._router.device_id,
-        )
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-
-        return self._attr_device_info
-
-    @property
-    def source_type(self) -> SourceType:
-        """Source type."""
-
-        return SourceType.ROUTER
-
-    @property
-    def is_connected(self) -> bool | None:
-        """Device status."""
-
-        return self._client.state
-
-    @property
-    def ip_address(self) -> str | None:
-        """Device IP address."""
-
-        return self._client.ip_address
-
-    @property
-    def mac_address(self) -> str:
-        """Device MAC address."""
-
-        return self._client.mac_address
-
-    @property
-    def hostname(self) -> str | None:
-        """Device hostname."""
-
-        return self._client.name
-
-    @property
-    def icon(self) -> str:
-        """Device icon."""
-
-        return (
-            "mdi:lan-connect" if self._client.state else "mdi:lan-disconnect"
-        )
+            # The whole client is named after the device, a MAC by itself
+            self._attr_name = to_mac(key)
 
     @property
     def unique_id(self) -> str | None:
-        """Return unique ID of the entity."""
+        """Return the unique_id built for the entity."""
 
         return self._attr_unique_id
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return extra state attributes."""
+    def available(self) -> bool:
+        """Return whether the clients are read, a missing one is away."""
 
-        return dict(sorted(self._client.extra_state_attributes.items())) or {}
+        return self.coordinator.last_update_success
 
-    @callback
-    def async_on_demand_update(self) -> None:
-        """Update the state."""
+    @property
+    def is_connected(self) -> bool:
+        """Return whether the client is connected."""
 
-        if self._client.mac_address in self._router.devices:
-            self._client = self._router.devices[self._client.mac_address]
-            self.async_write_ha_state()
+        return bool(self._value)
 
-    async def async_added_to_hass(self) -> None:
-        """Register state update callback."""
+    @property
+    def ip_address(self) -> str | None:
+        """Return the IP address of the client."""
 
-        self.async_on_remove(
-            async_dispatcher_connect(
-                self.hass,
-                self._router.signal_device_update,
-                self.async_on_demand_update,
-            )
-        )
+        return self._read(self.entity_description.ip_fn)
+
+    @property
+    def mac_address(self) -> str | None:
+        """Return the MAC address of the client, none of a whole one."""
+
+        # A changing MAC would move the device Home Assistant links to it
+        if self.entity_description.subentry_type is not None:
+            return None
+        return to_mac(self._key)
+
+    @property
+    def hostname(self) -> str | None:
+        """Return the hostname of the client."""
+
+        return self._read(self.entity_description.hostname_fn)

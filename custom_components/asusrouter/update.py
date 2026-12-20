@@ -2,96 +2,56 @@
 
 from __future__ import annotations
 
-import asyncio
-import logging
-from typing import Any
-
-from asusrouter.modules.system import AsusSystem
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.entity_platform import (
+    AddConfigEntryEntitiesCallback,
+)
 
-from .const import STATIC_UPDATES
-from .dataclass import ARUpdateDescription
-from .entity import ARBinaryEntity, async_setup_ar_entry
-from .router import ARDevice
-
-_LOGGER = logging.getLogger(__name__)
+from . import ARConfigEntry
+from .entity import AREntity, ARUpdateDescription, async_setup_entities
+from .modules import UPDATES
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    config_entry: ARConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up AsusRouter updates."""
 
-    updates = STATIC_UPDATES.copy()
-
-    await async_setup_ar_entry(
-        hass, config_entry, async_add_entities, updates, ARUpdate
-    )
+    async_setup_entities(config_entry, UPDATES, ARUpdate, async_add_entities)
 
 
-class ARUpdate(ARBinaryEntity, UpdateEntity):
+class ARUpdate(AREntity, UpdateEntity):
     """AsusRouter update."""
 
-    def __init__(
-        self,
-        coordinator: DataUpdateCoordinator,
-        router: ARDevice,
-        description: ARUpdateDescription,
-    ) -> None:
-        """Initialize AsusRouter update."""
+    entity_description: ARUpdateDescription
 
-        super().__init__(coordinator, router, description)
-        self.entity_description: ARUpdateDescription = description
+    @property
+    def installed_version(self) -> str | None:
+        """Return the installed version."""
 
-        self._attr_installed_version = self.extra_state_attributes.get(
-            "current"
+        version: str | None = self._value
+        return version
+
+    @property
+    def latest_version(self) -> str | None:
+        """Return the latest version."""
+
+        return self._read(self.entity_description.latest_fn)
+
+    @property
+    def supported_features(self) -> UpdateEntityFeature:
+        """Return the features the update supports."""
+
+        return (
+            UpdateEntityFeature(0)
+            if self.entity_description.release_notes_fn is None
+            else UpdateEntityFeature.RELEASE_NOTES
         )
-        self._attr_latest_version = self.extra_state_attributes.get("latest")
-        self._attr_release_summary = self.extra_state_attributes.get(
-            "release_note"
-        )
-        self._attr_in_progress = False
 
-        self._attr_supported_features = (
-            UpdateEntityFeature.RELEASE_NOTES
-            | UpdateEntityFeature.INSTALL
-            | UpdateEntityFeature.PROGRESS
-        )
-
-    def release_notes(self) -> str | None:
+    async def async_release_notes(self) -> str | None:
         """Return the release notes."""
 
-        return self.extra_state_attributes.get("release_note")
-
-    async def async_install(
-        self, version: str | None, backup: bool, **kwargs: Any
-    ) -> None:
-        """Install the update."""
-        try:
-            _LOGGER.debug(
-                "Trying to install Firmware update. "
-                "This might take several minutes."
-            )
-            result = await self.api.async_set_state(
-                state=AsusSystem.FIRMWARE_UPGRADE,
-            )
-            if not result:
-                _LOGGER.debug(
-                    "Something went wrong while trying to install the update."
-                )
-            else:
-                self._attr_in_progress = True
-                await asyncio.sleep(120)
-                self._attr_in_progress = False
-
-        except Exception as ex:  # noqa: BLE001
-            _LOGGER.error(
-                "An exception occurred while trying to install the update: %s",
-                ex,
-            )
+        return self._read(self.entity_description.release_notes_fn)
