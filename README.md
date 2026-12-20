@@ -37,6 +37,9 @@ The full documentation is on the [AsusRouter website](https://asusrouter.vaskivs
 
 Firmware `5.x.x` of some DSL models is **not supported**: it is not ASUSWRT. Tested devices and their firmware are listed on the [Devices](https://asusrouter.vaskivskyi.com/devices/) page
 
+> [!NOTE]
+> The integration can have issues when it runs at the same time as the Home Assistant core ASUSWRT integration: both use the `asusrouter` library, and they may need different versions of it. Please check the release notes of the version you use: each release mentions its limitations
+
 > [!WARNING]
 > Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older
 
@@ -81,7 +84,7 @@ On Home Assistant 2026.11 and newer, go to **Settings** > **Marketplace**, searc
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration)
 
-On older versions, use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
+If you use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
 
 #### Manual
 
@@ -149,7 +152,7 @@ AsusRouter supports virtually every ASUSWRT-powered device. The list below is ba
 
 ## New features
 
-Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/). If you cannot find the feature you would like to have, open a [feature request](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose)
+Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/). If you cannot find the feature you would like to have, suggest it in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions/categories/ideas)
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -157,7 +160,7 @@ Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/
 
 ### Issues and pull requests
 
-If you have found an issue or want to ask for a new feature, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
+If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
