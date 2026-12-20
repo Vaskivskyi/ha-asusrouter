@@ -113,56 +113,84 @@
           "386.07_0-gnuton0_beta2"
         ]
       },
-      "amazon": "https://link.amazon/B0fG9a8bY"
+      "amazon": "https://link.amazon/B0fG9a8bY",
+      "aliases": [
+        "DSL-AX5400"
+      ]
     },
     {
       "name": "GS7",
       "slug": "GS7",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0aujLU7u"
+      "amazon": "https://link.amazon/B0aujLU7u",
+      "aliases": [
+        "ROG Strix GS7",
+        "GS7 Clear Edition",
+        "GS7 Hatsune Miku Edition"
+      ]
     },
     {
       "name": "GS7 Air",
       "slug": "GS7Air",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B07ZNZOsW"
+      "amazon": "https://link.amazon/B07ZNZOsW",
+      "aliases": [
+        "ROG Strix GS7 Air",
+        "GS7 Air Phantom Blade Zero Edition"
+      ]
     },
     {
       "name": "GS7 Pro Max",
       "slug": "GS7ProMax",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B050bzo9R"
+      "amazon": "https://link.amazon/B050bzo9R",
+      "aliases": [
+        "ROG Strix GS7 Pro Max"
+      ]
     },
     {
       "name": "GS-BE7200",
       "slug": "GS-BE7200",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0aHzbtOG"
+      "amazon": "https://link.amazon/B0aHzbtOG",
+      "aliases": [
+        "ROG Strix GS-BE7200"
+      ]
     },
     {
       "name": "GS-BE7200X",
       "slug": "GS-BE7200X",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0akFCqew"
+      "amazon": "https://link.amazon/B0akFCqew",
+      "aliases": [
+        "ROG Strix GS-BE7200X"
+      ]
     },
     {
       "name": "GS-BE12000",
       "slug": "GS-BE12000",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0b6QoSrE"
+      "amazon": "https://link.amazon/B0b6QoSrE",
+      "aliases": [
+        "ROG Strix GS-BE12000"
+      ]
     },
     {
       "name": "GS-BE18000",
       "slug": "GS-BE18000",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0h3aNRYQ"
+      "amazon": "https://link.amazon/B0h3aNRYQ",
+      "aliases": [
+        "ROG Strix GS-BE18000",
+        "GS7 Pro"
+      ]
     },
     {
       "name": "GT6",
@@ -174,14 +202,22 @@
           "388_25133"
         ]
       },
-      "amazon": "https://link.amazon/B05u0QhSj"
+      "amazon": "https://link.amazon/B05u0QhSj",
+      "aliases": [
+        "ROG Rapture GT6",
+        "GT6(B-2-PK)",
+        "GT6(W-2-PK)"
+      ]
     },
     {
       "name": "GT-AC2900",
       "slug": "GT-AC2900",
       "wifi": "ac",
       "status": "expected",
-      "amazon": "https://link.amazon/B0iUU3eXI"
+      "amazon": "https://link.amazon/B0iUU3eXI",
+      "aliases": [
+        "ROG Rapture GT-AC2900"
+      ]
     },
     {
       "name": "GT-AX6000",
@@ -194,7 +230,11 @@
           "102.5_0"
         ]
       },
-      "amazon": "https://link.amazon/B02t67fdK"
+      "amazon": "https://link.amazon/B02t67fdK",
+      "aliases": [
+        "ROG Rapture GT-AX6000",
+        "GT-AX6000 EVA Edition"
+      ]
     },
     {
       "name": "GT-AX11000",
@@ -212,7 +252,10 @@
           "388.7_0_rog"
         ]
       },
-      "amazon": "https://link.amazon/B05BDEt7V"
+      "amazon": "https://link.amazon/B05BDEt7V",
+      "aliases": [
+        "ROG Rapture GT-AX11000"
+      ]
     },
     {
       "name": "GT-AX11000 Pro",
@@ -228,14 +271,20 @@
           "388.7_0_rog"
         ]
       },
-      "amazon": "https://link.amazon/B02OtuJjC"
+      "amazon": "https://link.amazon/B02OtuJjC",
+      "aliases": [
+        "ROG Rapture GT-AX11000 Pro"
+      ]
     },
     {
       "name": "GT-AXE11000",
       "slug": "GT-AXE11000",
       "wifi": "axe",
       "status": "expected",
-      "amazon": "https://link.amazon/B0aZGld2H"
+      "amazon": "https://link.amazon/B0aZGld2H",
+      "aliases": [
+        "ROG Rapture GT-AXE11000"
+      ]
     },
     {
       "name": "GT-AXE16000",
@@ -254,21 +303,31 @@
           "102.8_4"
         ]
       },
-      "amazon": "https://link.amazon/B06mQFjW9"
+      "amazon": "https://link.amazon/B06mQFjW9",
+      "aliases": [
+        "ROG Rapture GT-AXE16000"
+      ]
     },
     {
       "name": "GT-BE96",
       "slug": "GT-BE96",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B04EBN4vg"
+      "amazon": "https://link.amazon/B04EBN4vg",
+      "aliases": [
+        "ROG Rapture GT-BE96",
+        "GT-BE96 Edition 20"
+      ]
     },
     {
       "name": "GT-BE96_AI",
       "slug": "GT-BE96AI",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B079YIblw"
+      "amazon": "https://link.amazon/B079YIblw",
+      "aliases": [
+        "ROG Rapture GT-BE96_AI"
+      ]
     },
     {
       "name": "GT-BE98",
@@ -284,14 +343,24 @@
           "102.4_1-gnuton1_rog"
         ]
       },
-      "amazon": "https://link.amazon/B0dirdIaI"
+      "amazon": "https://link.amazon/B0dirdIaI",
+      "aliases": [
+        "ROG Rapture GT-BE98",
+        "GT-BE25000",
+        "GT-BE98 Edition 20",
+        "GT-BE25000 Edition 20"
+      ]
     },
     {
       "name": "GT-BE98 Pro",
       "slug": "GT-BE98Pro",
       "wifi": "be",
       "status": "confirmed",
-      "amazon": "https://link.amazon/B04wqFz4r"
+      "amazon": "https://link.amazon/B04wqFz4r",
+      "aliases": [
+        "ROG Rapture GT-BE98 Pro",
+        "GT-BE98 Pro Edition 20"
+      ]
     },
     {
       "name": "GT-BE19000",
@@ -303,7 +372,10 @@
           "102_39244"
         ]
       },
-      "amazon": "https://link.amazon/B02YeybWG"
+      "amazon": "https://link.amazon/B02YeybWG",
+      "aliases": [
+        "ROG Rapture GT-BE19000"
+      ]
     },
     {
       "name": "GT-BE19000AI",
@@ -316,28 +388,40 @@
           "102_40717"
         ]
       },
-      "amazon": "https://link.amazon/B0aWY1dRN"
+      "amazon": "https://link.amazon/B0aWY1dRN",
+      "aliases": [
+        "ROG Rapture GT-BE19000AI"
+      ]
     },
     {
       "name": "GT-BN96X",
       "slug": "GT-BN96X",
       "wifi": "bn",
       "status": "expected",
-      "amazon": "https://link.amazon/B01JM8xoX"
+      "amazon": "https://link.amazon/B01JM8xoX",
+      "aliases": [
+        "ROG Rapture GT-BN96X"
+      ]
     },
     {
       "name": "GT-BN98",
       "slug": "GT-BN98",
       "wifi": "bn",
       "status": "expected",
-      "amazon": "https://link.amazon/B0cfBZqgf"
+      "amazon": "https://link.amazon/B0cfBZqgf",
+      "aliases": [
+        "ROG Rapture GT-BN98"
+      ]
     },
     {
       "name": "GT-BN98 Pro",
       "slug": "GT-BN98Pro",
       "wifi": "bn",
       "status": "expected",
-      "amazon": "https://link.amazon/B0fzQknta"
+      "amazon": "https://link.amazon/B0fzQknta",
+      "aliases": [
+        "ROG Rapture GT-BN98 Pro"
+      ]
     },
     {
       "name": "Lyra Mini",
@@ -356,7 +440,10 @@
       "slug": "PRT-BE5000",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0ghClebb"
+      "amazon": "https://link.amazon/B0ghClebb",
+      "aliases": [
+        "ProArt PRT-BE5000"
+      ]
     },
     {
       "name": "RP-AX56",
@@ -427,7 +514,10 @@
           "382_52134"
         ]
       },
-      "amazon": "https://link.amazon/B0aJLKfQ6"
+      "amazon": "https://link.amazon/B0aJLKfQ6",
+      "aliases": [
+        "RT-ACRH13"
+      ]
     },
     {
       "name": "RT-AC66U",
@@ -439,7 +529,11 @@
           "380.70_0"
         ]
       },
-      "amazon": "https://link.amazon/B0byVZpf6"
+      "amazon": "https://link.amazon/B0byVZpf6",
+      "aliases": [
+        "RT-AC66R",
+        "RT-AC66W"
+      ]
     },
     {
       "name": "RT-AC66U B1",
@@ -627,7 +721,10 @@
           "386_69061"
         ]
       },
-      "amazon": "https://link.amazon/B07FHlQwp"
+      "amazon": "https://link.amazon/B07FHlQwp",
+      "aliases": [
+        "RT-AX1800U"
+      ]
     },
     {
       "name": "RT-AX54HP",
@@ -703,7 +800,11 @@
       "slug": "RT-AX57M",
       "wifi": "ax",
       "status": "expected",
-      "amazon": "https://link.amazon/B07BJHXwU"
+      "amazon": "https://link.amazon/B07BJHXwU",
+      "aliases": [
+        "RT-AX1800HP V2",
+        "RT-AX1800S V2"
+      ]
     },
     {
       "name": "RT-AX58U",
@@ -768,7 +869,10 @@
           "388.8_4-gnuton1"
         ]
       },
-      "amazon": "https://link.amazon/B0idzomjp"
+      "amazon": "https://link.amazon/B0idzomjp",
+      "aliases": [
+        "RT-AX82U GUNDAM EDITION"
+      ]
     },
     {
       "name": "RT-AX82U V2",
@@ -821,7 +925,10 @@
           "388.11_0"
         ]
       },
-      "amazon": "https://link.amazon/B06NXtI16"
+      "amazon": "https://link.amazon/B06NXtI16",
+      "aliases": [
+        "RT-AX86U ZAKU II EDITION"
+      ]
     },
     {
       "name": "RT-AX86U Pro",
@@ -959,7 +1066,12 @@
       "slug": "RT-BE50",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B02OgkwNu"
+      "amazon": "https://link.amazon/B02OgkwNu",
+      "aliases": [
+        "RT-BE57",
+        "RT-BE3600M",
+        "RT-BE3600M Hatsune Miku Edition"
+      ]
     },
     {
       "name": "RT-BE55",
@@ -973,7 +1085,10 @@
       "slug": "RT-BE58Go",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0eiSwbcD"
+      "amazon": "https://link.amazon/B0eiSwbcD",
+      "aliases": [
+        "RT-BE3600 Go"
+      ]
     },
     {
       "name": "RT-BE58U",
@@ -985,7 +1100,10 @@
           "102_37090"
         ]
       },
-      "amazon": "https://link.amazon/B00ZPNxMA"
+      "amazon": "https://link.amazon/B00ZPNxMA",
+      "aliases": [
+        "RT-BE58M"
+      ]
     },
     {
       "name": "RT-BE58U V2",
@@ -1016,7 +1134,10 @@
           "102_39447"
         ]
       },
-      "amazon": "https://link.amazon/B06gXC9Dh"
+      "amazon": "https://link.amazon/B06gXC9Dh",
+      "aliases": [
+        "RT-BE82M"
+      ]
     },
     {
       "name": "RT-BE86U",
@@ -1072,7 +1193,10 @@
           "102.9_0"
         ]
       },
-      "amazon": "https://link.amazon/B0cBuJuWO"
+      "amazon": "https://link.amazon/B0cBuJuWO",
+      "aliases": [
+        "RT-BE9700"
+      ]
     },
     {
       "name": "RT-BE96U",
@@ -1121,7 +1245,10 @@
       "slug": "TUF-AX3000",
       "wifi": "ax",
       "status": "expected",
-      "amazon": "https://link.amazon/B0bMgWj1L"
+      "amazon": "https://link.amazon/B0bMgWj1L",
+      "aliases": [
+        "TUF Gaming AX3000"
+      ]
     },
     {
       "name": "TUF-AX3000 V2",
@@ -1134,14 +1261,21 @@
           "388_24050"
         ]
       },
-      "amazon": "https://link.amazon/B0axJm1bg"
+      "amazon": "https://link.amazon/B0axJm1bg",
+      "aliases": [
+        "TUF Gaming AX3000 V2"
+      ]
     },
     {
       "name": "TUF-AX4200",
       "slug": "TUF-AX4200",
       "wifi": "ax",
       "status": "expected",
-      "amazon": "https://link.amazon/B0hyXc95Q"
+      "amazon": "https://link.amazon/B0hyXc95Q",
+      "aliases": [
+        "TUF Gaming AX4200",
+        "TUF-AX4200Q"
+      ]
     },
     {
       "name": "TUF-AX5400",
@@ -1161,7 +1295,10 @@
           "388.4_0"
         ]
       },
-      "amazon": "https://link.amazon/B0aCO8nJb"
+      "amazon": "https://link.amazon/B0aCO8nJb",
+      "aliases": [
+        "TUF Gaming AX5400"
+      ]
     },
     {
       "name": "TUF-AX6000",
@@ -1173,21 +1310,33 @@
           "388_32432"
         ]
       },
-      "amazon": "https://link.amazon/B026F66me"
+      "amazon": "https://link.amazon/B026F66me",
+      "aliases": [
+        "TUF Gaming AX6000",
+        "TX-AX6000"
+      ]
     },
     {
       "name": "TUF-BE3600",
       "slug": "TUF-BE3600",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0cCbF45w"
+      "amazon": "https://link.amazon/B0cCbF45w",
+      "aliases": [
+        "TUF Gaming BE3600",
+        "TUF 3600"
+      ]
     },
     {
       "name": "TUF-BE3600 V2",
       "slug": "TUF-BE3600V2",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0aMIrQxA"
+      "amazon": "https://link.amazon/B0aMIrQxA",
+      "aliases": [
+        "TUF Gaming BE3600 V2",
+        "TUF 3600 V2"
+      ]
     },
     {
       "name": "TUF-BE6500",
@@ -1199,7 +1348,11 @@
           "102_57247"
         ]
       },
-      "amazon": "https://link.amazon/B01lLPkV2"
+      "amazon": "https://link.amazon/B01lLPkV2",
+      "aliases": [
+        "TUF Gaming BE6500",
+        "TUF 6500"
+      ]
     },
     {
       "name": "TUF-BE9400",
@@ -1211,7 +1364,10 @@
           "102_58501"
         ]
       },
-      "amazon": "https://link.amazon/B04q7rgtj"
+      "amazon": "https://link.amazon/B04q7rgtj",
+      "aliases": [
+        "TUF Gaming BE9400"
+      ]
     },
     {
       "name": "ZenWiFi BD4",
@@ -1258,7 +1414,10 @@
       "slug": "ZenWiFiBN12",
       "wifi": "bn",
       "status": "expected",
-      "amazon": "https://link.amazon/B01e3QH3b"
+      "amazon": "https://link.amazon/B01e3QH3b",
+      "aliases": [
+        "ZenWiFi BN12 Z"
+      ]
     },
     {
       "name": "ZenWiFi BN12X",
@@ -1278,7 +1437,11 @@
           "102_39265"
         ]
       },
-      "amazon": "https://link.amazon/B06Si28mA"
+      "amazon": "https://link.amazon/B06Si28mA",
+      "aliases": [
+        "BQ16 (W-1-PK)",
+        "BQ16 (W-2-PK)"
+      ]
     },
     {
       "name": "ZenWiFi BQ16 Pro",
@@ -1290,7 +1453,12 @@
           "102_37026"
         ]
       },
-      "amazon": "https://link.amazon/B006yrPAg"
+      "amazon": "https://link.amazon/B006yrPAg",
+      "aliases": [
+        "ZenWiFi BE30000",
+        "BQ16 Pro (W-1-PK)",
+        "BQ16 Pro (W-2-PK)"
+      ]
     },
     {
       "name": "ZenWiFi BT6",
@@ -1311,7 +1479,10 @@
       "slug": "ZenWiFiBT8",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B06IMYxFo"
+      "amazon": "https://link.amazon/B06IMYxFo",
+      "aliases": [
+        "RT-BE14000"
+      ]
     },
     {
       "name": "ZenWiFi BT8P",
@@ -1325,7 +1496,13 @@
       "slug": "ZenWiFiBT10",
       "wifi": "be",
       "status": "confirmed",
-      "amazon": "https://link.amazon/B04cUdwqZ"
+      "amazon": "https://link.amazon/B04cUdwqZ",
+      "aliases": [
+        "RT-BE18000",
+        "BT10(W-1-PK)",
+        "BT10(W-2-PK)",
+        "BT10(W-3-PK)"
+      ]
     },
     {
       "name": "ZenWiFi CD6",
@@ -1337,7 +1514,10 @@
           "386_49693"
         ]
       },
-      "amazon": "https://link.amazon/B0hbP4lH2"
+      "amazon": "https://link.amazon/B0hbP4lH2",
+      "aliases": [
+        "ZenWiFi AC Mini (CD6)"
+      ]
     },
     {
       "name": "ZenWiFi ET8",
@@ -1349,14 +1529,20 @@
           "388_23759"
         ]
       },
-      "amazon": "https://link.amazon/B0ioZ8rez"
+      "amazon": "https://link.amazon/B0ioZ8rez",
+      "aliases": [
+        "RT-AXE95Q"
+      ]
     },
     {
       "name": "ZenWiFi ET9",
       "slug": "ZenWiFiET9",
       "wifi": "axe",
       "status": "expected",
-      "amazon": "https://link.amazon/B06mCT3tA"
+      "amazon": "https://link.amazon/B06mCT3tA",
+      "aliases": [
+        "ZenWiFi AXE7800"
+      ]
     },
     {
       "name": "ZenWiFi Pro ET12",
@@ -1389,7 +1575,10 @@
       "slug": "ZenWiFiAXHybrid(XC5)",
       "wifi": "ax",
       "status": "expected",
-      "amazon": "https://link.amazon/B01u4WtKB"
+      "amazon": "https://link.amazon/B01u4WtKB",
+      "aliases": [
+        "ZenWiFi AX Hybrid (XC5)"
+      ]
     },
     {
       "name": "ZenWiFi XD4",
@@ -1402,7 +1591,10 @@
           "386_49599"
         ]
       },
-      "amazon": "https://link.amazon/B08gTYISg"
+      "amazon": "https://link.amazon/B08gTYISg",
+      "aliases": [
+        "ZenWiFi AX Mini (XD4)"
+      ]
     },
     {
       "name": "ZenWiFi XD4 Plus",
@@ -1472,7 +1664,10 @@
       "slug": "ZenWiFiAXHybrid(XP4)",
       "wifi": "ax",
       "status": "confirmed",
-      "amazon": "https://link.amazon/B0az4OzXA"
+      "amazon": "https://link.amazon/B0az4OzXA",
+      "aliases": [
+        "ZenWiFi AX Hybrid (XP4)"
+      ]
     },
     {
       "name": "ZenWiFi XT8",
@@ -1488,7 +1683,11 @@
           "386.7_2-gnuton1"
         ]
       },
-      "amazon": "https://link.amazon/B0apPmuZf"
+      "amazon": "https://link.amazon/B0apPmuZf",
+      "aliases": [
+        "ZenWiFi AX (XT8)",
+        "RT-AX95Q"
+      ]
     },
     {
       "name": "ZenWiFi XT9",
