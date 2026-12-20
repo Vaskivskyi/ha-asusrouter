@@ -44,17 +44,8 @@ jobs:
               return;
             }
 
-            // The router, then one AiMesh node per line (model first)
-            const models = new Set();
-            const router = section('Device model').split('\n')[0].trim();
-            if (router) models.add(router);
-            for (const line of section('AiMesh nodes').split('\n')) {
-              const model = line.replace(/^[-*\s]+/, '').split(/[,;]/)[0].trim();
-              if (model) models.add(model);
-            }
-
             const missing = [];
-            if (!router) missing.push('**Device model**');
+            if (!section('Device model')) missing.push('**Device model**');
             if (!section('Firmware version')) missing.push('**Firmware version**');
             if (!section(type.details)) missing.push(`**${type.details}**`);
 
@@ -70,7 +61,7 @@ jobs:
             await github.rest.issues.addLabels({
               ...repo,
               issue_number: issue.number,
-              labels: [type.label, ...[...models].map((model) => `device: ${model}`)],
+              labels: [type.label],
             });
 
             // One comment about missing information, updated on every edit
