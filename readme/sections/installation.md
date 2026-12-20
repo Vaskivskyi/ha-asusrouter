@@ -6,7 +6,7 @@ On Home Assistant 2026.11 and newer, go to **Settings** > **Marketplace**, searc
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Vaskivskyi&repository=ha-asusrouter&category=integration)
 
-On older versions, use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
+If you use HACS: `HACS -> Integrations -> Explore & Download Repositories -> AsusRouter`
 
 #### Manual
 
