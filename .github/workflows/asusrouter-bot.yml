@@ -13,175 +13,92 @@ jobs:
     name: Process Issue
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
       - name: Process Issue
         uses: actions/github-script@v9
         with:
           script: |
+            const MARKER = '<!-- ar-issue-info -->';
             const issue = context.payload.issue;
-            const issueBody = issue.body || '';
-            const issueTitle = issue.title || '';
+            const body = (issue.body || '').replace(/\r/g, '');
+            const title = issue.title || '';
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
 
-            console.log('Processing issue:', issue.number);
-            console.log('Title:', issueTitle);
+            // Text of a form section, up to the next heading
+            const section = (name) => {
+              const match = body.match(new RegExp(`### ${name}\\s*\\n+([\\s\\S]*?)(?=\\n### |$)`, 'i'));
+              const text = match ? match[1].trim() : '';
+              return text === '_No response_' ? '' : text;
+            };
 
-            // Extract device model from the issue form section only
-            function extractDeviceModel(body) {
-              const patterns = [
-                /### Device model\s*\n\s*([^\n\#]+)/i
-              ];
-              
-              for (const pattern of patterns) {
-                const match = body.match(pattern);
-                if (match && match[1] && match[1].trim() !== '' && match[1].trim() !== '_No response_') {
-                  const value = match[1].trim();
-                  // Skip placeholder values and check if it looks like a valid device model
-                  if (value === 'RT-' || value.length < 2 || value.startsWith('###')) {
-                    continue;
-                  }
-                  return value;
-                }
-              }
-              return null;
+            // Issue type by the form it came from
+            let type = null;
+            if (title.toLowerCase().includes('bug') || body.toLowerCase().includes('### bug details')) {
+              type = { prefix: '[Bug]', label: 'bug', details: 'Bug details' };
+            } else if (title.toLowerCase().includes('support') || body.toLowerCase().includes('### support details')) {
+              type = { prefix: '[Support]', label: 'documentation', details: 'Support details' };
             }
 
-            // Extract firmware version from the issue form section only
-            function extractFirmwareVersion(body) {
-              const patterns = [
-                /### Firmware version\s*\n\s*([^\n\#]+)/i
-              ];
-              
-              for (const pattern of patterns) {
-                const match = body.match(pattern);
-                if (match && match[1] && match[1].trim() !== '' && match[1].trim() !== '_No response_') {
-                  const value = match[1].trim();
-                  // Skip placeholder values and check if it looks like a valid firmware version
-                  if (value === '3.0.0.4.' || value.length < 3 || value.startsWith('###')) {
-                    continue;
-                  }
-                  return value;
-                }
-              }
-              return null;
-            }
-
-            // Check if required details are provided
-            function hasRequiredDetails(body) {
-              const detailsPatterns = [
-                /### Bug details\s*\n\s*([^\n]+)/i,
-                /### Support details\s*\n\s*([^\n]+)/i,
-                /### Feature request details\s*\n\s*([^\n]+)/i,
-                /Bug details[^:]*:?\s*([^\r\n]+)/i,
-                /Support details[^:]*:?\s*([^\r\n]+)/i,
-                /Feature request details[^:]*:?\s*([^\r\n]+)/i,
-                /The problem[^:]*:?\s*([^\r\n]+)/i
-              ];
-              
-              for (const pattern of detailsPatterns) {
-                const match = body.match(pattern);
-                if (match && match[1] && match[1].trim() !== '' && match[1].trim() !== '_No response_') {
-                  return true;
-                }
-              }
-              return false;
-            }
-
-            // Determine issue type and correct title prefix
-            let issueType = null;
-            let correctTitle = issueTitle;
-            let expectedLabels = [];
-
-            if (issueTitle.toLowerCase().includes('bug') || issueBody.toLowerCase().includes('bug details')) {
-              issueType = 'bug';
-              if (!issueTitle.startsWith('[Bug]')) {
-                correctTitle = '[Bug] ' + issueTitle.replace(/^\[.*?\]\s*/, '');
-              }
-              expectedLabels.push('bug');
-            } else if (issueTitle.toLowerCase().includes('support') || issueBody.toLowerCase().includes('support details')) {
-              issueType = 'device_support';
-              if (!issueTitle.startsWith('[Support]')) {
-                correctTitle = '[Support] ' + issueTitle.replace(/^\[.*?\]\s*/, '');
-              }
-              expectedLabels.push('documentation');
-            } else if (issueTitle.toLowerCase().includes('feature') || issueBody.toLowerCase().includes('feature request details')) {
-              issueType = 'feature_request';
-              if (!issueTitle.startsWith('[Feature]')) {
-                correctTitle = '[Feature] ' + issueTitle.replace(/^\[.*?\]\s*/, '');
-              }
-              expectedLabels.push('enhancement');
-            }
-
-            // Not a bug, support or feature issue, e.g. a tracker
-            if (issueType === null) {
+            // Not a bug or device report, e.g. a tracker
+            if (type === null) {
               console.log('No issue type detected, skipping');
               return;
             }
 
-            // Extract information
-            const deviceModel = extractDeviceModel(issueBody);
-            const firmwareVersion = extractFirmwareVersion(issueBody);
-            const hasDetails = hasRequiredDetails(issueBody);
-
-            console.log('Extracted info:', { issueType, deviceModel, firmwareVersion, hasDetails });
-
-            // Add device model label if found
-            if (deviceModel) {
-              expectedLabels.push(`device: ${deviceModel}`);
+            // The router, then one AiMesh node per line (model first)
+            const models = new Set();
+            const router = section('Device model').split('\n')[0].trim();
+            if (router) models.add(router);
+            for (const line of section('AiMesh nodes').split('\n')) {
+              const model = line.replace(/^[-*\s]+/, '').split(/[,;]/)[0].trim();
+              if (model) models.add(model);
             }
 
-            // Check for missing required information
-            const missingInfo = [];
-            if (issueType === 'bug' || issueType === 'device_support') {
-              if (!deviceModel) {
-                missingInfo.push('**Device model**');
-              }
-              if (!firmwareVersion) {
-                missingInfo.push('**Firmware version**');
-              }
-            }
-            if (!hasDetails) {
-              if (issueType === 'bug') {
-                missingInfo.push('**Bug details**');
-              } else if (issueType === 'device_support') {
-                missingInfo.push('**Support details**');
-              } else if (issueType === 'feature_request') {
-                missingInfo.push('**Feature request details**');
-              }
-            }
+            const missing = [];
+            if (!router) missing.push('**Device model**');
+            if (!section('Firmware version')) missing.push('**Firmware version**');
+            if (!section(type.details)) missing.push(`**${type.details}**`);
 
-            // Update title if needed
-            if (correctTitle !== issueTitle) {
-              console.log('Updating title from:', issueTitle, 'to:', correctTitle);
+            // Title prefix of the form
+            if (!title.startsWith(type.prefix)) {
               await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
+                ...repo,
                 issue_number: issue.number,
-                title: correctTitle
+                title: `${type.prefix} ${title.replace(/^\[.*?\]\s*/, '')}`,
               });
             }
 
-            // Add labels
-            if (expectedLabels.length > 0) {
-              console.log('Adding labels:', expectedLabels);
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                labels: expectedLabels
-              });
-            }
+            await github.rest.issues.addLabels({
+              ...repo,
+              issue_number: issue.number,
+              labels: [type.label, ...[...models].map((model) => `device: ${model}`)],
+            });
 
-            // Comment if missing required information
-            if (missingInfo.length > 0) {
-              const commentBody = '👋 Hello! Thank you for opening this issue.\n\nI noticed that some required information is missing from your issue. To help us assist you better, please provide the following:\n\n' + missingInfo.map(item => '- ' + item).join('\n') + '\n\nPlease edit your issue to include this information. Thank you! 🤖';
+            // One comment about missing information, updated on every edit
+            const { data: comments } = await github.rest.issues.listComments({
+              ...repo,
+              issue_number: issue.number,
+              per_page: 100,
+            });
+            const previous = comments.find((c) => c.body.includes(MARKER));
 
-              console.log('Adding comment for missing info:', missingInfo);
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                body: commentBody
+            if (missing.length) {
+              const text = [
+                MARKER,
+                '👋 Hello! Thank you for opening this issue',
+                '',
+                'Some required information is missing. Please edit the issue to add:',
+                '',
+                ...missing.map((item) => `- ${item}`),
+              ].join('\n');
+              if (previous) {
+                await github.rest.issues.updateComment({ ...repo, comment_id: previous.id, body: text });
+              } else {
+                await github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: text });
+              }
+            } else if (previous) {
+              await github.rest.issues.updateComment({
+                ...repo,
+                comment_id: previous.id,
+                body: `${MARKER}\nThanks, all the required information is there 👍`,
               });
             }

@@ -1,0 +1,40 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Ideas are collected here and voted for. When an idea is planned, an issue is opened for the work
+  - type: textarea
+    id: idea
+    validations:
+      required: true
+    attributes:
+      label: Idea
+      description: >
+        What should the integration do, and for which use case?
+        If the router WebUI already shows or does it, please name the page
+  - type: input
+    id: device
+    attributes:
+      label: Device model and firmware
+      placeholder: "RT-AX88U, 3.0.0.4.388_24386"
+  - type: dropdown
+    id: ai_use
+    validations:
+      required: true
+    attributes:
+      label: AI use
+      description: >
+        Please describe only what you see yourself. AI-generated analysis, guesses about the code
+        or suggested fixes are not needed and make the report harder to work with
+      options:
+        - No AI was used
+        - AI helped with the language only
+        - AI wrote parts of this text
+  - type: checkboxes
+    id: ai_check
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have checked every statement in this text myself
+          required: true
