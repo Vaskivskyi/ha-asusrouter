@@ -1,0 +1,56 @@
+name: Detect dev bump
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches: [dev]
+    paths:
+      - "uv.lock"
+
+jobs:
+  detect:
+    name: Detect dev bump
+    runs-on: ubuntu-latest
+    # Ruff has its own bot PR
+    if: >
+      github.actor == 'dependabot[bot]' &&
+      !contains(github.event.pull_request.title, 'ruff')
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up UV and Python
+        uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: 3.14
+
+      - name: Check the changed packages
+        id: check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          uv run --no-project python scripts/dev_bump.py "$BASE_SHA" "$HEAD_SHA" | tee result.txt
+          grep '^dev_only=' result.txt >> "$GITHUB_OUTPUT"
+
+      - name: Save metadata
+        env:
+          DEV_ONLY: ${{ steps.check.outputs.dev_only }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir meta
+          printf '%s' "$PR_NUMBER" > meta/pr-number
+          printf '%s' "$DEV_ONLY" > meta/dev-only
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dev-bump-meta
+          path: meta/
+          retention-days: 1
