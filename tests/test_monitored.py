@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from types import MappingProxyType
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
@@ -337,6 +337,90 @@ def test_sync_releases_macs(registries: _Registries) -> None:
     registries.entity_registry.async_update_entity.assert_called_once_with(
         "device_tracker.phone_5g", config_subentry_id=None, device_id="own"
     )
+
+
+def _follow_connections(registries: _Registries) -> None:
+    """Let the device updates change the connections of the devices."""
+
+    def update(device_id: str, **changes: Any) -> None:
+        for device in registries.devices:
+            if device.id == device_id and "new_connections" in changes:
+                device.connections = changes["new_connections"]
+
+    registries.device_registry.async_update_device.side_effect = update
+
+
+REPLACED = _get_device("monitored", [PHONE], "phone")
+
+
+@pytest.mark.parametrize(
+    "registries",
+    [
+        (
+            [
+                REPLACED,
+                _get_device("client", [PHONE_5G]),
+            ],
+            {PHONE: [TRACKER], PHONE_5G: [USER_TRACKER]},
+            REPLACED,
+        )
+    ],
+    indirect=True,
+)
+def test_sync_replaces_macs(registries: _Registries) -> None:
+    """Test that the only MAC leaves after the new one joined."""
+
+    _follow_connections(registries)
+
+    async_sync_monitored(Mock(), _get_entry(_get_subentry([PHONE_5G])))
+
+    update = registries.device_registry.async_update_device
+    assert update.call_args_list[-1] == call(
+        "monitored", new_connections={(CONNECTION_NETWORK_MAC, PHONE_5G)}
+    )
+    registries.entity_registry.async_update_entity.assert_any_call(
+        "device_tracker.phone_5g",
+        config_subentry_id="phone",
+        device_id="monitored",
+    )
+    registries.entity_registry.async_update_entity.assert_called_with(
+        "device_tracker.phone", config_subentry_id=None, device_id="own"
+    )
+
+
+STUCK = _get_device("monitored", [PHONE], "phone")
+
+
+@pytest.mark.parametrize(
+    "registries",
+    [
+        (
+            [
+                STUCK,
+                _get_device("laptop", [LAPTOP], "laptop"),
+            ],
+            {},
+            STUCK,
+        )
+    ],
+    indirect=True,
+)
+def test_sync_keeps_last_mac(registries: _Registries) -> None:
+    """Test that a device never loses its last MAC."""
+
+    _follow_connections(registries)
+
+    async_sync_monitored(
+        Mock(),
+        _get_entry(
+            _get_subentry([LAPTOP]),
+            _get_subentry([LAPTOP], "laptop", "Laptop"),
+        ),
+    )
+
+    for update in registries.device_registry.async_update_device.mock_calls:
+        assert update.kwargs.get("new_connections") != set()
+    registries.device_registry.async_get_or_create_from_info.assert_not_called()
 
 
 def _get_rules_coordinator(rules: list[Any], success: bool = True) -> Mock:
