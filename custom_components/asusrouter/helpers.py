@@ -12,6 +12,7 @@ from asusrouter.modules.firmware import ARFirmware
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress, Serial
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import (
@@ -20,7 +21,7 @@ from homeassistant.helpers.device_registry import (
     format_mac,
 )
 
-from .const import CONF_MACS, DOMAIN, SUBENTRY_CLIENT
+from .const import CONF_MACS, DOMAIN, ENTRY_KEPT_SETTINGS, SUBENTRY_CLIENT
 
 # Label of every band in the unique_id names
 BAND_LABELS: dict[ARWiFiBand, str] = {
@@ -134,6 +135,15 @@ def get_entry_unique_id(
     if serial is not None:
         return str(serial)
     return to_mac(mac) if mac is not None else None
+
+
+def get_settings(config_entry: ConfigEntry) -> dict[str, Any]:
+    """Get the connection settings of an entry."""
+
+    return {
+        key: config_entry.data.get(key)
+        for key in (CONF_HOST, *ENTRY_KEPT_SETTINGS)
+    }
 
 
 def to_option(value: Any, enum: type[Enum]) -> str | None:
