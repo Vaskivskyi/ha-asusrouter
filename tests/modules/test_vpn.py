@@ -61,9 +61,11 @@ FUSION_CLIENT: dict[ARVpnClientField, Any] = {
 }
 # A classic client, placed by its unit with its server host
 CLASSIC_CLIENT: dict[ARVpnClientField, Any] = {
+    ARVpnClientField.ADDRESS: IpAddress.from_value("10.8.0.6"),
     ARVpnClientField.ENABLED: False,
     ARVpnClientField.PASSWORD: "secret",
     ARVpnClientField.PROTOCOL: ARVpnProtocol.OPENVPN,
+    ARVpnClientField.REMOTE_ADDRESS: IpAddress.from_value("198.51.100.7"),
     ARVpnClientField.SERVER: "vpn.example.com",
     ARVpnClientField.STATE: ARVpnState.ERROR,
     ARVpnClientField.STATE_REASON: ARVpnError.SSL,
@@ -390,12 +392,22 @@ def test_state_unknown() -> None:
 @pytest.mark.parametrize(
     ("key", "data", "unit", "attributes"),
     [
-        ("wireguard_client_state", CLIENTS, 2, {"state_reason": None}),
+        (
+            "wireguard_client_state",
+            CLIENTS,
+            2,
+            {"address": "10.0.0.2/32", "state_reason": None},
+        ),
         (
             "openvpn_client_state",
             CLIENTS,
             3,
-            {"connected_since": None, "state_reason": "ssl"},
+            {
+                "address": "10.8.0.6",
+                "connected_since": None,
+                "remote_address": "198.51.100.7",
+                "state_reason": "ssl",
+            },
         ),
         ("openvpn_server_state", SERVERS, 2, {"errno": "ip_conflict"}),
     ],
@@ -416,6 +428,8 @@ def test_state_attributes(
     [
         (ARWanStopReason.PPP_AUTH_FAIL, "ppp_auth_fail"),
         (ARVpnError.UNKNOWN, None),
+        (IpAddress.from_value("192.0.2.5"), "192.0.2.5"),
+        (IpInterface.from_value("10.0.0.2/32"), "10.0.0.2/32"),
         (None, None),
     ],
 )

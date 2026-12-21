@@ -660,8 +660,14 @@
           "error": "Помилка"
         },
         "state_attributes": {
+          "address": {
+            "name": "Адреса"
+          },
           "connected_since": {
             "name": "Підключено з"
+          },
+          "remote_address": {
+            "name": "Віддалена адреса"
           },
           "state_reason": {
             "name": "Причина стану"
@@ -876,6 +882,9 @@
           "error": "Помилка"
         },
         "state_attributes": {
+          "address": {
+            "name": "Адреса"
+          },
           "state_reason": {
             "name": "Причина стану"
           }
