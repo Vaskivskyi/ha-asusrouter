@@ -26,10 +26,10 @@ from ..entity import (
     ARTrackerDescription,
 )
 from ..helpers import (
+    get_client_subentry,
     get_connected,
     get_disconnected,
     get_filled,
-    get_monitored_subentry,
     get_new,
     get_whole,
     to_mac,
@@ -218,7 +218,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         device_info_fn=lambda _, via_device_id, mac, client: (
             get_client_device_info(via_device_id, mac, client)
         ),
-        subentry_fn=get_monitored_subentry,
+        subentry_fn=get_client_subentry,
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,
         hostname_fn=lambda client: client.name,

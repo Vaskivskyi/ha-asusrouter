@@ -22,8 +22,10 @@ from custom_components.asusrouter.const import (
     CONF_MACS,
     DOMAIN,
     SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
 )
 from custom_components.asusrouter.helpers import (
+    get_client_subentry,
     get_connected,
     get_device_macs,
     get_disconnected,
@@ -32,9 +34,11 @@ from custom_components.asusrouter.helpers import (
     get_monitored,
     get_monitored_subentry,
     get_new,
+    get_other_subentry,
     get_subentry_device,
     get_whole,
     is_client_device,
+    is_monitored_subentry,
     to_identifier,
     to_mac,
     to_option,
@@ -240,6 +244,20 @@ GONE = _item(online=True)
 PREVIOUS = {"online": ONLINE, "offline": OFFLINE, "gone": GONE}
 
 
+@pytest.mark.parametrize(
+    ("subentry_id", "expected"),
+    [("phone", True), ("others", False), ("x", False), (None, False)],
+)
+def test_is_monitored_subentry(
+    subentry_id: str | None, expected: bool
+) -> None:
+    """Test that only a subentry of a monitored client is monitored."""
+
+    assert (
+        is_monitored_subentry(_get_monitored_entry(), subentry_id) is expected
+    )
+
+
 def test_get_new() -> None:
     """Test that only an online item absent before is new."""
 
@@ -298,8 +316,22 @@ def _get_monitored_entry() -> Mock:
                 data={CONF_MACS: ["aa:bb:cc:dd:ee:10", "aa:bb:cc:dd:ee:11"]},
             ),
             "other": Mock(subentry_type="other", data={}),
+            "others": Mock(subentry_type=SUBENTRY_OTHER_CLIENTS, data={}),
         }
     )
+
+
+@pytest.mark.parametrize(
+    ("mac", "expected"),
+    [
+        (MacAddress.from_value("AA:BB:CC:DD:EE:11"), "phone"),
+        (MacAddress.from_value("AA:BB:CC:DD:EE:12"), "others"),
+    ],
+)
+def test_get_client_subentry(mac: MacAddress, expected: str) -> None:
+    """Test that a client is monitored first, else one of the others."""
+
+    assert get_client_subentry(_get_monitored_entry(), mac) == expected
 
 
 def test_get_monitored() -> None:
@@ -322,6 +354,21 @@ def test_get_monitored_subentry(mac: MacAddress, expected: str | None) -> None:
     """Test that a client MAC finds the subentry monitoring it."""
 
     assert get_monitored_subentry(_get_monitored_entry(), mac) == expected
+
+
+@pytest.mark.parametrize(
+    ("subentries", "expected"),
+    [
+        ({"others": Mock(subentry_type=SUBENTRY_OTHER_CLIENTS)}, "others"),
+        ({"phone": Mock(subentry_type=SUBENTRY_CLIENT)}, None),
+    ],
+)
+def test_get_other_subentry(
+    subentries: dict[str, Mock], expected: str | None
+) -> None:
+    """Test that the subentry of the clients not monitored is found."""
+
+    assert get_other_subentry(Mock(subentries=subentries)) == expected
 
 
 @pytest.mark.parametrize(

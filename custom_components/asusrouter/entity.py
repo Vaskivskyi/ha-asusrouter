@@ -35,7 +35,13 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, UPDATE_INTERVAL
 from .coordinator import ARCoordinator, get_sources
-from .helpers import get_subentry_device, to_identifier, to_mac, to_unique_id
+from .helpers import (
+    get_subentry_device,
+    is_monitored_subentry,
+    to_identifier,
+    to_mac,
+    to_unique_id,
+)
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -275,7 +281,9 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         identifier = to_identifier(mac)
         self._attr_unique_id = to_unique_id(f"{to_mac(mac)}_{unique_id_name}")
         self._attr_device_info = DeviceInfo(identifiers={identifier})
-        if self.subentry_id is not None:
+        if self.subentry_id is not None and is_monitored_subentry(
+            config_entry, self.subentry_id
+        ):
             # The subentry names its device, never the key
             self._attr_device_info = None
             self.device_entry = get_subentry_device(

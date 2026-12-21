@@ -15,7 +15,7 @@ from homeassistant.helpers.device_registry import (
 )
 
 from .const import DOMAIN
-from .helpers import get_monitored, to_mac
+from .helpers import get_monitored, is_monitored_subentry, to_mac
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
@@ -126,7 +126,7 @@ def can_remove_client(
     """Check whether a client device is no longer reported."""
 
     # Its subentry owns the device of a monitored client
-    if device.config_subentry_id is not None:
+    if is_monitored_subentry(config_entry, device.config_subentry_id):
         raise HomeAssistantError(
             translation_domain=DOMAIN, translation_key="monitored_client"
         )

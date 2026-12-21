@@ -17,7 +17,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 import pytest
 
 from custom_components.asusrouter import ARRuntimeData, entity as entity_module
-from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter.const import DOMAIN, SUBENTRY_CLIENT
 from custom_components.asusrouter.entity import (
     AREntity,
     AREntityDescription,
@@ -198,6 +198,9 @@ def test_subentry_device() -> None:
     device_info_fn = Mock()
     subentry_fn = Mock(return_value="subentry")
     coordinator = _get_coordinator({MAC: {"a": "item"}})
+    coordinator.config_entry.subentries = {
+        "subentry": Mock(subentry_type=SUBENTRY_CLIENT)
+    }
     description = _get_keyed_description(
         device_info_fn=device_info_fn, subentry_fn=subentry_fn
     )
