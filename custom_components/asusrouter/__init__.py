@@ -34,7 +34,7 @@ from .coordinator import (
 )
 from .entity import get_supported
 from .errors import is_auth_error
-from .helpers import get_entry_unique_id, is_client_device
+from .helpers import get_entry_unique_id, get_settings, is_client_device
 from .modules import DESCRIPTIONS
 from .monitored import async_adopt_rules, async_sync_monitored
 from .ownership import async_hand_back, async_take_over, get_owned_devices
@@ -80,6 +80,8 @@ class ARRuntimeData:
     topology: ARAiMeshTopology = field(default_factory=ARAiMeshTopology)
     # Traffic links of the device's own interfaces at setup
     interfaces: frozenset[ARTrafficLink] = frozenset()
+    # Connection settings in use, a change needs a reload
+    settings: dict[str, Any] = field(default_factory=dict)
 
     def get_node_macs(
         self, description: AREntityDescription
@@ -163,7 +165,9 @@ async def async_setup_entry(
 
     _async_fill_unique_id(hass, config_entry, bridge)
 
-    runtime_data = config_entry.runtime_data = ARRuntimeData(bridge=bridge)
+    runtime_data = config_entry.runtime_data = ARRuntimeData(
+        bridge=bridge, settings=get_settings(config_entry)
+    )
 
     topology = bridge.identity.aimesh
     nodes = bridge.get_nodes(topology)
@@ -247,7 +251,11 @@ async def async_setup_entry(
 async def _async_update_listener(
     hass: HomeAssistant, config_entry: ARConfigEntry
 ) -> None:
-    """Follow the monitored clients, no reload needed."""
+    """Reload on new connection settings, else follow the monitored clients."""
+
+    if get_settings(config_entry) != config_entry.runtime_data.settings:
+        hass.config_entries.async_schedule_reload(config_entry.entry_id)
+        return
 
     async_sync_monitored(hass, config_entry)
     # A new monitored client gets its entities without waiting for a read

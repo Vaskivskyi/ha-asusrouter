@@ -15,6 +15,7 @@ from custom_components.asusrouter import (
     device_tracker,
     entity as entity_module,
 )
+from custom_components.asusrouter.const import SUBENTRY_CLIENT
 from custom_components.asusrouter.device_tracker import ARTracker
 from custom_components.asusrouter.modules import TRACKERS
 from custom_components.asusrouter.modules.monitored import (
@@ -113,6 +114,9 @@ def test_tracker_monitored() -> None:
     """Test that the tracker of a monitored MAC is named by its MAC."""
 
     coordinator = Mock(data={CLIENT_MAC: CLIENT})
+    coordinator.config_entry.subentries = {
+        "subentry": Mock(subentry_type=SUBENTRY_CLIENT)
+    }
     with patch.object(
         entity_module, "get_subentry_device", return_value=Mock(id="monitored")
     ):
@@ -137,7 +141,9 @@ def test_tracker_whole_client() -> None:
     """Test that the tracker of a whole monitored client has no MAC."""
 
     coordinator = Mock(data={CLIENT_MAC: CLIENT})
-    coordinator.config_entry.subentries = {}
+    coordinator.config_entry.subentries = {
+        "sub": Mock(subentry_type=SUBENTRY_CLIENT)
+    }
     with patch.object(entity_module, "get_subentry_device"):
         tracker = ARTracker(coordinator, MONITORED_TRACKER, ROUTER, "sub")
 

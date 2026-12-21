@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import (
 from . import ARConfigEntry
 from .coordinator import ARCoordinator
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
-from .helpers import to_mac
+from .helpers import is_monitored_subentry, to_mac
 from .modules import TRACKERS
 
 
@@ -53,7 +53,10 @@ class ARTracker(AREntity, ScannerEntity):
 
         # The monitored device holds the MAC, else Home Assistant builds a
         # device of its own for the tracker
-        if self.subentry_id is not None and description.subentry_type is None:
+        if (
+            is_monitored_subentry(coordinator.config_entry, self.subentry_id)
+            and description.subentry_type is None
+        ):
             self._attr_device_info = DeviceInfo(
                 connections={(CONNECTION_NETWORK_MAC, to_mac(key))}
             )
