@@ -19,6 +19,10 @@ from custom_components.asusrouter.clients import (
     can_remove_client,
     get_client_device_info,
 )
+from custom_components.asusrouter.const import (
+    SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
+)
 from tests.helpers import ENTRY_ID
 
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -226,11 +230,26 @@ def test_can_remove_client_monitored() -> None:
         connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)},
         config_subentry_id="subentry",
     )
+    entry = _get_entry()
+    entry.subentries = {"subentry": Mock(subentry_type=SUBENTRY_CLIENT)}
 
     with pytest.raises(HomeAssistantError) as raised:
-        can_remove_client(_get_entry(), device)
+        can_remove_client(entry, device)
 
     assert raised.value.translation_key == "monitored_client"
+
+
+def test_can_remove_client_other() -> None:
+    """Test that a client among the others is removed when forgotten."""
+
+    device = Mock(
+        connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)},
+        config_subentry_id="others",
+    )
+    entry = _get_entry()
+    entry.subentries = {"others": Mock(subentry_type=SUBENTRY_OTHER_CLIENTS)}
+
+    assert can_remove_client(entry, device) is True
 
 
 def test_can_remove_client_unread() -> None:

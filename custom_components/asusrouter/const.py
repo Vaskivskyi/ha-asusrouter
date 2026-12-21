@@ -78,6 +78,8 @@ CONF_MACS = "macs"
 # MACs of the parental control rules already seen, each adopted once
 DATA_ADOPTED = "adopted"
 SUBENTRY_CLIENT = "client"
+# Clients not monitored, apart from the devices of the router
+SUBENTRY_OTHER_CLIENTS = "other_clients"
 
 # ---------------------------
 # <-- CONSTANTS BY MODULE

@@ -21,7 +21,13 @@ from homeassistant.helpers.device_registry import (
     format_mac,
 )
 
-from .const import CONF_MACS, DOMAIN, ENTRY_KEPT_SETTINGS, SUBENTRY_CLIENT
+from .const import (
+    CONF_MACS,
+    DOMAIN,
+    ENTRY_KEPT_SETTINGS,
+    SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
+)
 
 # Label of every band in the unique_id names
 BAND_LABELS: dict[ARWiFiBand, str] = {
@@ -208,6 +214,15 @@ def is_client_device(device: DeviceEntry) -> bool:
     return all(domain != DOMAIN for domain, *_ in device.identifiers)
 
 
+def is_monitored_subentry(
+    config_entry: ConfigEntry, subentry_id: str | None
+) -> bool:
+    """Check whether a subentry is one of a monitored client."""
+
+    subentry = config_entry.subentries.get(subentry_id or "")
+    return subentry is not None and subentry.subentry_type == SUBENTRY_CLIENT
+
+
 def get_device_macs(device: DeviceEntry) -> set[str]:
     """Get the MACs a device holds as connections."""
 
@@ -229,10 +244,31 @@ def get_monitored(config_entry: ConfigEntry) -> dict[str, str]:
     }
 
 
+def get_client_subentry(config_entry: ConfigEntry, key: Any) -> str | None:
+    """Get the subentry of a client MAC, its monitored one first."""
+
+    return get_monitored_subentry(config_entry, key) or get_other_subentry(
+        config_entry
+    )
+
+
 def get_monitored_subentry(config_entry: ConfigEntry, key: Any) -> str | None:
     """Get the subentry monitoring a client MAC, None when not monitored."""
 
     return get_monitored(config_entry).get(to_mac(key))
+
+
+def get_other_subentry(config_entry: ConfigEntry) -> str | None:
+    """Get the subentry of the clients not monitored."""
+
+    return next(
+        (
+            subentry_id
+            for subentry_id, subentry in config_entry.subentries.items()
+            if subentry.subentry_type == SUBENTRY_OTHER_CLIENTS
+        ),
+        None,
+    )
 
 
 def get_subentry_device(
