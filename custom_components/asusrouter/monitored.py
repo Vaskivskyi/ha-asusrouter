@@ -22,7 +22,7 @@ from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
     DeviceInfo,
 )
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.helpers.typing import Undefined
 
 from .clients import get_client_device_info, get_client_entries
 from .const import CONF_MACS, DATA_ADOPTED, SUBENTRY_CLIENT
@@ -235,7 +235,7 @@ class _Sync:
             device.id,
             new_connections=device.connections | connections,
             name=subentry.title,
-            manufacturer=UNDEFINED if vendor is None else vendor,
+            manufacturer=Undefined if vendor is None else vendor,
         )
 
 

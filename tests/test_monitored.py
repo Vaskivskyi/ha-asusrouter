@@ -22,7 +22,7 @@ from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.helpers.typing import Undefined
 import pytest
 
 from custom_components.asusrouter import monitored
@@ -286,7 +286,7 @@ def test_sync_takes_over_device(
         "client",
         new_connections={(CONNECTION_NETWORK_MAC, PHONE)},
         name="Phone",
-        manufacturer=UNDEFINED,
+        manufacturer=Undefined,
     )
     registries.device_registry.async_remove_device.assert_not_called()
 
@@ -335,7 +335,7 @@ def test_sync_gathers_macs(registries: _Registries) -> None:
             (CONNECTION_NETWORK_MAC, PHONE_5G),
         },
         name="Phone",
-        manufacturer=UNDEFINED,
+        manufacturer=Undefined,
     )
 
 
