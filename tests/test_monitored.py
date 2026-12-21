@@ -29,6 +29,7 @@ from custom_components.asusrouter import monitored
 from custom_components.asusrouter.const import (
     CONF_MACS,
     DATA_ADOPTED,
+    DOMAIN,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
 )
@@ -457,6 +458,64 @@ def test_sync_keeps_last_mac(registries: _Registries) -> None:
     for update in registries.device_registry.async_update_device.mock_calls:
         assert update.kwargs.get("new_connections") != set()
     registries.device_registry.async_get_or_create_from_info.assert_not_called()
+
+
+def test_sync_adds_other_subentry(registries: _Registries) -> None:
+    """Test that the subentry of the other clients is added once."""
+
+    hass = Mock()
+
+    async_sync_monitored(hass, _get_entry())
+
+    add = hass.config_entries.async_add_subentry
+    add.assert_called_once()
+    subentry = add.call_args.args[1]
+    assert subentry.subentry_type == SUBENTRY_OTHER_CLIENTS
+    assert subentry.unique_id == SUBENTRY_OTHER_CLIENTS
+    assert subentry.title == "Other clients"
+
+
+def test_sync_keeps_other_subentry(registries: _Registries) -> None:
+    """Test that an existing subentry of the other clients is kept."""
+
+    hass = Mock()
+
+    async_sync_monitored(hass, _get_entry(OTHERS))
+
+    hass.config_entries.async_add_subentry.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "registries",
+    [
+        (
+            [
+                _get_device("client", [LAPTOP]),
+                _get_device("router", [], identifiers={(DOMAIN, "router")}),
+                _get_device("moved", [PHONE_5G], "others"),
+            ],
+            {},
+            None,
+        )
+    ],
+    indirect=True,
+)
+def test_sync_collects_clients(registries: _Registries) -> None:
+    """Test that a client not monitored moves to the other clients."""
+
+    registries.er.async_entries_for_device.return_value = [TRACKER]
+
+    async_sync_monitored(Mock(), _get_entry(OTHERS))
+
+    registries.er.async_entries_for_device.assert_called_once_with(
+        registries.entity_registry, "client", include_disabled_entities=True
+    )
+    registries.entity_registry.async_update_entity.assert_called_once_with(
+        "device_tracker.phone", config_subentry_id="others"
+    )
+    registries.device_registry.async_update_device.assert_called_once_with(
+        "client", new_config_subentry_id="others"
+    )
 
 
 @pytest.mark.parametrize(
