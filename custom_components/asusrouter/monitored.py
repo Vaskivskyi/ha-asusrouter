@@ -29,7 +29,9 @@ from .const import CONF_MACS, DATA_ADOPTED, SUBENTRY_CLIENT
 from .helpers import (
     get_device_macs,
     get_monitored,
+    get_other_subentry,
     get_subentry_device,
+    is_monitored_subentry,
     to_identifier,
     to_mac,
 )
@@ -127,6 +129,7 @@ class _Sync:
         self._router_id = router_id
         self._clients = get_reported_clients(config_entry)
         self._entries = get_client_entries(hass, config_entry)
+        self._other_id = get_other_subentry(config_entry)
 
     def get_devices(self) -> list[dr.DeviceEntry]:
         """Get the current devices of the entry."""
@@ -153,26 +156,31 @@ class _Sync:
         for entry in self._entries.get(mac, []):
             self._entities.async_update_entity(entry.entity_id, **changes)
 
-    def release(self, device: dr.DeviceEntry, macs: set[str]) -> None:
+    def release(self, device: dr.DeviceEntry, macs: set[str]) -> bool:
         """Give the MACs leaving a monitored client their own devices back."""
 
-        self._devices.async_update_device(
-            device.id,
-            new_connections={
-                connection
-                for connection in device.connections
-                if connection[1] not in macs
-            },
-        )
+        remaining = {
+            connection
+            for connection in device.connections
+            if connection[1] not in macs
+        }
+        # A device needs a MAC, it waits for the new ones to join
+        if not remaining:
+            return False
+
+        self._devices.async_update_device(device.id, new_connections=remaining)
         for mac in macs:
             own = self._devices.async_get_or_create_from_info(
                 config_entry_id=self._config_entry.entry_id,
-                config_subentry_id=None,
+                config_subentry_id=self._other_id,
                 device_info=get_client_device_info(
                     self._router_id, mac, self._clients.get(mac)
                 ),
             )
-            self._move_entities(mac, config_subentry_id=None, device_id=own.id)
+            self._move_entities(
+                mac, config_subentry_id=self._other_id, device_id=own.id
+            )
+        return True
 
     def gather(self, subentry: ConfigSubentry) -> None:
         """Gather the MACs of a monitored client on its device."""
@@ -189,7 +197,9 @@ class _Sync:
                 free.append(mac)
                 continue
             # Another monitored client keeps it
-            if held.config_subentry_id is not None:
+            if is_monitored_subentry(
+                self._config_entry, held.config_subentry_id
+            ):
                 continue
             free.append(mac)
             # The entities move first, else moving or removing the device
@@ -249,16 +259,22 @@ def async_sync_monitored(
         if subentry.subentry_type == SUBENTRY_CLIENT
     }
     # Home Assistant removes the device of a deleted subentry itself
+    waiting: dict[str, set[str]] = {}
     for device in sync.get_devices():
         subentry = subentries.get(device.config_subentry_id or "")
         if subentry is None:
             continue
         leaving = get_device_macs(device) - set(subentry.data[CONF_MACS])
-        if leaving:
-            sync.release(device, leaving)
+        if leaving and not sync.release(device, leaving):
+            waiting[device.id] = leaving
 
     for subentry in subentries.values():
         sync.gather(subentry)
+
+    # Every MAC replaced, the old ones leave after the new ones joined
+    for device in sync.get_devices():
+        if device.id in waiting:
+            sync.release(device, waiting[device.id])
 
 
 @callback
