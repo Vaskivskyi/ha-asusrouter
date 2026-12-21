@@ -30,6 +30,7 @@ from custom_components.asusrouter.const import (
     CONF_MACS,
     DATA_ADOPTED,
     SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
 )
 from custom_components.asusrouter.monitored import (
     async_adopt_rules,
@@ -84,7 +85,10 @@ def _get_entry(
 
 
 def _get_device(
-    device_id: str, macs: list[str], subentry_id: str | None = None
+    device_id: str,
+    macs: list[str],
+    subentry_id: str | None = None,
+    identifiers: set[tuple[str, str]] | None = None,
 ) -> Mock:
     """Create a device holding client MACs."""
 
@@ -92,7 +96,17 @@ def _get_device(
         id=device_id,
         connections={(CONNECTION_NETWORK_MAC, mac) for mac in macs},
         config_subentry_id=subentry_id,
+        identifiers=identifiers or set(),
     )
+
+
+OTHERS = ConfigSubentry(
+    data=MappingProxyType({}),
+    subentry_id="others",
+    subentry_type=SUBENTRY_OTHER_CLIENTS,
+    title="Other clients",
+    unique_id=SUBENTRY_OTHER_CLIENTS,
+)
 
 
 def _get_registry_entry(entity_id: str) -> Mock:
@@ -225,17 +239,39 @@ SENSOR = _get_registry_entry("sensor.phone")
 
 
 @pytest.mark.parametrize(
-    "registries",
-    [([_get_device("client", [PHONE])], {PHONE: [TRACKER, SENSOR]}, None)],
-    indirect=True,
+    ("registries", "subentries"),
+    [
+        (
+            (
+                [_get_device("client", [PHONE])],
+                {PHONE: [TRACKER, SENSOR]},
+                None,
+            ),
+            (),
+        ),
+        (
+            (
+                [_get_device("client", [PHONE], "others")],
+                {PHONE: [TRACKER, SENSOR]},
+                None,
+            ),
+            (OTHERS,),
+        ),
+    ],
+    indirect=["registries"],
+    ids=["no_subentry", "other_clients"],
 )
-def test_sync_takes_over_device(registries: _Registries) -> None:
+def test_sync_takes_over_device(
+    registries: _Registries, subentries: tuple[ConfigSubentry, ...]
+) -> None:
     """Test that the first client device becomes the monitored one."""
 
     moved = Mock(id="client", connections=set())
     registries.device_registry.async_update_device.side_effect = [moved, None]
 
-    async_sync_monitored(Mock(), _get_entry(_get_subentry([PHONE])))
+    async_sync_monitored(
+        Mock(), _get_entry(_get_subentry([PHONE]), *subentries)
+    )
 
     # Moved as it is, a disabled tracker stays disabled
     registries.entity_registry.async_update_entity.assert_any_call(
@@ -421,6 +457,31 @@ def test_sync_keeps_last_mac(registries: _Registries) -> None:
     for update in registries.device_registry.async_update_device.mock_calls:
         assert update.kwargs.get("new_connections") != set()
     registries.device_registry.async_get_or_create_from_info.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "registries",
+    [
+        (
+            [LEAVING],
+            {PHONE_5G: [USER_TRACKER]},
+            LEAVING,
+        )
+    ],
+    indirect=True,
+)
+def test_sync_releases_to_others(registries: _Registries) -> None:
+    """Test that a leaving MAC moves back to the other clients."""
+
+    registries.er.async_entries_for_device.return_value = []
+
+    async_sync_monitored(Mock(), _get_entry(_get_subentry([PHONE]), OTHERS))
+
+    call = registries.device_registry.async_get_or_create_from_info.call_args
+    assert call.kwargs["config_subentry_id"] == "others"
+    registries.entity_registry.async_update_entity.assert_called_once_with(
+        "device_tracker.phone_5g", config_subentry_id="others", device_id="own"
+    )
 
 
 def _get_rules_coordinator(rules: list[Any], success: bool = True) -> Mock:
