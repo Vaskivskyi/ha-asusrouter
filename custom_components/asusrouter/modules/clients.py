@@ -94,6 +94,7 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         translation_key="rescan_clients",
         source=ARClientsSourceUniversal,
         unique_id_name="Rescan clients",
+        data_fn=get_filled,
         action_fn=lambda _: ARClientsRescanAction(),
         supported_fn=attrgetter("serves_itself"),
         entity_category=EntityCategory.CONFIG,

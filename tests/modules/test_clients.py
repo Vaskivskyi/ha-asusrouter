@@ -94,6 +94,7 @@ def test_rescan() -> None:
     assert RESCAN.press_fn is None
     assert RESCAN.entity_category is EntityCategory.CONFIG
     assert RESCAN.entity_registry_enabled_default is False
+    assert RESCAN.data_fn is get_filled
 
 
 @pytest.mark.parametrize(
