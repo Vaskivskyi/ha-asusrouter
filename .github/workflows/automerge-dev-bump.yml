@@ -1,0 +1,56 @@
+name: Automerge dev bump
+
+on:
+  workflow_run:
+    workflows: ["Detect dev bump"]
+    types: [completed]
+
+jobs:
+  automerge:
+    name: Automerge dev bump
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Create GitHub App token
+        id: app_token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.AR_APP_ID }}
+          private-key: ${{ secrets.AR_APP_KEY }}
+
+      - name: Download dev-bump metadata
+        uses: actions/download-artifact@v8
+        with:
+          name: dev-bump-meta
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ steps.app_token.outputs.token }}
+          path: .meta
+
+      # The required checks decide the merge, a later push stops it
+      - name: Enable or disable automerge
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          PR=$(cat .meta/pr-number)
+          DEV_ONLY=$(cat .meta/dev-only)
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::Bad PR number"; exit 1; }
+          STATE=$(gh pr view "$PR" --repo "$REPO" \
+            --json author,baseRefName,headRefOid,state \
+            --jq '"\(.author.login) \(.baseRefName) \(.headRefOid) \(.state)"')
+          if [ "$STATE" != "app/dependabot dev $HEAD_SHA OPEN" ]; then
+            echo "PR #$PR changed since the check: $STATE"
+            exit 0
+          fi
+          if [ "$DEV_ONLY" = "true" ]; then
+            gh pr merge "$PR" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA"
+          else
+            echo "PR #$PR is not a development bump, left for review"
+            gh pr merge "$PR" --repo "$REPO" --disable-auto || true
+          fi
