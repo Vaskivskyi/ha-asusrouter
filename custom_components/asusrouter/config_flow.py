@@ -322,8 +322,11 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
                 errors[BASE] = error
             else:
                 await self.async_set_unique_id(unique_id)
+                # A loaded entry reloads through its update listener, one
+                # still retrying reads the new host on its next try
                 self._abort_if_unique_id_configured(
-                    updates={CONF_HOST: configs[CONF_HOST]}
+                    updates={CONF_HOST: configs[CONF_HOST]},
+                    reload_on_update=False,
                 )
 
                 return self.async_create_entry(
@@ -342,6 +345,15 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
         # An older entry may have no unique ID yet, it gets one now
         if entry.unique_id:
             self._abort_if_unique_id_mismatch()
+
+    def _async_update_and_abort(
+        self, entry: ConfigEntry, **changes: Any
+    ) -> ConfigFlowResult:
+        """Update the entry, reloaded by its update listener when loaded."""
+
+        if entry.update_listeners:
+            return self.async_update_and_abort(entry, **changes)
+        return self.async_update_reload_and_abort(entry, **changes)
 
     async def async_step_reauth(
         self,
@@ -372,7 +384,7 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(unique_id)
                 self._abort_if_other_device(entry)
 
-                return self.async_update_reload_and_abort(
+                return self._async_update_and_abort(
                     entry, unique_id=unique_id, data_updates=user_input
                 )
 
@@ -404,7 +416,7 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(unique_id)
                 self._abort_if_other_device(entry)
 
-                return self.async_update_reload_and_abort(
+                return self._async_update_and_abort(
                     entry, unique_id=unique_id, data=user_input
                 )
 

@@ -256,6 +256,7 @@ class FlowMocks:
     abort_configured: Mock
     abort_mismatch: Mock
     reload_and_abort: Mock
+    update_and_abort: Mock
 
 
 @contextmanager
@@ -277,6 +278,9 @@ def _patch_flow() -> Iterator[FlowMocks]:
         patch.object(
             ARFlowHandler, "async_update_reload_and_abort"
         ) as reload_and_abort,
+        patch.object(
+            ARFlowHandler, "async_update_and_abort"
+        ) as update_and_abort,
     ):
         yield FlowMocks(
             form,
@@ -285,6 +289,7 @@ def _patch_flow() -> Iterator[FlowMocks]:
             abort_configured,
             abort_mismatch,
             reload_and_abort,
+            update_and_abort,
         )
 
 
@@ -374,7 +379,9 @@ async def test_flow_step_credentials_success(
         await handler.async_step_credentials(CREDENTIALS_DATA)
 
     mocks.unique_id.assert_awaited_once_with(SERIAL)
-    mocks.abort_configured.assert_called_once_with(updates={CONF_HOST: HOST})
+    mocks.abort_configured.assert_called_once_with(
+        updates={CONF_HOST: HOST}, reload_on_update=False
+    )
     mocks.entry.assert_called_once_with(title=HOST, data=ENTRY_DATA)
 
 
@@ -394,7 +401,7 @@ def mock_reauth_flow(
     """Create a config flow reauthenticating a known entry."""
 
     handler, mocks = flow
-    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL)
+    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL, update_listeners=[])
 
     with patch.object(
         ARFlowHandler, "_get_reauth_entry", Mock(return_value=entry)
@@ -480,6 +487,24 @@ async def test_flow_step_reauth_confirm_success(
     )
 
 
+async def test_flow_step_reauth_confirm_loaded(
+    reauth_flow: tuple[ARFlowHandler, FlowMocks, Mock],
+) -> None:
+    """Test that a loaded entry is reloaded by its update listener."""
+
+    handler, mocks, entry = reauth_flow
+    entry.update_listeners = [Mock()]
+    user_input = {CONF_USERNAME: "user", CONF_PASSWORD: "new"}
+
+    with _patch_check():
+        await handler.async_step_reauth_confirm(user_input)
+
+    mocks.update_and_abort.assert_called_once_with(
+        entry, unique_id=SERIAL, data_updates=user_input
+    )
+    mocks.reload_and_abort.assert_not_called()
+
+
 # ---------------------------
 # <-- REAUTH
 # ---------------------------
@@ -496,7 +521,7 @@ def mock_reconfigure_flow(
     """Create a config flow reconfiguring a known entry."""
 
     handler, mocks = flow
-    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL)
+    entry = Mock(data=ENTRY_DATA.copy(), unique_id=SERIAL, update_listeners=[])
 
     with patch.object(
         ARFlowHandler, "_get_reconfigure_entry", Mock(return_value=entry)
@@ -560,6 +585,23 @@ async def test_flow_step_reconfigure_success(
     mocks.reload_and_abort.assert_called_once_with(
         entry, unique_id=SERIAL, data=user_input
     )
+
+
+async def test_flow_step_reconfigure_loaded(
+    reconfigure_flow: tuple[ARFlowHandler, FlowMocks, Mock],
+) -> None:
+    """Test that a loaded entry is reloaded by its update listener."""
+
+    handler, mocks, entry = reconfigure_flow
+    entry.update_listeners = [Mock()]
+
+    with _patch_check():
+        await handler.async_step_reconfigure(ENTRY_DATA)
+
+    mocks.update_and_abort.assert_called_once_with(
+        entry, unique_id=SERIAL, data=ENTRY_DATA
+    )
+    mocks.reload_and_abort.assert_not_called()
 
 
 # ---------------------------

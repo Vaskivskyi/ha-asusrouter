@@ -37,6 +37,7 @@ from custom_components.asusrouter import (
 )
 from custom_components.asusrouter.const import DOMAIN, ENTRY_VERSION
 from custom_components.asusrouter.coordinator import ARTopologyCoordinator
+from custom_components.asusrouter.helpers import get_settings
 from custom_components.asusrouter.modules import (
     DESCRIPTIONS,
     aimesh,
@@ -229,6 +230,7 @@ async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
         coordinators=COORDINATORS,
         topology=bridge.identity.aimesh,
         interfaces=INTERFACES,
+        settings=get_settings(entry),
     )
     hass.config_entries.async_forward_entry_setups.assert_awaited_once_with(
         entry, PLATFORMS
@@ -433,6 +435,7 @@ async def test_setup_entry_syncs_monitored(sync_monitored: Mock) -> None:
 
     clients = Mock()
     entry.runtime_data.coordinators = {ARClientsSourceUniversal: clients}
+    entry.runtime_data.settings = get_settings(entry)
     await listener(hass, entry)
 
     assert sync_monitored.call_args_list == [call(hass, entry)] * 2
@@ -441,6 +444,22 @@ async def test_setup_entry_syncs_monitored(sync_monitored: Mock) -> None:
 
     entry.runtime_data.coordinators = {}
     await listener(hass, entry)
+
+
+async def test_setup_entry_reloads_on_new_settings(
+    sync_monitored: Mock,
+) -> None:
+    """Test that new connection settings reload the entry."""
+
+    hass, entry, _ = await _async_setup()
+    listener = entry.add_update_listener.call_args.args[0]
+    entry.runtime_data.settings = {**get_settings(entry), CONF_HOST: "old"}
+
+    await listener(hass, entry)
+
+    hass.config_entries.async_schedule_reload.assert_called_once_with(ENTRY_ID)
+    # The monitored clients follow after the reload
+    sync_monitored.assert_called_once_with(hass, entry)
 
 
 async def test_setup_entry_adopts_rules(
