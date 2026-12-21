@@ -25,12 +25,18 @@ from homeassistant.helpers.device_registry import (
 from homeassistant.helpers.typing import Undefined
 
 from .clients import get_client_device_info, get_client_entries
-from .const import CONF_MACS, DATA_ADOPTED, SUBENTRY_CLIENT
+from .const import (
+    CONF_MACS,
+    DATA_ADOPTED,
+    SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
+)
 from .helpers import (
     get_device_macs,
     get_monitored,
     get_other_subentry,
     get_subentry_device,
+    is_client_device,
     is_monitored_subentry,
     to_identifier,
     to_mac,
@@ -182,6 +188,27 @@ class _Sync:
             )
         return True
 
+    def collect(self) -> None:
+        """Move the clients not monitored to their subentry."""
+
+        if self._other_id is None:
+            return
+        for device in self.get_devices():
+            if device.config_subentry_id is not None or not is_client_device(
+                device
+            ):
+                continue
+            # The entities move first, else moving the device removes them
+            for entry in er.async_entries_for_device(
+                self._entities, device.id, include_disabled_entities=True
+            ):
+                self._entities.async_update_entity(
+                    entry.entity_id, config_subentry_id=self._other_id
+                )
+            self._devices.async_update_device(
+                device.id, new_config_subentry_id=self._other_id
+            )
+
     def gather(self, subentry: ConfigSubentry) -> None:
         """Gather the MACs of a monitored client on its device."""
 
@@ -252,6 +279,7 @@ def async_sync_monitored(
         hass, to_identifier(mac), config_entry_id=config_entry.entry_id
     )
 
+    _async_add_other_subentry(hass, config_entry)
     sync = _Sync(hass, config_entry, router_id)
     subentries = {
         subentry_id: subentry
@@ -275,6 +303,26 @@ def async_sync_monitored(
     for device in sync.get_devices():
         if device.id in waiting:
             sync.release(device, waiting[device.id])
+    sync.collect()
+
+
+@callback
+def _async_add_other_subentry(
+    hass: HomeAssistant, config_entry: ARConfigEntry
+) -> None:
+    """Add the subentry of the clients not monitored, once."""
+
+    if get_other_subentry(config_entry) is not None:
+        return
+    hass.config_entries.async_add_subentry(
+        config_entry,
+        ConfigSubentry(
+            data=MappingProxyType({}),
+            subentry_type=SUBENTRY_OTHER_CLIENTS,
+            title="Other clients",
+            unique_id=SUBENTRY_OTHER_CLIENTS,
+        ),
+    )
 
 
 @callback
