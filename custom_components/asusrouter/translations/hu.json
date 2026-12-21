@@ -660,8 +660,14 @@
           "error": "Hiba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Cím"
+          },
           "connected_since": {
             "name": "Csatlakozás időpontja"
+          },
+          "remote_address": {
+            "name": "Távoli cím"
           },
           "state_reason": {
             "name": "Állapot oka"
@@ -876,6 +882,9 @@
           "error": "Hiba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Cím"
+          },
           "state_reason": {
             "name": "Állapot oka"
           }

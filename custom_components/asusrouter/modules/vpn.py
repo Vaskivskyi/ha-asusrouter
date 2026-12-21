@@ -19,6 +19,7 @@ from asusrouter.modules.vpn import (
     ARVpnState,
 )
 from asusrouter.tools.identifiers import MacAddress, Username
+from asusrouter.tools.security import ARSensitive
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -49,10 +50,15 @@ _STATE_OPTIONS = to_options(ARVpnState)
 # Attributes of the state of a client or server by protocol
 _CLIENT_ATTRIBUTES: dict[ARVpnProtocol, tuple[ARVpnClientField, ...]] = {
     ARVpnProtocol.OPENVPN: (
+        ARVpnClientField.ADDRESS,
         ARVpnClientField.CONNECTED_SINCE,
+        ARVpnClientField.REMOTE_ADDRESS,
         ARVpnClientField.STATE_REASON,
     ),
-    ARVpnProtocol.WIREGUARD: (ARVpnClientField.STATE_REASON,),
+    ARVpnProtocol.WIREGUARD: (
+        ARVpnClientField.ADDRESS,
+        ARVpnClientField.STATE_REASON,
+    ),
 }
 # A WireGuard server reports only the state of its peers
 _SERVER_ATTRIBUTES: dict[ARVpnProtocol, tuple[ARVpnServerField, ...]] = {
@@ -78,7 +84,12 @@ def _get_attributes(
 def _to_attribute(value: Any) -> Any:
     """Convert a value to an attribute, an enum to its option."""
 
-    return to_option(value, type(value)) if isinstance(value, Enum) else value
+    if isinstance(value, Enum):
+        return to_option(value, type(value))
+    # An address is shown as text
+    if isinstance(value, ARSensitive):
+        return to_str(value)
+    return value
 
 
 def _get_profiles(data: Any, protocol: ARVpnProtocol) -> dict[Any, Any]:

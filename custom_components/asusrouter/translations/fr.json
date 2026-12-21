@@ -660,8 +660,14 @@
           "error": "Erreur"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "connected_since": {
             "name": "Connecté depuis"
+          },
+          "remote_address": {
+            "name": "Adresse distante"
           },
           "state_reason": {
             "name": "Raison de l'état"
@@ -876,6 +882,9 @@
           "error": "Erreur"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "state_reason": {
             "name": "Raison de l'état"
           }

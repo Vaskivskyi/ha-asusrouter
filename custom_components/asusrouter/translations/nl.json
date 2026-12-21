@@ -660,8 +660,14 @@
           "error": "Fout"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adres"
+          },
           "connected_since": {
             "name": "Verbonden sinds"
+          },
+          "remote_address": {
+            "name": "Extern adres"
           },
           "state_reason": {
             "name": "Reden van status"
@@ -876,6 +882,9 @@
           "error": "Fout"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adres"
+          },
           "state_reason": {
             "name": "Reden van status"
           }

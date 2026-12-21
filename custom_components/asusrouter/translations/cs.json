@@ -660,8 +660,14 @@
           "error": "Chyba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresa"
+          },
           "connected_since": {
             "name": "Připojeno od"
+          },
+          "remote_address": {
+            "name": "Vzdálená adresa"
           },
           "state_reason": {
             "name": "Důvod stavu"
@@ -876,6 +882,9 @@
           "error": "Chyba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresa"
+          },
           "state_reason": {
             "name": "Důvod stavu"
           }
