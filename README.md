@@ -14,7 +14,7 @@
 
 </div>
 
-[![Buy Me A Coffee](https://asusrouter.vaskivskyi.com/BuyMeACoffee-badge.png)](https://www.buymeacoffee.com/vaskivskyi) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | [📖 Documentation](https://asusrouter.vaskivskyi.com/integration/) | [⭐️ Star AsusRouter](https://github.com/Vaskivskyi/ha-asusrouter) | [⭐️ AsusRouter library](https://github.com/Vaskivskyi/asusrouter)
+[☕ Buy Me A Coffee](https://www.buymeacoffee.com/vaskivskyi) | [📖 Docs](https://asusrouter.vaskivskyi.com/integration/) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | ⭐️ Star: [Library](https://github.com/Vaskivskyi/asusrouter) & [Integration](https://github.com/Vaskivskyi/ha-asusrouter)
 
 ## AsusRouter
 
