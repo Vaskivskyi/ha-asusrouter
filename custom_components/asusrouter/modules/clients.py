@@ -45,6 +45,15 @@ def _get_ip(client: ARClient) -> str | None:
     return None if connection is None else to_str(connection.ip)
 
 
+def _get_tracker_attributes(client: ARClient) -> dict[str, Any]:
+    """Get the attributes of the tracker of a client."""
+
+    connection = client.connection
+    node = None if connection is None else connection.node
+    # Named as other trackers name the access point of a client
+    return {"ap_mac": None if node is None else to_mac(node)}
+
+
 def _get_event_attributes(client: ARClient) -> dict[str, Any]:
     """Get the attributes of an event of a client."""
 
@@ -222,6 +231,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,
         hostname_fn=lambda client: client.name,
+        attributes_fn=_get_tracker_attributes,
         supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
     ),

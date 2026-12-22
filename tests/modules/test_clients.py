@@ -227,7 +227,9 @@ def test_tracker() -> None:
         mac=CLIENT_MAC,
         online=True,
         name="Phone",
-        connection=ARClientConnection(ip=IpAddress.from_value("192.0.2.10")),
+        connection=ARClientConnection(
+            ip=IpAddress.from_value("192.0.2.10"), node=NODE_MAC
+        ),
     )
     data = {CLIENT_MAC: client}
 
@@ -249,12 +251,16 @@ def test_tracker() -> None:
     assert TRACKER.value_fn(client) is True
     assert TRACKER.ip_fn(client) == "192.0.2.10"
     assert TRACKER.hostname_fn(client) == "Phone"
+    assert TRACKER.attributes_fn is not None
+    assert TRACKER.attributes_fn(client) == {"ap_mac": "aa:bb:cc:dd:ee:02"}
 
 
 def test_tracker_offline() -> None:
     """Test that an offline client has no IP address."""
 
     assert TRACKER.ip_fn(ARClient(mac=CLIENT_MAC)) is None
+    assert TRACKER.attributes_fn is not None
+    assert TRACKER.attributes_fn(ARClient(mac=CLIENT_MAC)) == {"ap_mac": None}
 
 
 @pytest.mark.parametrize(
