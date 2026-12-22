@@ -1,0 +1,34 @@
+name: Notify docs of a release
+
+permissions:
+  contents: read
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: notify-docs-release
+  cancel-in-progress: true
+
+jobs:
+  notify-docs:
+    name: Notify docs-asusrouter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create GitHub App token
+        id: app_token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ secrets.AR_APP_ID }}
+          private-key: ${{ secrets.AR_APP_KEY }}
+          repositories: docs-asusrouter
+
+      # Updates the compatibility page
+      - name: Notify docs-asusrouter
+        uses: peter-evans/repository-dispatch@v4.0.1
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          repository: Vaskivskyi/docs-asusrouter
+          event-type: ar_integration_release
