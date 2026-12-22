@@ -111,13 +111,10 @@ def async_clean_up_clients(
 
         for entry in entries:
             entity_registry.async_remove(entry.entity_id)
-        # A device shared with another integration stays for it
-        if device := device_registry.async_get_device(
-            connections={(CONNECTION_NETWORK_MAC, client_mac)}
+        if device := device_registry.async_get_device_by_connection(
+            (CONNECTION_NETWORK_MAC, client_mac), config_entry.entry_id
         ):
-            device_registry.async_update_device(
-                device.id, remove_config_entry_id=config_entry.entry_id
-            )
+            device_registry.async_remove_device(device.id)
 
 
 def can_remove_client(

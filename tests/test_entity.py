@@ -93,9 +93,9 @@ def test_init() -> None:
     entity = _get_entity()
 
     assert entity.unique_id == "aa:bb:cc:dd:ee:01_test_name"
-    assert entity.device_info == {
-        "identifiers": {(DOMAIN, "aa:bb:cc:dd:ee:01")}
-    }
+    assert entity.device_info == DeviceInfo(
+        identifiers={(DOMAIN, "aa:bb:cc:dd:ee:01")}
+    )
     assert entity.has_entity_name is True
 
 
