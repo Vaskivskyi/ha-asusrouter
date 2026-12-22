@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
 from asusrouter.modules.firmware import ARFirmware
@@ -75,7 +75,7 @@ def _get_coordinator(*macs: MacAddress) -> Mock:
 
 
 def test_register_devices(registry: Mock) -> None:
-    """Test that the device and the nodes no other entry owns are created."""
+    """Test that the device and a device of each node are created."""
 
     hass = Mock()
     entry = _get_entry()
@@ -94,7 +94,10 @@ def test_register_devices(registry: Mock) -> None:
     devices.async_get_or_create_from_info.assert_any_call(
         config_entry_id=ENTRY_ID, device_info=DEVICE_INFO
     )
-    bridge.get_node_device_info.assert_called_once_with(nodes[0], device.id)
+    # A node with its own entry still gets a device of this entry
+    assert bridge.get_node_device_info.call_args_list == [
+        call(node, device.id) for node in nodes
+    ]
     devices.async_get_or_create_from_info.assert_called_with(
         config_entry_id=ENTRY_ID, device_info=NODE_DEVICE_INFO
     )
