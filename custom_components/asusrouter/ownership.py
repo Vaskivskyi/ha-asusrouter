@@ -9,7 +9,7 @@ from asusrouter.modules.aimesh import ARAiMeshNode
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.typing import UNDEFINED
 
@@ -108,36 +108,15 @@ async def async_take_over(
     config_entry: ARConfigEntry,
     device: dr.DeviceEntry,
 ) -> None:
-    """Take over the entities other entries created for this device."""
+    """Stop the routers of this device from serving it as their node."""
 
-    device_registry = dr.async_get(hass)
-    entity_registry = er.async_get(hass)
-    previous: set[str] = set()
-
-    for other in device_registry.async_get_devices(
-        identifiers=device.identifiers
-    ):
-        # Only a node device another entry created through its router
-        if other.via_device_id is None or not _is_foreign(
-            hass, other, config_entry
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        # The entities move to this entry once it adds them
+        if entry.entry_id != config_entry.entry_id and any(
+            to_identifier(mac) in device.identifiers
+            for mac in entry.runtime_data.nodes
         ):
-            continue
-
-        # Moving keeps the entity ids and their history
-        for entity in er.async_entries_for_device(
-            entity_registry, other.id, include_disabled_entities=True
-        ):
-            entity_registry.async_update_entity(
-                entity.entity_id,
-                config_entry_id=config_entry.entry_id,
-                device_id=device.id,
-            )
-        device_registry.async_remove_device(other.id)
-        previous.add(other.config_entry_id)
-
-    # The previous owners drop their entities before ours are added
-    for entry_id in previous:
-        await hass.config_entries.async_reload(entry_id)
+            await hass.config_entries.async_reload(entry.entry_id)
 
 
 def async_hand_back(hass: HomeAssistant, config_entry: ARConfigEntry) -> None:

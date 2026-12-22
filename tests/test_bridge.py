@@ -293,6 +293,8 @@ def test_device_info_without_identity() -> None:
         name=DEFAULT_IDENTITY_NAME,
         serial_number=None,
         sw_version=None,
+        # Never behind another device
+        via_device_id=None,
     )
 
 
@@ -310,6 +312,7 @@ def test_device_info() -> None:
         name="MODEL_ORIGINAL",
         serial_number=SERIAL,
         sw_version=FIRMWARE_STRING,
+        via_device_id=None,
     )
 
 

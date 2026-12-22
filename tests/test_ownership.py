@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import AsyncMock, Mock, call, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.tools.identifiers import MacAddress
@@ -72,14 +72,11 @@ def _get_device(
 
 
 @pytest.fixture
-def registries() -> Iterator[tuple[Mock, Mock]]:
-    """Mock the device and entity registry modules."""
+def registry() -> Iterator[Mock]:
+    """Mock the device registry module."""
 
-    with (
-        patch.object(ownership, "dr") as dr,
-        patch.object(ownership, "er") as er,
-    ):
-        yield dr, er
+    with patch.object(ownership, "dr") as dr:
+        yield dr
 
 
 @pytest.mark.parametrize(
@@ -112,13 +109,13 @@ def test_is_foreign(config_entry_id: str, expected: bool) -> None:
     ],
 )
 def test_get_owned_devices(
-    registries: tuple[Mock, Mock],
+    registry: Mock,
     devices: list[Mock],
     expected: dict[MacAddress, str],
 ) -> None:
     """Test that a node added as its own entry is owned by it."""
 
-    dr, _ = registries
+    dr = registry
     dr.async_get.return_value.async_get_devices.side_effect = (
         lambda identifiers: devices if NODE_IDENTIFIER in identifiers else []
     )
@@ -176,7 +173,7 @@ def _get_bridge(own: Any, mode: AROperationMode) -> Mock:
     ],
 )
 def test_get_device_info_mesh_node(
-    registries: tuple[Mock, Mock],
+    registry: Mock,
     own: str | None,
     found: str | None,
     expected: str | None,
@@ -205,7 +202,7 @@ def test_get_device_info_mesh_node(
     ],
 )
 def test_get_device_info_keeps_name(
-    registries: tuple[Mock, Mock],
+    registry: Mock,
     own: str | None,
     mode: AROperationMode,
     devices: list[Mock],
@@ -213,7 +210,7 @@ def test_get_device_info_keeps_name(
 ) -> None:
     """Test that only a node without any AiMesh data keeps its name."""
 
-    dr, _ = registries
+    dr = registry
     dr.async_get.return_value.async_get_devices.return_value = devices
     bridge = _get_bridge(own, mode)
 
@@ -225,57 +222,33 @@ def test_get_device_info_keeps_name(
     assert device_info.identifiers == {NODE_IDENTIFIER}
 
 
-async def test_take_over(registries: tuple[Mock, Mock]) -> None:
-    """Test that node entities move to the entry of the node itself."""
+async def test_take_over() -> None:
+    """Test that only the routers serving the node as theirs reload."""
 
-    dr, er = registries
     hass = _get_hass()
-    device = _get_device(ENTRY_ID, device_id="own")
-    node_device = _get_device(via_device_id="router", device_id="node")
-    dr.async_get.return_value.async_get_devices.return_value = [
-        device,
-        node_device,
-        # Not created through a router
-        _get_device(device_id="direct"),
-        _get_device(FOREIGN_ENTRY_ID, "router", "foreign"),
-    ]
-    er.async_entries_for_device.return_value = [
-        Mock(entity_id="sensor.cpu"),
-        Mock(entity_id="sensor.ram"),
+    entry = _get_entry()
+    router = _get_entry(OTHER_ENTRY_ID)
+    router.runtime_data.nodes = [OTHER_NODE_MAC, NODE_MAC]
+    # Set up after the node entry, so it serves the node no more
+    owning_router = _get_entry("owning_router", [NODE_MAC])
+    owning_router.runtime_data.nodes = []
+    entry.runtime_data.nodes = [NODE_MAC]
+    hass.config_entries.async_loaded_entries.return_value = [
+        entry,
+        router,
+        owning_router,
     ]
 
-    await async_take_over(hass, _get_entry(), device)
+    await async_take_over(hass, entry, _get_device(ENTRY_ID))
 
-    er.async_entries_for_device.assert_called_once_with(
-        er.async_get.return_value, "node", include_disabled_entities=True
-    )
-    assert er.async_get.return_value.async_update_entity.call_args_list == [
-        call(entity_id, config_entry_id=ENTRY_ID, device_id="own")
-        for entity_id in ("sensor.cpu", "sensor.ram")
-    ]
-    dr.async_get.return_value.async_remove_device.assert_called_once_with(
-        "node"
-    )
+    hass.config_entries.async_loaded_entries.assert_called_once_with(DOMAIN)
     hass.config_entries.async_reload.assert_awaited_once_with(OTHER_ENTRY_ID)
 
 
-async def test_take_over_nothing(registries: tuple[Mock, Mock]) -> None:
-    """Test that no entry is reloaded when nothing was taken over."""
-
-    dr, _ = registries
-    hass = _get_hass()
-    device = _get_device(ENTRY_ID)
-    dr.async_get.return_value.async_get_devices.return_value = [device]
-
-    await async_take_over(hass, _get_entry(), device)
-
-    hass.config_entries.async_reload.assert_not_awaited()
-
-
-def test_hand_back(registries: tuple[Mock, Mock]) -> None:
+def test_hand_back(registry: Mock) -> None:
     """Test that the routers serving the removed node reload."""
 
-    dr, _ = registries
+    dr = registry
     hass = _get_hass()
     entry = _get_entry()
     router = _get_entry(OTHER_ENTRY_ID, [OTHER_NODE_MAC, NODE_MAC])

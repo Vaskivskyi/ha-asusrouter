@@ -38,7 +38,7 @@ The full documentation is on the [AsusRouter website](https://asusrouter.vaskivs
 Firmware `5.x.x` of some DSL models is **not supported**: it is not ASUSWRT. Tested devices and their firmware are listed on the [Devices](https://asusrouter.vaskivskyi.com/devices/) page
 
 > [!NOTE]
-> The integration can have issues when it runs at the same time as the Home Assistant core ASUSWRT integration: both use the `asusrouter` library, and they may need different versions of it. Please check the release notes of the version you use: each release mentions its limitations
+> The integration can have issues when it runs at the same time as the Home Assistant core ASUSWRT integration: both use the `asusrouter` library, and they may need different versions of it. Check [Integration compatibility](https://asusrouter.vaskivskyi.com/compatibility/integration/) for the versions that work together
 
 > [!WARNING]
 > Version `388.10` of ASUSWRT-Merlin is not supported: its web server crashes. Use `388.10_2` or newer, or `388.9_2` or older

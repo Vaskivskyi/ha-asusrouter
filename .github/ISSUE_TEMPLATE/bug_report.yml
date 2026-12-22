@@ -34,6 +34,19 @@ body:
     attributes:
       label: Home Assistant version
       placeholder: "2026.12.2"
+  - type: dropdown
+    id: core_asuswrt
+    validations:
+      required: true
+    attributes:
+      label: Core ASUSWRT integration
+      description: >
+        Is the core ASUSWRT integration set up in the same Home Assistant? Both use the `asusrouter` library,
+        check [Integration compatibility](https://asusrouter.vaskivskyi.com/compatibility/integration/) first
+      options:
+        - "No"
+        - "Yes"
+      default: 0
   - type: input
     id: device_model
     validations:

@@ -353,16 +353,16 @@ wheels = [
 
 [[package]]
 name = "asusrouter"
-version = "2.0.1"
+version = "2.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "urllib3" },
     { name = "xmltodict" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/be/d7ad39ccf9d6f3062bd530ccd53f4499ec225bc661c8c826c993f7dacd5d/asusrouter-2.0.1.tar.gz", hash = "sha256:db7091897b2bfc7e9462bf0ec05b1d6b0af6179a2b864fc9b08efdb74b1b047d", size = 259732, upload-time = "2026-12-21T19:44:52.333Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/57/4e086b76e0222167addf2cdcd91f3f93eb2c6bb87213ced5f5dce25a0523/asusrouter-2.0.2.tar.gz", hash = "sha256:9fd444d19d8d0a0f1563ceadc073d503e25aa6a668cde0896d0785209ce50045", size = 259956, upload-time = "2026-12-22T19:28:07.916Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/81/0ced87ce581f126e8a7c124ea150dca666aa2c70f2a3042817d57931916e/asusrouter-2.0.1-py3-none-any.whl", hash = "sha256:e1581273e03ef70836264d77824a3efa18c8e90c7fbb84005292e16f6679c8d7", size = 375040, upload-time = "2026-12-21T19:44:50.671Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/09/23e519426e301b9756c7273180d38239b674276f71bfc33330be6ffd83cd/asusrouter-2.0.2-py3-none-any.whl", hash = "sha256:07c2f4c857ddc4895bc0ab47da40690a2a391483fb6f8b069a2f483dfde995fa", size = 375171, upload-time = "2026-12-22T19:28:06.57Z" },
 ]
 
 [[package]]
@@ -985,7 +985,7 @@ wheels = [
 
 [[package]]
 name = "ha-asusrouter"
-version = "1.0.1"
+version = "1.0.2"
 source = { virtual = "." }
 dependencies = [
     { name = "asusrouter" },
@@ -1007,7 +1007,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "asusrouter", specifier = "==2.0.1" },
+    { name = "asusrouter", specifier = "==2.0.2" },
     { name = "homeassistant", specifier = "==2026.12.2" },
 ]
 
