@@ -221,6 +221,8 @@ class ARBridge:
             name=self._get_name(model, mesh_node.alias if mesh_node else None),
             serial_number=to_serial(identity.serial),
             sw_version=to_version(identity.firmware),
+            # Clears the router link a split device copied
+            via_device_id=None,
         )
 
     @staticmethod

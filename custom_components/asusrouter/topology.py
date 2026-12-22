@@ -44,7 +44,7 @@ def async_register_devices(
             registry.async_update_device(
                 owned_device.id, model=model, name=name
             )
-            continue
+        # Each entry links its entities to a device of its own
         registry.async_get_or_create_from_info(
             config_entry_id=config_entry.entry_id,
             device_info=bridge.get_node_device_info(node, device.id),
