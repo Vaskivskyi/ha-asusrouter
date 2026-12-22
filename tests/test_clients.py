@@ -128,20 +128,19 @@ def test_clean_up_clients(
         _get_registry_entry(f"{ROUTER}_{FORGOTTEN}"),
         _get_registry_entry(f"{ROUTER}_firmware_update"),
     ]
-    device_registry.async_get_device.return_value = Mock(id="device")
+    device_registry.async_get_device_by_connection.return_value = Mock(
+        id="device"
+    )
 
     async_clean_up_clients(Mock(), _get_entry())
 
     entity_registry.async_remove.assert_called_once_with(
         f"entity.{ROUTER}_{FORGOTTEN}"
     )
-    device_registry.async_get_device.assert_called_once_with(
-        connections={(CONNECTION_NETWORK_MAC, FORGOTTEN)}
+    device_registry.async_get_device_by_connection.assert_called_once_with(
+        (CONNECTION_NETWORK_MAC, FORGOTTEN), ENTRY_ID
     )
-    # A device shared with another integration stays for it
-    device_registry.async_update_device.assert_called_once_with(
-        "device", remove_config_entry_id=ENTRY_ID
-    )
+    device_registry.async_remove_device.assert_called_once_with("device")
 
 
 def test_clean_up_clients_without_device(
@@ -153,12 +152,12 @@ def test_clean_up_clients_without_device(
     er.async_entries_for_config_entry.return_value = [
         _get_registry_entry(f"{ROUTER}_{FORGOTTEN}")
     ]
-    device_registry.async_get_device.return_value = None
+    device_registry.async_get_device_by_connection.return_value = None
 
     async_clean_up_clients(Mock(), _get_entry())
 
     entity_registry.async_remove.assert_called_once()
-    device_registry.async_update_device.assert_not_called()
+    device_registry.async_remove_device.assert_not_called()
 
 
 def test_clean_up_clients_without_mac(

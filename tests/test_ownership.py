@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from asusrouter.modules.common.device import AROperationMode
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.typing import Undefined
 import pytest
 
 from custom_components.asusrouter import ownership
@@ -217,8 +218,8 @@ def test_get_device_info_keeps_name(
     with patch.object(ownership, "_find_mesh_node", Mock(return_value=None)):
         device_info = get_device_info(_get_hass(), _get_entry(), bridge)
 
-    assert ("name" in device_info) is not keeps
-    assert ("model" in device_info) is not keeps
+    assert (device_info.name is Undefined) is keeps
+    assert (device_info.model is Undefined) is keeps
     assert device_info.identifiers == {NODE_IDENTIFIER}
 
 
