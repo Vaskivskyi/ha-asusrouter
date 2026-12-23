@@ -21,8 +21,8 @@ from asusrouter.modules.vpn import (
 from asusrouter.tools.identifiers import MacAddress, Username
 from asusrouter.tools.security import ARSensitive
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfInformation
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
 from ..const import DOMAIN
@@ -323,7 +323,27 @@ def _get_peer_address_sensor(protocol: ARVpnProtocol) -> ARSensorDescription:
     )
 
 
-# A WireGuard server reports no remote address of its peers
+def _get_peer_traffic_sensor(
+    name: str, field: ARVpnPeerField
+) -> ARSensorDescription:
+    """Get the description of a traffic sensor of the WireGuard peers."""
+
+    return ARSensorDescription(
+        key=f"wireguard_peer_{name}",
+        translation_key=f"wireguard_peer_{name}",
+        unique_id_fn=lambda key: (
+            f"WireGuard Server Peer {_get_peer_key(key)} {name.capitalize()}"
+        ),
+        value_fn=lambda peer: peer.get(field),
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=2,
+        **_get_peer_args(ARVpnProtocol.WIREGUARD),
+    )
+
+
 _OPENVPN_PEER_REMOTE = ARSensorDescription(
     key="openvpn_peer_remote_address",
     translation_key="openvpn_peer_remote_address",
@@ -334,6 +354,21 @@ _OPENVPN_PEER_REMOTE = ARSensorDescription(
     entity_category=EntityCategory.DIAGNOSTIC,
     **_get_peer_args(ARVpnProtocol.OPENVPN),
 )
+_WIREGUARD_PEER_HANDSHAKE = ARSensorDescription(
+    key="wireguard_peer_latest_handshake",
+    translation_key="wireguard_peer_latest_handshake",
+    unique_id_fn=lambda key: (
+        f"WireGuard Server Peer {_get_peer_key(key)} Latest handshake"
+    ),
+    value_fn=lambda peer: peer.get(ARVpnPeerField.LATEST_HANDSHAKE),
+    device_class=SensorDeviceClass.TIMESTAMP,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    **_get_peer_args(ARVpnProtocol.WIREGUARD),
+)
+_WIREGUARD_PEER_TRAFFIC: tuple[ARSensorDescription, ...] = (
+    _get_peer_traffic_sensor("download", ARVpnPeerField.DOWNLOAD),
+    _get_peer_traffic_sensor("upload", ARVpnPeerField.UPLOAD),
+)
 
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = tuple(
     _get_peer_connected(protocol) for protocol in _LABELS
@@ -343,6 +378,8 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *(_get_server_state(protocol) for protocol in _SERVER_ATTRIBUTES),
     *(_get_peer_address_sensor(protocol) for protocol in _LABELS),
     _OPENVPN_PEER_REMOTE,
+    _WIREGUARD_PEER_HANDSHAKE,
+    *_WIREGUARD_PEER_TRAFFIC,
 )
 SWITCHES: tuple[ARSwitchDescription, ...] = (
     *(_get_client_switch(protocol) for protocol in _LABELS),
