@@ -620,3 +620,36 @@ def test_client_device() -> None:
 
     for key in ("openvpn_client", "wireguard_client_state"):
         assert DESCRIPTIONS[key].device_info_fn is None
+
+
+@pytest.mark.parametrize("state", [True, False])
+def test_nordvpn_fusion_clients(state: bool) -> None:
+    """Expose NordVPN by WireGuard slot and target the provider on writes."""
+
+    profiles = {
+        5: {
+            ARVpnClientField.PROTOCOL: ARVpnProtocol.NORDVPN,
+            ARVpnClientField.UNIT: 5,
+            ARVpnClientField.ENABLED: False,
+        },
+        6: {
+            ARVpnClientField.PROTOCOL: ARVpnProtocol.NORDVPN,
+            ARVpnClientField.UNIT: 4,
+            ARVpnClientField.ENABLED: True,
+            ARVpnClientField.STATE: ARVpnState.CONNECTED,
+        },
+    }
+    data = {**CLIENTS, ARVpnProtocol.NORDVPN: profiles}
+    switch = DESCRIPTIONS["wireguard_client"]
+    sensor = DESCRIPTIONS["wireguard_client_state"]
+    assert set(switch.keys_fn(data)) == {2, 4, 5}
+    assert set(sensor.keys_fn(data)) == {2, 4, 5}
+    client = _get_item(switch.key, data, 4)
+    assert switch.value_fn(client) is True
+    assert sensor.value_fn(_get_item(sensor.key, data, 4)) == "connected"
+    action = switch.action_fn(state, client)
+    assert action.protocol is ARVpnProtocol.NORDVPN
+    assert action.unit == profiles[6][ARVpnClientField.UNIT]
+    assert action.state is state
+    native = _get_item(switch.key, data, 2)
+    assert switch.action_fn(state, native).protocol is ARVpnProtocol.WIREGUARD
