@@ -892,6 +892,15 @@
       },
       "wireguard_peer_address": {
         "name": "Адреса {name}"
+      },
+      "wireguard_peer_download": {
+        "name": "Завантаження {name}"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "Останнє рукостискання {name}"
+      },
+      "wireguard_peer_upload": {
+        "name": "Вивантаження {name}"
       }
     },
     "switch": {

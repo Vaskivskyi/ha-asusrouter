@@ -353,6 +353,15 @@
       },
       "wireguard_peer_address": {
         "default": "mdi:ip-network"
+      },
+      "wireguard_peer_download": {
+        "default": "mdi:download-outline"
+      },
+      "wireguard_peer_latest_handshake": {
+        "default": "mdi:handshake-outline"
+      },
+      "wireguard_peer_upload": {
+        "default": "mdi:upload-outline"
       }
     },
     "switch": {
