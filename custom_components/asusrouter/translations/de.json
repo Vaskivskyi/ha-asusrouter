@@ -69,11 +69,27 @@
           "description": "Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
-            "name": "Name"
+            "name": "Name",
+            "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
-            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden"
+            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
+            "another": "Diesen speichern und ein leeres Formular für den nächsten öffnen"
+          }
+        },
+        "another": {
+          "title": "Weiterer überwachter Client",
+          "description": "Hinzugefügte Clients: {count}. Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
+          "data": {
+            "macs": "Clients",
+            "name": "Name",
+            "another": "Weiteren Client hinzufügen"
+          },
+          "data_description": {
+            "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
+            "another": "Beim letzten Client abwählen. Um ohne weiteren Client abzuschließen, auch die Clients leer lassen"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Mindestens eine MAC-Adresse hinzufügen"
       },
       "abort": {
+        "clients_added": "Die überwachten Clients wurden hinzugefügt",
         "reconfigure_successful": "Der überwachte Client wurde aktualisiert"
       }
     }

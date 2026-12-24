@@ -42,11 +42,14 @@ from custom_components.asusrouter.config_flow import (
 )
 from custom_components.asusrouter.const import (
     BASE,
+    CLIENT_RESULT_ADDED,
     CLIENT_RESULT_INVALID_MAC,
     CLIENT_RESULT_MAC_MONITORED,
     CLIENT_RESULT_NO_MACS,
+    CLIENT_STEP_ANOTHER,
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
+    CONF_ANOTHER,
     CONF_MACS,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
@@ -637,6 +640,7 @@ class ClientFlowMocks:
     """The mocked results of a monitored client flow."""
 
     form: Mock
+    abort: Mock
     create: Mock
     update: Mock
 
@@ -668,16 +672,36 @@ def _client_flow(
     handler = ARClientSubentryFlow()
     handler.hass = Mock()
 
+    def _add(entry: Mock, subentry: ConfigSubentry) -> None:
+        """Add a subentry as Home Assistant does."""
+
+        entry.subentries[subentry.subentry_id] = subentry
+
+    handler.hass.config_entries.async_add_subentry.side_effect = _add
+
     with (
         patch.object(handler, "_get_entry", return_value=entry),
         patch.object(
             handler, "_get_reconfigure_subentry", return_value=reconfigure
         ),
         patch.object(handler, "async_show_form") as form,
+        patch.object(handler, "async_abort") as abort,
         patch.object(handler, "async_create_entry") as create,
         patch.object(handler, "async_update_and_abort") as update,
     ):
-        yield handler, entry, ClientFlowMocks(form, create, update)
+        yield handler, entry, ClientFlowMocks(form, abort, create, update)
+
+
+def _get_client_form(
+    mocks: ClientFlowMocks,
+) -> tuple[list[str], dict[str, Any]]:
+    """Get the offered clients and the fields of the last form."""
+
+    schema = mocks.form.call_args.kwargs["data_schema"].schema
+    options = schema[CONF_MACS].config["options"]
+    return [option["value"] for option in options], {
+        str(key): key for key in schema
+    }
 
 
 def test_supported_subentry_types() -> None:
@@ -704,6 +728,19 @@ async def test_client_step_user_form() -> None:
     ]
     assert selector.config["multiple"] is True
     assert selector.config["custom_value"] is True
+    _, fields = _get_client_form(mocks)
+    assert fields[CONF_ANOTHER].default() is False
+
+
+async def test_client_step_user_monitored() -> None:
+    """Test that the clients already monitored are not offered."""
+
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(laptop) as (handler, _, mocks):
+        await handler.async_step_user()
+
+    options, _ = _get_client_form(mocks)
+    assert options == [PHONE]
 
 
 async def test_client_step_user_not_loaded() -> None:
@@ -768,11 +805,69 @@ async def test_client_step_user_errors(macs: list[str], error: str) -> None:
     assert defaults[CONF_NAME].description == {"suggested_value": "Name"}
 
 
+async def test_client_step_another() -> None:
+    """Test that every client is saved at once, an empty form following."""
+
+    with _client_flow() as (handler, entry, mocks):
+        await handler.async_step_user(
+            {CONF_MACS: [PHONE, PHONE_5G], CONF_ANOTHER: True}
+        )
+
+        assert [
+            (item.title, item.subentry_type, dict(item.data))
+            for item in entry.subentries.values()
+        ] == [("Phone", SUBENTRY_CLIENT, {CONF_MACS: [PHONE, PHONE_5G]})]
+        kwargs = mocks.form.call_args.kwargs
+        assert kwargs["step_id"] == CLIENT_STEP_ANOTHER
+        assert kwargs["errors"] == {}
+        assert kwargs["description_placeholders"] == {"count": "1"}
+        options, fields = _get_client_form(mocks)
+        assert options == [LAPTOP]
+        assert fields[CONF_MACS].default() == []
+        assert fields[CONF_NAME].description == {"suggested_value": ""}
+        assert fields[CONF_ANOTHER].default() is True
+
+        await handler.async_step_another(
+            {CONF_MACS: [LAPTOP], CONF_NAME: "Laptop", CONF_ANOTHER: False}
+        )
+
+    assert len(entry.subentries) == 1
+    mocks.create.assert_called_once_with(
+        title="Laptop", data={CONF_MACS: [LAPTOP]}
+    )
+
+
+@pytest.mark.parametrize("another", [False, True])
+async def test_client_step_another_empty(another: bool) -> None:
+    """Test that nothing picked ends the flow, unless asking for another."""
+
+    with _client_flow() as (handler, _, mocks):
+        await handler.async_step_another(
+            {CONF_MACS: [], CONF_ANOTHER: another}
+        )
+
+    mocks.create.assert_not_called()
+    if another:
+        mocks.abort.assert_not_called()
+        kwargs = mocks.form.call_args.kwargs
+        assert kwargs["errors"] == {CONF_MACS: CLIENT_RESULT_NO_MACS}
+        _, fields = _get_client_form(mocks)
+        assert fields[CONF_ANOTHER].default() is True
+    else:
+        mocks.abort.assert_called_once_with(reason=CLIENT_RESULT_ADDED)
+        mocks.form.assert_not_called()
+
+
 async def test_client_step_reconfigure_form() -> None:
     """Test that reconfiguring shows the current MACs and name."""
 
     subentry = _get_client_subentry([PHONE])
-    with _client_flow(subentry, reconfigure=subentry) as (handler, _, mocks):
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(subentry, laptop, reconfigure=subentry) as (
+        handler,
+        _,
+        mocks,
+    ):
         await handler.async_step_reconfigure()
 
     kwargs = mocks.form.call_args.kwargs
@@ -780,6 +875,9 @@ async def test_client_step_reconfigure_form() -> None:
     defaults = {str(key): key for key in kwargs["data_schema"].schema}
     assert defaults[CONF_MACS].default() == [PHONE]
     assert defaults[CONF_NAME].description == {"suggested_value": "Phone"}
+    assert CONF_ANOTHER not in defaults
+    options, _ = _get_client_form(mocks)
+    assert options == [PHONE]
 
 
 async def test_client_step_reconfigure_update() -> None:

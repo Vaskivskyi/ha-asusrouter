@@ -69,11 +69,27 @@
           "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
-            "name": "Név"
+            "name": "Név",
+            "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
-            "name": "Hagyja üresen az eszköz által jelentett név használatához"
+            "name": "Hagyja üresen az eszköz által jelentett név használatához",
+            "another": "Ennek mentése és üres űrlap megnyitása a következőhöz"
+          }
+        },
+        "another": {
+          "title": "További figyelt kliens",
+          "description": "Hozzáadott kliensek: {count}. Egy eszköz az összes MAC-címével, amellyel csatlakozik",
+          "data": {
+            "macs": "Kliensek",
+            "name": "Név",
+            "another": "További kliens hozzáadása"
+          },
+          "data_description": {
+            "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "name": "Hagyja üresen az eszköz által jelentett név használatához",
+            "another": "Az utolsó kliensnél törölje a jelölést. Ha hozzáadás nélkül fejezné be, a klienseket is hagyja üresen"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Adjon meg legalább egy MAC-címet"
       },
       "abort": {
+        "clients_added": "A figyelt kliensek hozzáadva",
         "reconfigure_successful": "A figyelt kliens frissítve"
       }
     }

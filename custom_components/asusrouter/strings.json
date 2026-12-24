@@ -69,11 +69,27 @@
           "description": "One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
-            "name": "Name"
+            "name": "Name",
+            "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
-            "name": "Leave empty to use the name the device reports"
+            "name": "Leave empty to use the name the device reports",
+            "another": "Save this one and open an empty form for the next"
+          }
+        },
+        "another": {
+          "title": "Another monitored client",
+          "description": "Clients added: {count}. One device, with every MAC it connects with",
+          "data": {
+            "macs": "Clients",
+            "name": "Name",
+            "another": "Add another client"
+          },
+          "data_description": {
+            "macs": "Pick reported clients or type MAC addresses",
+            "name": "Leave empty to use the name the device reports",
+            "another": "Untick for the last client. To finish without adding one, leave the clients empty as well"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Add at least one MAC address"
       },
       "abort": {
+        "clients_added": "The monitored clients were added",
         "reconfigure_successful": "The monitored client was updated"
       }
     }
