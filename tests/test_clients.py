@@ -6,7 +6,11 @@ from collections.abc import Iterator
 from typing import Any
 from unittest.mock import Mock, patch
 
-from asusrouter.modules.clients import ARClient, ARClientsSourceUniversal
+from asusrouter.modules.clients import (
+    ARClient,
+    ARClientConnection,
+    ARClientsSourceUniversal,
+)
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
@@ -16,10 +20,13 @@ from custom_components.asusrouter import clients
 from custom_components.asusrouter.clients import (
     _get_client_mac,
     async_clean_up_clients,
+    async_link_clients,
     can_remove_client,
     get_client_device_info,
+    get_client_link,
 )
 from custom_components.asusrouter.const import (
+    DOMAIN,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
 )
@@ -30,6 +37,7 @@ ROUTER = "aa:bb:cc:dd:ee:01"
 REPORTED = "aa:bb:cc:dd:ee:10"
 WANTED = "aa:bb:cc:dd:ee:11"
 FORGOTTEN = "aa:bb:cc:dd:ee:12"
+NODE = "aa:bb:cc:dd:ee:02"
 
 
 def _get_entry(
@@ -111,6 +119,149 @@ def test_get_client_mac(unique_id: str, expected: str | None) -> None:
     """Test that only an entity of a client has its client MAC."""
 
     assert _get_client_mac(unique_id, f"{ROUTER}_") == expected
+
+
+@pytest.mark.parametrize(
+    ("device", "expected"),
+    [(None, None), (Mock(via_device_id="node"), "node")],
+)
+def test_get_client_link(
+    registries: tuple[Mock, Mock, Mock], device: Any, expected: str | None
+) -> None:
+    """Test that only a known client has a link."""
+
+    _, _, device_registry = registries
+    device_registry.async_get_device_by_connection.return_value = device
+
+    assert get_client_link(Mock(), _get_entry(), REPORTED) == expected
+    device_registry.async_get_device_by_connection.assert_called_once_with(
+        (CONNECTION_NETWORK_MAC, REPORTED), ENTRY_ID
+    )
+
+
+def _get_client(
+    mac: str, node: str | None = None, online: bool = True
+) -> ARClient:
+    """Create a client connected to a node."""
+
+    return ARClient(
+        mac=MacAddress.from_value(mac),
+        online=online,
+        connection=ARClientConnection(
+            node=None if node is None else MacAddress.from_value(node)
+        )
+        if online
+        else None,
+    )
+
+
+def _link(
+    registries: tuple[Mock, Mock, Mock],
+    reported: list[ARClient],
+    device: Mock,
+    success: bool = True,
+) -> Mock:
+    """Link a device to its node, the update mock returned."""
+
+    _, _, device_registry = registries
+    devices = {
+        (DOMAIN, ROUTER): Mock(id="router"),
+        (DOMAIN, NODE): Mock(id="node"),
+    }
+    device_registry.async_get_device_by_identifier.side_effect = (
+        lambda identifier, _: devices.get(identifier)
+    )
+    coordinator = Mock(
+        data={client.mac: client for client in reported},
+        last_update_success=success,
+    )
+
+    with patch.object(
+        clients.dr, "async_entries_for_config_entry", return_value=[device]
+    ):
+        async_link_clients(Mock(), _get_entry(), coordinator, "router")
+
+    update: Mock = device_registry.async_update_device
+    return update
+
+
+def _get_device(
+    link: str | None, *macs: str, identifiers: Any = frozenset()
+) -> Mock:
+    """Create a client device with its link and MACs."""
+
+    return Mock(
+        id="client",
+        identifiers=identifiers,
+        connections={(CONNECTION_NETWORK_MAC, mac) for mac in macs},
+        via_device_id=link,
+    )
+
+
+@pytest.mark.parametrize(
+    ("link", "client", "expected"),
+    [
+        ("router", _get_client(REPORTED, NODE), "node"),
+        ("node", _get_client(REPORTED, ROUTER), "router"),
+        ("node", _get_client(REPORTED, NODE), None),
+        # A node not known yet
+        ("node", _get_client(REPORTED, FORGOTTEN), "router"),
+        # Offline, not telling its node or gone, the last one is kept
+        ("node", _get_client(REPORTED, online=False), None),
+        ("node", _get_client(REPORTED), None),
+        ("node", _get_client(WANTED, ROUTER), None),
+        # The node was removed
+        (None, _get_client(REPORTED, online=False), "router"),
+    ],
+)
+def test_link_clients(
+    registries: tuple[Mock, Mock, Mock],
+    link: str | None,
+    client: ARClient,
+    expected: str | None,
+) -> None:
+    """Test that a client is linked to its node, only when it changes."""
+
+    update = _link(registries, [client], _get_device(link, REPORTED))
+
+    if expected is None:
+        update.assert_not_called()
+    else:
+        update.assert_called_once_with("client", via_device_id=expected)
+
+
+def test_link_clients_group(registries: tuple[Mock, Mock, Mock]) -> None:
+    """Test that a device of several MACs follows the one online."""
+
+    update = _link(
+        registries,
+        [_get_client(REPORTED, online=False), _get_client(WANTED, NODE)],
+        _get_device("router", REPORTED, WANTED),
+    )
+
+    update.assert_called_once_with("client", via_device_id="node")
+
+
+@pytest.mark.parametrize(
+    ("reported", "success", "identifiers"),
+    [
+        ([_get_client(REPORTED, NODE)], False, frozenset()),
+        ([], True, frozenset()),
+        # A device of ours is no client
+        ([_get_client(REPORTED, NODE)], True, {(DOMAIN, REPORTED)}),
+    ],
+)
+def test_link_clients_skipped(
+    registries: tuple[Mock, Mock, Mock],
+    reported: list[ARClient],
+    success: bool,
+    identifiers: Any,
+) -> None:
+    """Test that nothing is linked without data or for our own devices."""
+
+    device = _get_device("router", REPORTED, identifiers=identifiers)
+
+    _link(registries, reported, device, success).assert_not_called()
 
 
 def test_clean_up_clients(

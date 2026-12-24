@@ -20,12 +20,12 @@ from asusrouter.modules.traffic import ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, Platform
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 
 from .bridge import ARBridge
-from .clients import can_remove_client
+from .clients import async_link_clients, can_remove_client
 from .const import ENTRY_KEPT_SETTINGS, ENTRY_VERSION
 from .coordinator import (
     ARCoordinator,
@@ -207,6 +207,8 @@ async def async_setup_entry(
         config_entry.add_update_listener(_async_update_listener)
     )
 
+    _async_follow_clients(hass, config_entry, device.id)
+
     coordinator = runtime_data.coordinators.get(ARAiMeshSourceUniversal)
     if isinstance(coordinator, ARTopologyCoordinator):
         config_entry.async_on_unload(
@@ -246,6 +248,25 @@ async def async_setup_entry(
     )
 
     return True
+
+
+@callback
+def _async_follow_clients(
+    hass: HomeAssistant, config_entry: ARConfigEntry, device_id: str
+) -> None:
+    """Keep the clients linked to the nodes they are on."""
+
+    runtime_data = config_entry.runtime_data
+    clients = runtime_data.coordinators.get(ARClientsSourceUniversal)
+    if clients is None:
+        return
+
+    link = partial(async_link_clients, hass, config_entry, clients, device_id)
+    # Before the platforms, the clients of a removed node have no link
+    link()
+    # Without nodes every client stays on the device
+    if runtime_data.mesh:
+        config_entry.async_on_unload(clients.async_add_listener(link))
 
 
 async def _async_update_listener(

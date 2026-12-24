@@ -40,15 +40,20 @@ async def test_setup_entry() -> None:
     await assert_setup_entry(device_tracker, TRACKERS, ARTracker)
 
 
-def _get_tracker(data: Any, success: bool = True) -> ARTracker:
+def _get_tracker(
+    data: Any, success: bool = True, link: str | None = None
+) -> ARTracker:
     """Create the tracker of the test client."""
 
     coordinator = Mock(data=data, last_update_success=success)
     coordinator.config_entry.subentries = {}
-    with patch(
-        "custom_components.asusrouter.entity.dr."
-        "async_get_device_id_by_identifier",
-        return_value="router",
+    with (
+        patch(
+            "custom_components.asusrouter.entity.dr."
+            "async_get_device_id_by_identifier",
+            return_value="router",
+        ),
+        patch.object(device_tracker, "get_client_link", return_value=link),
     ):
         return ARTracker(coordinator, TRACKERS[0], ROUTER, CLIENT_MAC)
 
@@ -68,6 +73,15 @@ def test_tracker() -> None:
     assert tracker.name is None
     assert isinstance(tracker.device_info, DeviceInfo)
     assert tracker.device_info.via_device_id == "router"
+
+
+def test_tracker_linked() -> None:
+    """Test that a known client keeps the link to its node."""
+
+    tracker = _get_tracker({CLIENT_MAC: CLIENT}, link="node")
+
+    assert isinstance(tracker.device_info, DeviceInfo)
+    assert tracker.device_info.via_device_id == "node"
 
 
 def test_tracker_offline() -> None:

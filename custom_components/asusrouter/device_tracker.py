@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import (
 )
 
 from . import ARConfigEntry
+from .clients import get_client_link
 from .coordinator import ARCoordinator
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
 from .helpers import is_monitored_subentry, to_mac
@@ -62,6 +63,13 @@ class ARTracker(AREntity, ScannerEntity):
             )
             # The whole client is named after the device, a MAC by itself
             self._attr_name = to_mac(key)
+        elif isinstance(self._attr_device_info, DeviceInfo) and (
+            link := get_client_link(
+                coordinator.hass, coordinator.config_entry, to_mac(key)
+            )
+        ):
+            # Set up again, a client stays on its node
+            self._attr_device_info.via_device_id = link
 
     @property
     def unique_id(self) -> str | None:
