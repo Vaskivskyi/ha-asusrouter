@@ -39,6 +39,7 @@ from custom_components.asusrouter.helpers import (
     get_whole,
     is_client_device,
     is_monitored_subentry,
+    mask_macs,
     to_identifier,
     to_mac,
     to_option,
@@ -94,6 +95,27 @@ def test_get_whole(data: Any) -> None:
     """Test that the whole data is returned as read."""
 
     assert get_whole(data) is data
+
+
+def test_mask_macs() -> None:
+    """Test that every MAC is masked and anything else is kept."""
+
+    mac = MacAddress.from_value("aa:bb:cc:dd:ee:01")
+    masked = str(mac.mask())
+
+    assert mask_macs(
+        {
+            "macs": (str(mac),),
+            "nested": [{"mac": str(mac)}],
+            "title": "TV",
+            "version": 6,
+        }
+    ) == {
+        "macs": [masked],
+        "nested": [{"mac": masked}],
+        "title": "TV",
+        "version": 6,
+    }
 
 
 def test_to_identifier() -> None:

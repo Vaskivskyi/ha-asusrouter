@@ -16,6 +16,7 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 import pytest
 
+from custom_components.asusrouter.const import CONF_MACS, DATA_ADOPTED
 from custom_components.asusrouter.diagnostics import (
     _to_plain,
     async_get_config_entry_diagnostics,
@@ -106,7 +107,10 @@ async def test_diagnostics() -> None:
             CONF_HOST: "192.0.2.1",
             CONF_PASSWORD: "secret",
             CONF_USERNAME: "admin",
+            DATA_ADOPTED: [str(MAC)],
         },
+        "subentries": [{"data": {CONF_MACS: (str(MAC),)}, "title": "Example"}],
+        "version": 6,
         "title": "Example",
         "unique_id": "example",
     }
@@ -120,7 +124,13 @@ async def test_diagnostics() -> None:
                 CONF_HOST: REDACTED,
                 CONF_PASSWORD: REDACTED,
                 CONF_USERNAME: REDACTED,
+                # The same pseudonym as in the data of the device
+                DATA_ADOPTED: [str(MAC.mask())],
             },
+            "subentries": [
+                {"data": {CONF_MACS: [str(MAC.mask())]}, "title": REDACTED}
+            ],
+            "version": 6,
             "title": REDACTED,
             "unique_id": REDACTED,
         },
