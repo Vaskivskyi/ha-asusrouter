@@ -60,6 +60,18 @@ _CLIENT_ATTRIBUTES: dict[ARVpnProtocol, tuple[ARVpnClientField, ...]] = {
         ARVpnClientField.STATE_REASON,
     ),
 }
+# Protocols sharing the client units of a protocol
+_CLIENT_PROTOCOLS: dict[ARVpnProtocol, tuple[ARVpnProtocol, ...]] = {
+    ARVpnProtocol.OPENVPN: (
+        ARVpnProtocol.CYBERGHOST,
+        ARVpnProtocol.OPENVPN,
+    ),
+    ARVpnProtocol.WIREGUARD: (
+        ARVpnProtocol.NORDVPN,
+        ARVpnProtocol.SURFSHARK,
+        ARVpnProtocol.WIREGUARD,
+    ),
+}
 # A WireGuard server reports only the state of its peers
 _SERVER_ATTRIBUTES: dict[ARVpnProtocol, tuple[ARVpnServerField, ...]] = {
     ARVpnProtocol.OPENVPN: (ARVpnServerField.ERRNO,),
@@ -103,13 +115,7 @@ def _get_clients(data: Any, protocol: ARVpnProtocol) -> dict[int, _Unit]:
     """Get the clients of the protocol by their unit."""
 
     clients: dict[int, _Unit] = {}
-    # NordVPN uses WireGuard slots but needs its own protocol for actions.
-    protocols = (
-        (ARVpnProtocol.NORDVPN, ARVpnProtocol.WIREGUARD)
-        if protocol is ARVpnProtocol.WIREGUARD
-        else (protocol,)
-    )
-    for source in protocols:
+    for source in _CLIENT_PROTOCOLS[protocol]:
         for profile in _get_profiles(data, source).values():
             if isinstance(unit := profile.get(ARVpnClientField.UNIT), int):
                 clients[unit] = _Unit(unit, profile)
