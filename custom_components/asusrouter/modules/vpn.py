@@ -103,9 +103,16 @@ def _get_clients(data: Any, protocol: ARVpnProtocol) -> dict[int, _Unit]:
     """Get the clients of the protocol by their unit."""
 
     clients: dict[int, _Unit] = {}
-    for profile in _get_profiles(data, protocol).values():
-        if isinstance(unit := profile.get(ARVpnClientField.UNIT), int):
-            clients[unit] = _Unit(unit, profile)
+    # NordVPN uses WireGuard slots but needs its own protocol for actions.
+    protocols = (
+        (ARVpnProtocol.NORDVPN, ARVpnProtocol.WIREGUARD)
+        if protocol is ARVpnProtocol.WIREGUARD
+        else (protocol,)
+    )
+    for source in protocols:
+        for profile in _get_profiles(data, source).values():
+            if isinstance(unit := profile.get(ARVpnClientField.UNIT), int):
+                clients[unit] = _Unit(unit, profile)
     return clients
 
 
@@ -225,7 +232,9 @@ def _get_client_switch(protocol: ARVpnProtocol) -> ARSwitchDescription:
         unique_id_fn=lambda unit: f"{label} Client {unit}",
         value_fn=lambda client: client.profile.get(ARVpnClientField.ENABLED),
         action_fn=lambda state, client: ARVpnClientAction(
-            protocol, state, unit=client.unit
+            client.profile.get(ARVpnClientField.PROTOCOL, protocol),
+            state,
+            unit=client.unit,
         ),
         entity_category=EntityCategory.CONFIG,
         **_get_client_args(protocol),
