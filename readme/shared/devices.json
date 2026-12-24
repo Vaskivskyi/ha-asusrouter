@@ -1585,7 +1585,12 @@
       "name": "ZenWiFi ET9",
       "slug": "ZenWiFiET9",
       "wifi": "axe",
-      "status": "expected",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "388_25307"
+        ]
+      },
       "amazon": "https://link.amazon/B06mCT3tA",
       "aliases": [
         "ZenWiFi AXE7800"

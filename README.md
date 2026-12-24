@@ -119,9 +119,9 @@ AsusRouter supports virtually every ASUSWRT-powered device. The list below is ba
 <details>
 <summary><b>WiFi 6E | 802.11axe</b> — 6 devices</summary>
 
-**💚 Confirmed:** [GT-AXE16000](https://asusrouter.vaskivskyi.com/devices/GT-AXE16000/) ([find it](https://link.amazon/B06mQFjW9)), [RT-AXE7800](https://asusrouter.vaskivskyi.com/devices/RT-AXE7800/) ([find it](https://link.amazon/B08VBWhg0)), [ZenWiFi ET8](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET8/) ([find it](https://link.amazon/B0ioZ8rez)), [ZenWiFi Pro ET12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProET12/) ([find it](https://link.amazon/B0cvPjXw3))
+**💚 Confirmed:** [GT-AXE16000](https://asusrouter.vaskivskyi.com/devices/GT-AXE16000/) ([find it](https://link.amazon/B06mQFjW9)), [RT-AXE7800](https://asusrouter.vaskivskyi.com/devices/RT-AXE7800/) ([find it](https://link.amazon/B08VBWhg0)), [ZenWiFi ET8](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET8/) ([find it](https://link.amazon/B0ioZ8rez)), [ZenWiFi ET9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET9/) ([find it](https://link.amazon/B06mCT3tA)), [ZenWiFi Pro ET12](https://asusrouter.vaskivskyi.com/devices/ZenWiFiProET12/) ([find it](https://link.amazon/B0cvPjXw3))
 
-**💛 Expected to work:** [GT-AXE11000](https://asusrouter.vaskivskyi.com/devices/GT-AXE11000/) ([find it](https://link.amazon/B0aZGld2H)), [ZenWiFi ET9](https://asusrouter.vaskivskyi.com/devices/ZenWiFiET9/) ([find it](https://link.amazon/B06mCT3tA))
+**💛 Expected to work:** [GT-AXE11000](https://asusrouter.vaskivskyi.com/devices/GT-AXE11000/) ([find it](https://link.amazon/B0aZGld2H))
 
 </details>
 
