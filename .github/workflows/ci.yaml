@@ -179,6 +179,47 @@ jobs:
           name: unit-tests-cov-${{ env.DEFAULT_PYTHON_VERSION }}
           path: unit-tests-cov-${{ env.DEFAULT_PYTHON_VERSION }}.xml
 
+  unit-tests-versions:
+    name: Unit Tests (${{ matrix.name }})
+    needs:
+      - ruff-format
+      - ruff-check
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: latest stable
+            version: stable
+          - name: oldest supported
+            version: minimum
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up UV and Python
+        uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: ${{ env.DEFAULT_PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install the project
+        run: uv sync --all-groups
+
+      - name: Install Home Assistant
+        run: |
+          VERSION=$(uv run --no-sync python scripts/ha_versions.py ${{ matrix.version }})
+          uv pip install "homeassistant==$VERSION"
+
+      - name: Run unit tests
+        run: uv run --no-sync pytest
+
   codecov:
     name: Codecov
     needs: [unit-tests]
