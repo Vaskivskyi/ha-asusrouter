@@ -11,6 +11,7 @@ from asusrouter.modules.system_status import (
     ARSystemStatusSourceUniversal,
 )
 from asusrouter.tools.identifiers import MacAddress
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -832,6 +833,34 @@ def test_setup_entities_keyed_unread() -> None:
     add_entities.assert_called_once_with(
         [(coordinator, description, MAC, "a")], config_subentry_id=None
     )
+
+
+def test_setup_entities_keyed_unload() -> None:
+    """Test that nothing is added again while the entry unloads."""
+
+    entry = _get_entry(data={MAC: {"a": 1}})
+    coordinator = entry.runtime_data.coordinators[SOURCE]
+    coordinator.last_update_success = True
+    coordinator.get_device = coordinator.data.get
+    add_entities = Mock()
+    entity = Mock(subentry_id=None, removed=False)
+    async_setup_entities(
+        entry,
+        [_get_description(keys_fn=lambda data: data)],
+        Mock(return_value=entity),
+        add_entities,
+    )
+    listener = _get_listener(coordinator)
+    add_entities.reset_mock()
+
+    entity.removed = True
+    entry.state = ConfigEntryState.UNLOAD_IN_PROGRESS
+    listener()
+    add_entities.assert_not_called()
+
+    entry.state = ConfigEntryState.LOADED
+    listener()
+    add_entities.assert_called_once()
 
 
 def test_setup_entities_keyed_removed() -> None:
