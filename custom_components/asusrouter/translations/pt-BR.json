@@ -69,11 +69,27 @@
           "description": "Um dispositivo, com todos os endereços MAC com os quais se conecta",
           "data": {
             "macs": "Clientes",
-            "name": "Nome"
+            "name": "Nome",
+            "another": "Adicionar outro cliente"
           },
           "data_description": {
             "macs": "Escolha clientes indicados pelo dispositivo ou digite endereços MAC",
-            "name": "Deixe vazio para usar o nome indicado pelo dispositivo"
+            "name": "Deixe vazio para usar o nome indicado pelo dispositivo",
+            "another": "Salvar este e abrir um formulário vazio para o próximo"
+          }
+        },
+        "another": {
+          "title": "Outro cliente monitorado",
+          "description": "Clientes adicionados: {count}. Um dispositivo, com todos os endereços MAC com os quais se conecta",
+          "data": {
+            "macs": "Clientes",
+            "name": "Nome",
+            "another": "Adicionar outro cliente"
+          },
+          "data_description": {
+            "macs": "Escolha clientes indicados pelo dispositivo ou digite endereços MAC",
+            "name": "Deixe vazio para usar o nome indicado pelo dispositivo",
+            "another": "Desmarque no último cliente. Para concluir sem adicionar nenhum, deixe também os clientes vazios"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Adicione pelo menos um endereço MAC"
       },
       "abort": {
+        "clients_added": "Os clientes monitorados foram adicionados",
         "reconfigure_successful": "O cliente monitorado foi atualizado"
       }
     }

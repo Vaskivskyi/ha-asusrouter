@@ -69,11 +69,27 @@
           "description": "Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
-            "name": "Název"
+            "name": "Název",
+            "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
-            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení"
+            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
+            "another": "Uložit tohoto a otevřít prázdný formulář pro dalšího"
+          }
+        },
+        "another": {
+          "title": "Další sledovaný klient",
+          "description": "Přidaní klienti: {count}. Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
+          "data": {
+            "macs": "Klienti",
+            "name": "Název",
+            "another": "Přidat dalšího klienta"
+          },
+          "data_description": {
+            "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
+            "another": "U posledního klienta zrušte zaškrtnutí. Pro dokončení bez přidání nechte prázdné i klienty"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Přidejte alespoň jednu MAC adresu"
       },
       "abort": {
+        "clients_added": "Sledovaní klienti byli přidáni",
         "reconfigure_successful": "Sledovaný klient byl aktualizován"
       }
     }

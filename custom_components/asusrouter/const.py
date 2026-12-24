@@ -67,13 +67,16 @@ STEP_REAUTH_CONFIRM = "reauth_confirm"
 STEP_RECONFIGURE = "reconfigure"
 
 # Monitored clients, a subentry flow of their own
+CLIENT_RESULT_ADDED = "clients_added"
 CLIENT_RESULT_INVALID_MAC = "invalid_mac"
 CLIENT_RESULT_MAC_MONITORED = "mac_monitored"
 CLIENT_RESULT_NO_MACS = "no_macs"
 
+CLIENT_STEP_ANOTHER = "another"
 CLIENT_STEP_RECONFIGURE = "reconfigure"
 CLIENT_STEP_USER = "user"
 
+CONF_ANOTHER = "another"
 CONF_MACS = "macs"
 # MACs of the parental control rules already seen, each adopted once
 DATA_ADOPTED = "adopted"

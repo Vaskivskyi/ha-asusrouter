@@ -69,11 +69,27 @@
           "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
-            "name": "Nom"
+            "name": "Nom",
+            "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
-            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
+            "another": "Enregistrer celui-ci et ouvrir un formulaire vide pour le suivant"
+          }
+        },
+        "another": {
+          "title": "Autre client surveillé",
+          "description": "Clients ajoutés : {count}. Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
+          "data": {
+            "macs": "Clients",
+            "name": "Nom",
+            "another": "Ajouter un autre client"
+          },
+          "data_description": {
+            "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
+            "another": "Décochez pour le dernier client. Pour terminer sans en ajouter, laissez aussi les clients vides"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Ajoutez au moins une adresse MAC"
       },
       "abort": {
+        "clients_added": "Les clients surveillés ont été ajoutés",
         "reconfigure_successful": "Le client surveillé a été mis à jour"
       }
     }

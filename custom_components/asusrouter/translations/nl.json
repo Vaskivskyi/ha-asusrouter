@@ -69,11 +69,27 @@
           "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
-            "name": "Naam"
+            "name": "Naam",
+            "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
-            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
+            "another": "Deze opslaan en een leeg formulier voor de volgende openen"
+          }
+        },
+        "another": {
+          "title": "Nog een gevolgde client",
+          "description": "Toegevoegde clients: {count}. Eén apparaat, met elk MAC-adres waarmee het verbindt",
+          "data": {
+            "macs": "Clients",
+            "name": "Naam",
+            "another": "Nog een client toevoegen"
+          },
+          "data_description": {
+            "macs": "Kies gemelde clients of typ MAC-adressen",
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
+            "another": "Uitvinken bij de laatste client. Laat ook de clients leeg om af te ronden zonder er een toe te voegen"
           }
         },
         "reconfigure": {
@@ -95,6 +111,7 @@
         "no_macs": "Voeg minstens één MAC-adres toe"
       },
       "abort": {
+        "clients_added": "De gevolgde clients zijn toegevoegd",
         "reconfigure_successful": "De gevolgde client is bijgewerkt"
       }
     }
