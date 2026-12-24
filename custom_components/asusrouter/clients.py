@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from asusrouter.modules.clients import ARClient, ARClientsSourceUniversal
+from asusrouter.modules.clients import (
+    ARClient,
+    ARClientsSourceUniversal,
+    summarize_client_group,
+)
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -15,10 +19,18 @@ from homeassistant.helpers.device_registry import (
 )
 
 from .const import DOMAIN
-from .helpers import get_monitored, is_monitored_subentry, to_mac
+from .helpers import (
+    get_device_macs,
+    get_monitored,
+    is_client_device,
+    is_monitored_subentry,
+    to_identifier,
+    to_mac,
+)
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
+    from .coordinator import ARCoordinator
 
 
 def get_client_device_info(
@@ -32,6 +44,17 @@ def get_client_device_info(
         name=(client.name if client is not None else None) or client_mac,
         via_device_id=via_device_id,
     )
+
+
+def get_client_link(
+    hass: HomeAssistant, config_entry: ARConfigEntry, mac: str
+) -> str | None:
+    """Get the device a known client is linked to."""
+
+    device = dr.async_get(hass).async_get_device_by_connection(
+        (CONNECTION_NETWORK_MAC, mac), config_entry.entry_id
+    )
+    return None if device is None else device.via_device_id
 
 
 def _get_reported(config_entry: ARConfigEntry) -> set[str] | None:
@@ -83,6 +106,48 @@ def get_client_entries(
             clients.setdefault(client_mac, []).append(entry)
 
     return clients
+
+
+@callback
+def async_link_clients(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+    coordinator: ARCoordinator[Any],
+    router_id: str,
+) -> None:
+    """Link every client device to the AiMesh node the client is on."""
+
+    # Listeners are called on failures too, with nothing new to follow
+    if not coordinator.last_update_success or not coordinator.data:
+        return
+
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(
+        registry, config_entry.entry_id
+    ):
+        if not is_client_device(device):
+            continue
+
+        macs = map(MacAddress.from_value, sorted(get_device_macs(device)))
+        client = summarize_client_group(coordinator.data, macs).client
+        connection = None if client is None else client.connection
+        node = None if connection is None else connection.node
+        # An offline client keeps its last node
+        if node is None and device.via_device_id is not None:
+            continue
+
+        node_device = (
+            None
+            if node is None
+            else registry.async_get_device_by_identifier(
+                to_identifier(node), config_entry.entry_id
+            )
+        )
+        via_device_id = router_id if node_device is None else node_device.id
+        if via_device_id != device.via_device_id:
+            registry.async_update_device(
+                device.id, via_device_id=via_device_id
+            )
 
 
 @callback
