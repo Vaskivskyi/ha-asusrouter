@@ -114,6 +114,22 @@ def get_disconnected(
     ]
 
 
+def mask_macs(value: Any) -> Any:
+    """Mask every MAC of the entry as the library masks its own."""
+
+    if isinstance(value, Mapping):
+        return {key: mask_macs(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [mask_macs(item) for item in value]
+    if (
+        isinstance(value, str)
+        and (mac := MacAddress.from_value_safe(value)) is not None
+    ):
+        return str(mac.mask())
+
+    return value
+
+
 def to_identifier(mac: MacAddress) -> tuple[str, str]:
     """Convert a MAC to a device identifier."""
 
