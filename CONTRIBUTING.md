@@ -148,7 +148,7 @@ The prek hook does this for you; CI fails if the result is out of date.
 
 AI tools are allowed, but their use must be disclosed:
 
-- **Pull requests:** tick whether AI was used, and if so, name the tool and what it did. You must fully understand the code you submit and be able to explain every change.
+- **Pull requests:** tick whether AI was used, and if so, name the tool and what it did. You should fully understand the code you submit and be able to explain every change. If you do not, leave that box unticked, and the code gets a more detailed review. Do not delete the line.
 - **Issues and ideas:** describe only what you see yourself on your device and in your setup. AI-generated analysis, guesses about the code or suggested fixes are not needed: they make reports much harder to work with and often hide the data needed to fix the issue.
 
 ---

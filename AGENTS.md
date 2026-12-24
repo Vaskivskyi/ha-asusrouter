@@ -25,6 +25,7 @@ These rules apply to every AI agent or assistant that works with this repository
 ## Pull requests
 
 - Fill in the pull request template, including the AI use part
+- Never tick **I fully understand the code**, only a human may do it. Leave it unticked, keep the line, and ask the user to read the code before the pull request is opened, and to tick it only if they fully understand the code
 - One change per pull request, based on `dev`
 - Keep the change small and in the module it belongs to. No drive-by refactors or reformatting
 - Run `uv sync --all-groups`, then `uv run prek run --all-files` and `uv run pytest`. Coverage must stay at 100%
