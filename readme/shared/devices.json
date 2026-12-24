@@ -24,6 +24,10 @@
     {
       "id": "n",
       "label": "WiFi 4 | 802.11n"
+    },
+    {
+      "id": "wired",
+      "label": "Wired"
     }
   ],
   "statuses": {
@@ -72,7 +76,10 @@
       "slug": "4G-BE58",
       "wifi": "be",
       "status": "expected",
-      "amazon": "https://link.amazon/B0gQENd9N"
+      "amazon": "https://link.amazon/B0gQENd9N",
+      "aliases": [
+        "4G-BE58 Z"
+      ]
     },
     {
       "name": "BRT-AC828",
@@ -117,6 +124,46 @@
       "aliases": [
         "DSL-AX5400"
       ]
+    },
+    {
+      "name": "ExpertWiFi EBA63",
+      "slug": "ExpertWiFiEBA63",
+      "wifi": "ax",
+      "status": "confirmed",
+      "firmware": {
+        "stock": [
+          "102_45869"
+        ]
+      },
+      "amazon": "https://link.amazon/B0dD1ovZq"
+    },
+    {
+      "name": "ExpertWiFi EBG15",
+      "slug": "ExpertWiFiEBG15",
+      "wifi": "wired",
+      "status": "confirmed",
+      "amazon": "https://link.amazon/B017Rh9BW"
+    },
+    {
+      "name": "ExpertWiFi EBG19P",
+      "slug": "ExpertWiFiEBG19P",
+      "wifi": "wired",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0j1pqtCc"
+    },
+    {
+      "name": "ExpertWiFi EBM68",
+      "slug": "ExpertWiFiEBM68",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0duB6r29"
+    },
+    {
+      "name": "ExpertWiFi EBR63",
+      "slug": "ExpertWiFiEBR63",
+      "wifi": "ax",
+      "status": "expected",
+      "amazon": "https://link.amazon/B0j4aFZGY"
     },
     {
       "name": "GS7",
