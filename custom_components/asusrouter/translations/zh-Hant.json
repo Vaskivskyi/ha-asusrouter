@@ -1,0 +1,1137 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "find": {
+        "title": "裝置位置",
+        "description": "如何找到您的裝置",
+        "data": {
+          "host": "主機名稱 / IP 位址"
+        }
+      },
+      "credentials": {
+        "title": "登入憑證",
+        "description": "與裝置網頁管理介面相同",
+        "data": {
+          "username": "使用者名稱",
+          "password": "密碼",
+          "port": "連接埠（0 表示使用預設值）",
+          "ssl": "使用 SSL 連線"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新驗證",
+        "description": "裝置 `{host}` 拒絕了已儲存的登入憑證",
+        "data": {
+          "username": "使用者名稱",
+          "password": "密碼"
+        }
+      },
+      "reconfigure": {
+        "title": "連線設定",
+        "description": "變更 Home Assistant 連線至裝置的方式",
+        "data": {
+          "host": "主機名稱 / IP 位址",
+          "username": "使用者名稱",
+          "password": "密碼",
+          "port": "連接埠（0 表示使用預設值）",
+          "ssl": "使用 SSL 連線"
+        }
+      }
+    },
+    "error": {
+      "access_error": "存取錯誤。詳情請參閱記錄檔",
+      "cannot_resolve": "無法解析主機名稱。請改用 IP 位址",
+      "connection_error": "連線錯誤。詳情請參閱記錄檔",
+      "error": "連線失敗",
+      "login_blocked": "登入已被裝置封鎖，請稍候",
+      "no_identifier": "裝置未回報序號，也未回報 MAC 位址",
+      "timeout": "逾時錯誤",
+      "unknown": "未知錯誤",
+      "wrong_credentials": "登入憑證錯誤"
+    },
+    "abort": {
+      "already_configured": "裝置已設定完成",
+      "reauth_successful": "重新驗證成功",
+      "reconfigure_successful": "重新設定成功",
+      "unique_id_mismatch": "這是另一台裝置，已中止操作"
+    }
+  },
+  "config_subentries": {
+    "client": {
+      "entry_type": "受監控的用戶端",
+      "initiate_flow": {
+        "user": "新增受監控的用戶端"
+      },
+      "step": {
+        "user": {
+          "title": "受監控的用戶端",
+          "description": "一台裝置，包含它連線時使用的所有 MAC 位址",
+          "data": {
+            "macs": "用戶端",
+            "name": "名稱",
+            "another": "再新增一個用戶端"
+          },
+          "data_description": {
+            "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "name": "留空則使用裝置回報的名稱",
+            "another": "儲存這一個，並開啟空白表單新增下一個"
+          }
+        },
+        "another": {
+          "title": "另一個受監控的用戶端",
+          "description": "已新增用戶端：{count}。一台裝置，包含它連線時使用的所有 MAC 位址",
+          "data": {
+            "macs": "用戶端",
+            "name": "名稱",
+            "another": "再新增一個用戶端"
+          },
+          "data_description": {
+            "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "name": "留空則使用裝置回報的名稱",
+            "another": "最後一個用戶端請取消勾選。若要不新增就結束，也請將用戶端留空"
+          }
+        },
+        "reconfigure": {
+          "title": "受監控的用戶端",
+          "description": "一台裝置，包含它連線時使用的所有 MAC 位址",
+          "data": {
+            "macs": "用戶端",
+            "name": "名稱"
+          },
+          "data_description": {
+            "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "name": "留空則使用裝置回報的名稱"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "MAC 位址無效",
+        "mac_monitored": "某個 MAC 位址已屬於另一個受監控的用戶端",
+        "no_macs": "請至少新增一個 MAC 位址"
+      },
+      "abort": {
+        "clients_added": "受監控的用戶端已新增",
+        "reconfigure_successful": "受監控的用戶端已更新"
+      }
+    }
+  },
+  "device": {
+    "openvpn_server": {
+      "name": "OpenVPN 伺服器"
+    },
+    "port_forwarding": {
+      "name": "連接埠轉送"
+    },
+    "wireguard_server": {
+      "name": "WireGuard 伺服器"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "backhaul_network": {
+        "name": "回程網路",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP 隔離"
+          },
+          "bands": {
+            "name": "頻段"
+          },
+          "hidden": {
+            "name": "隱藏"
+          },
+          "lan_access": {
+            "name": "LAN 存取"
+          },
+          "mac_filter_mode": {
+            "name": "MAC 篩選模式",
+            "state": {
+              "allow": "允許",
+              "deny": "拒絕",
+              "disabled": "已停用"
+            }
+          },
+          "schedule_mode": {
+            "name": "排程模式",
+            "state": {
+              "disabled": "已停用",
+              "one_time": "單次",
+              "scheduled": "已排程"
+            }
+          },
+          "type": {
+            "name": "類型"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "connected": {
+        "name": "已連線"
+      },
+      "ddns": {
+        "name": "DDNS",
+        "state_attributes": {
+          "enabled": {
+            "name": "已啟用"
+          },
+          "hostname": {
+            "name": "主機名稱"
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "old_name": {
+            "name": "舊主機名稱"
+          },
+          "replace_status": {
+            "name": "取代狀態"
+          },
+          "server": {
+            "name": "伺服器"
+          },
+          "status": {
+            "name": "狀態"
+          },
+          "updated": {
+            "name": "已更新"
+          }
+        }
+      },
+      "dual_wan": {
+        "name": "雙 WAN",
+        "state_attributes": {
+          "mode": {
+            "name": "模式",
+            "state": {
+              "failover": "容錯移轉",
+              "fallback": "故障回復",
+              "load_balance": "負載平衡"
+            }
+          },
+          "priority": {
+            "name": "優先順序"
+          }
+        }
+      },
+      "internet": {
+        "name": "網際網路",
+        "state_attributes": {
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "wan_unit": {
+            "name": "WAN 單元"
+          }
+        }
+      },
+      "openvpn_peer": {
+        "name": "{name}"
+      },
+      "wan": {
+        "name": "WAN",
+        "state_attributes": {
+          "link": {
+            "name": "連結"
+          },
+          "primary": {
+            "name": "主要"
+          },
+          "protocol": {
+            "name": "通訊協定"
+          }
+        }
+      },
+      "wan_aggregation": {
+        "name": "WAN 聚合",
+        "state_attributes": {
+          "ports": {
+            "name": "連接埠"
+          }
+        }
+      },
+      "wan_secondary": {
+        "name": "次要 WAN",
+        "state_attributes": {
+          "link": {
+            "name": "連結"
+          },
+          "primary": {
+            "name": "主要"
+          },
+          "protocol": {
+            "name": "通訊協定"
+          }
+        }
+      },
+      "wireguard_peer": {
+        "name": "{name}"
+      }
+    },
+    "button": {
+      "check_public_ip": {
+        "name": "檢查公開 IP"
+      },
+      "clean_up_clients": {
+        "name": "清除用戶端"
+      },
+      "node_reboot": {
+        "name": "重新啟動"
+      },
+      "node_reconnect": {
+        "name": "重新連線"
+      },
+      "reboot": {
+        "name": "重新啟動"
+      },
+      "reboot_nodes": {
+        "name": "重新啟動所有節點"
+      },
+      "reconnect_nodes": {
+        "name": "重新連線所有節點"
+      },
+      "rescan_clients": {
+        "name": "重新掃描用戶端"
+      },
+      "restart_dns": {
+        "name": "重新啟動 DNS 伺服器"
+      },
+      "restart_firewall": {
+        "name": "重新啟動防火牆"
+      },
+      "restart_httpd": {
+        "name": "重新啟動 HTTP 常駐程式"
+      },
+      "restart_upnp": {
+        "name": "重新啟動 UPnP"
+      },
+      "restart_wan": {
+        "name": "重新啟動 WAN"
+      },
+      "restart_wired": {
+        "name": "重新啟動有線網路"
+      },
+      "restart_wireless": {
+        "name": "重新啟動無線網路"
+      },
+      "wan_reconnect": {
+        "name": "重新連線 WAN"
+      },
+      "wan_reconnect_secondary": {
+        "name": "重新連線次要 WAN"
+      }
+    },
+    "event": {
+      "client_connected": {
+        "name": "用戶端已連線",
+        "state_attributes": {
+          "connected_since": {
+            "name": "連線開始時間"
+          },
+          "connection_type": {
+            "name": "連線類型"
+          },
+          "event_type": {
+            "state": {
+              "connected": "已連線"
+            }
+          },
+          "guest": {
+            "name": "訪客"
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "name": {
+            "name": "名稱"
+          },
+          "node": {
+            "name": "節點"
+          }
+        }
+      },
+      "client_disconnected": {
+        "name": "用戶端已中斷連線",
+        "state_attributes": {
+          "connected_since": {
+            "name": "連線開始時間"
+          },
+          "connection_type": {
+            "name": "連線類型"
+          },
+          "event_type": {
+            "state": {
+              "disconnected": "已中斷連線"
+            }
+          },
+          "guest": {
+            "name": "訪客"
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "name": {
+            "name": "名稱"
+          },
+          "node": {
+            "name": "節點"
+          }
+        }
+      },
+      "new_client": {
+        "name": "新用戶端",
+        "state_attributes": {
+          "connected_since": {
+            "name": "連線開始時間"
+          },
+          "connection_type": {
+            "name": "連線類型"
+          },
+          "event_type": {
+            "state": {
+              "new": "新的"
+            }
+          },
+          "guest": {
+            "name": "訪客"
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "name": {
+            "name": "名稱"
+          },
+          "node": {
+            "name": "節點"
+          }
+        }
+      },
+      "new_node": {
+        "name": "新的 AiMesh 節點",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "新的"
+            }
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "model": {
+            "name": "型號"
+          },
+          "name": {
+            "name": "名稱"
+          }
+        }
+      },
+      "node_connected": {
+        "name": "AiMesh 節點已連線",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "connected": "已連線"
+            }
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "model": {
+            "name": "型號"
+          },
+          "name": {
+            "name": "名稱"
+          }
+        }
+      },
+      "node_disconnected": {
+        "name": "AiMesh 節點已中斷連線",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "disconnected": "已中斷連線"
+            }
+          },
+          "ip_address": {
+            "name": "IP 位址"
+          },
+          "mac": {
+            "name": "MAC 位址"
+          },
+          "model": {
+            "name": "型號"
+          },
+          "name": {
+            "name": "名稱"
+          }
+        }
+      }
+    },
+    "light": {
+      "aura": {
+        "name": "Aura",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "閃爍",
+              "breathing": "呼吸",
+              "color_cycle": "色彩循環",
+              "comet": "彗星",
+              "custom": "自訂",
+              "event": "事件",
+              "evolution": "演變",
+              "flash": "閃光",
+              "gradient": "漸層",
+              "marquee": "跑馬燈",
+              "rainbow": "彩虹",
+              "starry_night": "星空",
+              "static": "靜態",
+              "strobing": "頻閃",
+              "wave": "波浪",
+              "yoyo": "溜溜球"
+            }
+          }
+        }
+      },
+      "aura_zone": {
+        "name": "Aura 區域 {zone}",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "blinking": "閃爍",
+              "breathing": "呼吸",
+              "color_cycle": "色彩循環",
+              "comet": "彗星",
+              "custom": "自訂",
+              "event": "事件",
+              "evolution": "演變",
+              "flash": "閃光",
+              "gradient": "漸層",
+              "marquee": "跑馬燈",
+              "rainbow": "彩虹",
+              "starry_night": "星空",
+              "static": "靜態",
+              "strobing": "頻閃",
+              "wave": "波浪",
+              "yoyo": "溜溜球"
+            }
+          }
+        }
+      },
+      "led": {
+        "name": "LED"
+      }
+    },
+    "select": {
+      "monitored_parental_control": {
+        "name": "家長監控",
+        "state": {
+          "block": "封鎖",
+          "off": "關閉",
+          "schedule": "排程"
+        }
+      }
+    },
+    "sensor": {
+      "aimesh": {
+        "name": "AiMesh",
+        "state_attributes": {
+          "total": {
+            "name": "總計"
+          }
+        }
+      },
+      "backhaul": {
+        "name": "回程",
+        "state": {
+          "mlo": "MLO",
+          "moca": "MoCA",
+          "plc": "電力線",
+          "wired": "有線",
+          "wireless_2g1": "無線 2.4 GHz",
+          "wireless_2g2": "無線 2.4 GHz-2",
+          "wireless_5g1": "無線 5 GHz",
+          "wireless_5g2": "無線 5 GHz-2",
+          "wireless_6g1": "無線 6 GHz",
+          "wireless_6g2": "無線 6 GHz-2"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "上層節點"
+          }
+        }
+      },
+      "backhaul_link_rate": {
+        "name": "回程連結速率",
+        "state_attributes": {
+          "port": {
+            "name": "連接埠"
+          }
+        }
+      },
+      "backhaul_rssi": {
+        "name": "回程 RSSI"
+      },
+      "boot_time": {
+        "name": "開機時間"
+      },
+      "connected_devices": {
+        "name": "已連線裝置"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "dsl_datarate_down": {
+        "name": "DSL 下載速率"
+      },
+      "dsl_datarate_up": {
+        "name": "DSL 上傳速率"
+      },
+      "guest_connected_devices": {
+        "name": "已連線的訪客裝置"
+      },
+      "ip_address": {
+        "name": "IP 位址"
+      },
+      "latest_connected": {
+        "name": "最近連線"
+      },
+      "load_average_1": {
+        "name": "負載平均（1 分鐘）"
+      },
+      "load_average_15": {
+        "name": "負載平均（15 分鐘）"
+      },
+      "load_average_5": {
+        "name": "負載平均（5 分鐘）"
+      },
+      "monitored_connected_since": {
+        "name": "連線開始時間"
+      },
+      "monitored_connection": {
+        "name": "連線",
+        "state": {
+          "wired": "有線",
+          "wireless_2g1": "無線 2.4 GHz",
+          "wireless_2g2": "無線 2.4 GHz-2",
+          "wireless_5g1": "無線 5 GHz",
+          "wireless_5g2": "無線 5 GHz-2",
+          "wireless_6g1": "無線 6 GHz",
+          "wireless_6g2": "無線 6 GHz-2"
+        }
+      },
+      "monitored_internet_access": {
+        "name": "網際網路存取",
+        "state": {
+          "allow": "允許",
+          "block": "已封鎖",
+          "schedule": "排程"
+        }
+      },
+      "monitored_network": {
+        "name": "網路",
+        "state_attributes": {
+          "guest": {
+            "name": "訪客"
+          },
+          "sdn": {
+            "name": "網路類型"
+          }
+        }
+      },
+      "monitored_node": {
+        "name": "節點"
+      },
+      "monitored_rx_rate": {
+        "name": "連結下載速率"
+      },
+      "monitored_signal": {
+        "name": "訊號"
+      },
+      "monitored_tx_rate": {
+        "name": "連結上傳速率"
+      },
+      "openvpn_client_state": {
+        "name": "OpenVPN 用戶端 {name} 狀態",
+        "state": {
+          "connected": "已連線",
+          "connecting": "連線中",
+          "disconnected": "已中斷連線",
+          "error": "錯誤"
+        },
+        "state_attributes": {
+          "address": {
+            "name": "位址"
+          },
+          "connected_since": {
+            "name": "連線開始時間"
+          },
+          "remote_address": {
+            "name": "遠端位址"
+          },
+          "state_reason": {
+            "name": "狀態原因"
+          }
+        }
+      },
+      "openvpn_peer_address": {
+        "name": "{name} 位址"
+      },
+      "openvpn_peer_remote_address": {
+        "name": "{name} 遠端位址"
+      },
+      "openvpn_server_state": {
+        "name": "{unit} 狀態",
+        "state": {
+          "connected": "執行中",
+          "connecting": "啟動中",
+          "disconnected": "已停止",
+          "error": "錯誤"
+        },
+        "state_attributes": {
+          "errno": {
+            "name": "錯誤碼"
+          }
+        }
+      },
+      "port": {
+        "name": "連接埠 {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "功能"
+          },
+          "max_rate": {
+            "name": "最高速率"
+          },
+          "role": {
+            "name": "角色",
+            "state": {
+              "ai": "AI",
+              "ethernet": "乙太網路",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "電力線",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "port_forwarding_rule": {
+        "name": "{name}"
+      },
+      "ram": {
+        "name": "RAM"
+      },
+      "temperature_cpu": {
+        "name": "CPU 溫度"
+      },
+      "temperature_radio_2g1": {
+        "name": "2.4 GHz 溫度"
+      },
+      "temperature_radio_2g2": {
+        "name": "2.4 GHz-2 溫度"
+      },
+      "temperature_radio_5g1": {
+        "name": "5 GHz 溫度"
+      },
+      "temperature_radio_5g2": {
+        "name": "5 GHz-2 溫度"
+      },
+      "temperature_radio_6g1": {
+        "name": "6 GHz 溫度"
+      },
+      "temperature_radio_6g2": {
+        "name": "6 GHz-2 溫度"
+      },
+      "total_connected_devices": {
+        "name": "已連線裝置總數"
+      },
+      "traffic_download": {
+        "name": "{link} 下載"
+      },
+      "traffic_download_speed": {
+        "name": "{link} 下載速度"
+      },
+      "traffic_download_speed_avg": {
+        "name": "{link} 平均下載速度"
+      },
+      "traffic_phy_download_speed": {
+        "name": "{link} PHY 下載速率"
+      },
+      "traffic_phy_rx_speed": {
+        "name": "{link} PHY 下載速率"
+      },
+      "traffic_phy_tx_speed": {
+        "name": "{link} PHY 上傳速率"
+      },
+      "traffic_phy_upload_speed": {
+        "name": "{link} PHY 上傳速率"
+      },
+      "traffic_rx_speed": {
+        "name": "{link} 下載速度"
+      },
+      "traffic_rx_speed_avg": {
+        "name": "{link} 平均下載速度"
+      },
+      "traffic_tx_speed": {
+        "name": "{link} 上傳速度"
+      },
+      "traffic_tx_speed_avg": {
+        "name": "{link} 平均上傳速度"
+      },
+      "traffic_upload": {
+        "name": "{link} 上傳"
+      },
+      "traffic_upload_speed": {
+        "name": "{link} 上傳速度"
+      },
+      "traffic_upload_speed_avg": {
+        "name": "{link} 平均上傳速度"
+      },
+      "uptime": {
+        "name": "運行時間"
+      },
+      "usb_port": {
+        "name": "連接埠 {port}",
+        "state_attributes": {
+          "capabilities": {
+            "name": "功能"
+          },
+          "max_rate": {
+            "name": "最高速率"
+          },
+          "role": {
+            "name": "角色",
+            "state": {
+              "ai": "AI",
+              "ethernet": "乙太網路",
+              "lan": "LAN",
+              "moca": "MoCA",
+              "powerline": "電力線",
+              "sfpp": "SFP+",
+              "usb": "USB",
+              "wan": "WAN"
+            }
+          }
+        }
+      },
+      "wan_ip": {
+        "name": "WAN IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "閘道"
+          },
+          "mask": {
+            "name": "遮罩"
+          }
+        }
+      },
+      "wan_ip_extra": {
+        "name": "WAN IP（額外）",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "閘道"
+          },
+          "mask": {
+            "name": "遮罩"
+          }
+        }
+      },
+      "wan_ip_secondary": {
+        "name": "次要 WAN IP",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "閘道"
+          },
+          "mask": {
+            "name": "遮罩"
+          }
+        }
+      },
+      "wan_ip_secondary_extra": {
+        "name": "次要 WAN IP（額外）",
+        "state_attributes": {
+          "dns": {
+            "name": "DNS"
+          },
+          "gateway": {
+            "name": "閘道"
+          },
+          "mask": {
+            "name": "遮罩"
+          }
+        }
+      },
+      "wireguard_client_state": {
+        "name": "WireGuard 用戶端 {name} 狀態",
+        "state": {
+          "connected": "已連線",
+          "connecting": "連線中",
+          "disconnected": "已中斷連線",
+          "error": "錯誤"
+        },
+        "state_attributes": {
+          "address": {
+            "name": "位址"
+          },
+          "state_reason": {
+            "name": "狀態原因"
+          }
+        }
+      },
+      "wireguard_peer_address": {
+        "name": "{name} 位址"
+      },
+      "wireguard_peer_download": {
+        "name": "{name} 下載"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "{name} 最近交握"
+      },
+      "wireguard_peer_upload": {
+        "name": "{name} 上傳"
+      }
+    },
+    "switch": {
+      "aura_night_mode": {
+        "name": "Aura 夜間模式"
+      },
+      "block_internet": {
+        "name": "封鎖網際網路"
+      },
+      "firewall": {
+        "name": "防火牆"
+      },
+      "network": {
+        "name": "網路 {name}",
+        "state_attributes": {
+          "ap_isolate": {
+            "name": "AP 隔離"
+          },
+          "bands": {
+            "name": "頻段"
+          },
+          "hidden": {
+            "name": "隱藏"
+          },
+          "lan_access": {
+            "name": "LAN 存取"
+          },
+          "mac_filter_mode": {
+            "name": "MAC 篩選模式",
+            "state": {
+              "allow": "允許",
+              "deny": "拒絕",
+              "disabled": "已停用"
+            }
+          },
+          "schedule_mode": {
+            "name": "排程模式",
+            "state": {
+              "disabled": "已停用",
+              "one_time": "單次",
+              "scheduled": "已排程"
+            }
+          },
+          "type": {
+            "name": "類型"
+          },
+          "wifi7": {
+            "name": "WiFi 7"
+          }
+        }
+      },
+      "network_hidden": {
+        "name": "網路 {name} 已隱藏"
+      },
+      "openvpn_client": {
+        "name": "OpenVPN 用戶端 {name}"
+      },
+      "openvpn_server": {
+        "name": "{unit}"
+      },
+      "parental_control": {
+        "name": "家長監控"
+      },
+      "wan_enable": {
+        "name": "WAN"
+      },
+      "wan_enable_secondary": {
+        "name": "次要 WAN"
+      },
+      "wifi_2g1": {
+        "name": "無線 2.4 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wifi_2g2": {
+        "name": "無線 2.4 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wifi_5g1": {
+        "name": "無線 5 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wifi_5g2": {
+        "name": "無線 5 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wifi_6g1": {
+        "name": "無線 6 GHz",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wifi_6g2": {
+        "name": "無線 6 GHz-2",
+        "state_attributes": {
+          "channel": {
+            "name": "頻道"
+          },
+          "channel_bandwidth": {
+            "name": "頻道頻寬",
+            "state": {
+              "auto": "自動"
+            }
+          },
+          "chanspec": {
+            "name": "Chanspec"
+          },
+          "country_code": {
+            "name": "國家/地區代碼"
+          }
+        }
+      },
+      "wireguard_client": {
+        "name": "WireGuard 用戶端 {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "韌體"
+      },
+      "firmware_beta": {
+        "name": "韌體（beta）"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "無法執行 {entity} 的動作"
+    },
+    "action_not_applied": {
+      "message": "{entity} 未套用該動作"
+    },
+    "clients_unread": {
+      "message": "讀取用戶端前無法清除用戶端"
+    },
+    "monitored_client": {
+      "message": "請先移除此裝置的受監控用戶端"
+    }
+  }
+}
