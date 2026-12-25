@@ -22,7 +22,7 @@ from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.update import UpdateEntityDescription
-from homeassistant.config_entries import ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -528,6 +528,10 @@ def async_setup_entities[DescriptionT: AREntityDescription, EntityT: AREntity](
         """Add the entities known to exist by now."""
 
         nonlocal pending
+
+        # A read ending during the unload finds every entity removed
+        if config_entry.state is ConfigEntryState.UNLOAD_IN_PROGRESS:
+            return
 
         entities = _async_update_keys(config_entry, keyed, entity_type)
         waiting: list[tuple[ARCoordinator[Any], DescriptionT, MacAddress]] = []

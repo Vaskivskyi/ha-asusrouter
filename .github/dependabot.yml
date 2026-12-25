@@ -12,6 +12,9 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # Bumped by update-homeassistant.yml, betas included
+    ignore:
+      - dependency-name: "homeassistant"
     assignees:
       - "Vaskivskyi"
     labels:
