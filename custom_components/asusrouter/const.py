@@ -78,6 +78,7 @@ CLIENT_STEP_USER = "user"
 
 CONF_ANOTHER = "another"
 CONF_MACS = "macs"
+CONF_PORTS = "ports"
 # MACs of the parental control rules already seen, each adopted once
 DATA_ADOPTED = "adopted"
 SUBENTRY_CLIENT = "client"

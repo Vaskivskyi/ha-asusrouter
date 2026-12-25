@@ -69,11 +69,13 @@
           "description": "Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Název",
             "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
             "another": "Uložit tohoto a otevřít prázdný formulář pro dalšího"
           }
@@ -83,11 +85,13 @@
           "description": "Přidaní klienti: {count}. Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Název",
             "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
             "another": "U posledního klienta zrušte zaškrtnutí. Pro dokončení bez přidání nechte prázdné i klienty"
           }
@@ -97,10 +101,12 @@
           "description": "Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Název"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Povoleno",
           "block": "Blokováno",
           "schedule": "Plán"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Rychlost spojení",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

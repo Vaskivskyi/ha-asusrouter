@@ -69,11 +69,13 @@
           "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
+            "ports": "Fizikai portok",
             "name": "Név",
             "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
             "name": "Hagyja üresen az eszköz által jelentett név használatához",
             "another": "Ennek mentése és üres űrlap megnyitása a következőhöz"
           }
@@ -83,11 +85,13 @@
           "description": "Hozzáadott kliensek: {count}. Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
+            "ports": "Fizikai portok",
             "name": "Név",
             "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
             "name": "Hagyja üresen az eszköz által jelentett név használatához",
             "another": "Az utolsó kliensnél törölje a jelölést. Ha hozzáadás nélkül fejezné be, a klienseket is hagyja üresen"
           }
@@ -97,10 +101,12 @@
           "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
+            "ports": "Fizikai portok",
             "name": "Név"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
             "name": "Hagyja üresen az eszköz által jelentett név használatához"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Engedélyezve",
           "block": "Tiltva",
           "schedule": "Ütemezés"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Kapcsolati sebesség",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

@@ -69,11 +69,13 @@
           "description": "One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
+            "ports": "Physical ports",
             "name": "Name",
             "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
             "name": "Leave empty to use the name the device reports",
             "another": "Save this one and open an empty form for the next"
           }
@@ -83,11 +85,13 @@
           "description": "Clients added: {count}. One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
+            "ports": "Physical ports",
             "name": "Name",
             "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
             "name": "Leave empty to use the name the device reports",
             "another": "Untick for the last client. To finish without adding one, leave the clients empty as well"
           }
@@ -97,10 +101,12 @@
           "description": "One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
+            "ports": "Physical ports",
             "name": "Name"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
             "name": "Leave empty to use the name the device reports"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Allowed",
           "block": "Blocked",
           "schedule": "Schedule"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Link rate",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

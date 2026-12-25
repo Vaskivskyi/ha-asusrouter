@@ -56,6 +56,7 @@ from .const import (
     CONF_DEFAULT_SSL,
     CONF_DEFAULT_USERNAME,
     CONF_MACS,
+    CONF_PORTS,
     DOMAIN,
     ENTRY_VERSION,
     RESULT_CANNOT_RESOLVE,
@@ -72,7 +73,7 @@ from .const import (
 )
 from .errors import get_error_result
 from .helpers import get_entry_unique_id, get_monitored, to_mac
-from .monitored import get_reported_clients
+from .monitored import get_port_options, get_reported_clients
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -230,22 +231,41 @@ def _create_form_reconfigure(
 
 def _create_form_client(
     options: list[SelectOptionDict],
-    macs: list[str],
-    name: str,
+    port_options: dict[str, str],
+    values: Mapping[str, Any],
     another: bool | None,
 ) -> probatio.Schema:
     """Create a form for a monitored client."""
 
     schema: dict[Any, Any] = {
-        probatio.Required(CONF_MACS, default=macs): SelectSelector(
+        probatio.Required(
+            CONF_MACS, default=values[CONF_MACS]
+        ): SelectSelector(
             SelectSelectorConfig(
                 options=options, multiple=True, custom_value=True
             )
         ),
-        probatio.Optional(
-            CONF_NAME, description={"suggested_value": name}
-        ): cv.string,
     }
+    # Not every device reports its ports
+    if port_options:
+        schema[
+            probatio.Optional(
+                CONF_PORTS, description={"suggested_value": values[CONF_PORTS]}
+            )
+        ] = SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value=value, label=label)
+                    for value, label in port_options.items()
+                ],
+                multiple=True,
+            )
+        )
+    schema[
+        probatio.Optional(
+            CONF_NAME, description={"suggested_value": values[CONF_NAME]}
+        )
+    ] = cv.string
     if another is not None:
         schema[probatio.Required(CONF_ANOTHER, default=another)] = cv.boolean
 
@@ -504,19 +524,21 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
                     or (client.name if client is not None else None)
                     or macs[0]
                 )
+                data = {
+                    CONF_MACS: macs,
+                    CONF_PORTS: user_input.get(CONF_PORTS, []),
+                }
                 if subentry is not None:
                     return self.async_update_and_abort(
-                        entry, subentry, title=title, data={CONF_MACS: macs}
+                        entry, subentry, title=title, data=data
                     )
                 if not user_input.get(CONF_ANOTHER):
-                    return self.async_create_entry(
-                        title=title, data={CONF_MACS: macs}
-                    )
+                    return self.async_create_entry(title=title, data=data)
                 # Saved at once, closing the dialog does not lose it
                 self.hass.config_entries.async_add_subentry(
                     entry,
                     ConfigSubentry(
-                        data=MappingProxyType({CONF_MACS: macs}),
+                        data=MappingProxyType(data),
                         subentry_type=SUBENTRY_CLIENT,
                         title=title,
                         unique_id=None,
@@ -539,17 +561,27 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
             key=lambda option: option["label"].lower(),
         )
         macs = [] if subentry is None else list(subentry.data[CONF_MACS])
+        saved = (
+            [] if subentry is None else list(subentry.data.get(CONF_PORTS, []))
+        )
+        ports = saved
         name = "" if subentry is None else subentry.title
         another = None if subentry is not None else self._added > 0
         if user_input is not None:
             macs = list(user_input.get(CONF_MACS, macs))
+            ports = user_input.get(CONF_PORTS, [])
             name = user_input.get(CONF_NAME, name)
             if another is not None:
                 another = user_input.get(CONF_ANOTHER, another)
 
         return self.async_show_form(
             step_id=step_id,
-            data_schema=_create_form_client(options, macs, name, another),
+            data_schema=_create_form_client(
+                options,
+                get_port_options(entry, saved),
+                {CONF_MACS: macs, CONF_PORTS: ports, CONF_NAME: name},
+                another,
+            ),
             errors=errors,
             description_placeholders={"count": str(self._added)},
         )

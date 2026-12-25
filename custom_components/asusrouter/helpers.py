@@ -121,11 +121,11 @@ def mask_macs(value: Any) -> Any:
         return {key: mask_macs(item) for key, item in value.items()}
     if isinstance(value, list | tuple):
         return [mask_macs(item) for item in value]
-    if (
-        isinstance(value, str)
-        and (mac := MacAddress.from_value_safe(value)) is not None
-    ):
-        return str(mac.mask())
+    if isinstance(value, str):
+        # A port is saved with the MAC of its node first
+        text, separator, rest = value.partition("_")
+        if (mac := MacAddress.from_value_safe(text)) is not None:
+            return f"{mac.mask()}{separator}{rest}"
 
     return value
 

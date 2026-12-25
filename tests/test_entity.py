@@ -147,6 +147,32 @@ async def test_added_to_hass(
     assert refresh.await_count == refreshed
 
 
+@pytest.mark.parametrize("known", [True, False])
+async def test_added_to_hass_also_source(known: bool) -> None:
+    """Test that an entity follows the other source it depends on."""
+
+    also_source = Mock()
+    also = Mock()
+    entity = _get_entity(also_source=also_source)
+    entity.coordinator.config_entry.runtime_data.coordinators = (
+        {also_source: also} if known else {}
+    )
+
+    with (
+        patch.object(CoordinatorEntity, "async_added_to_hass", AsyncMock()),
+        patch.object(entity, "async_on_remove") as on_remove,
+    ):
+        await entity.async_added_to_hass()
+
+    if known:
+        also.async_add_listener.assert_called_once_with(
+            entity._handle_coordinator_update
+        )
+        on_remove.assert_called_once_with(also.async_add_listener.return_value)
+    else:
+        on_remove.assert_not_called()
+
+
 def test_device_data_fn() -> None:
     """Test that the entity can read the whole coordinator data."""
 

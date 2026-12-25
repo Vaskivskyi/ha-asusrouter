@@ -10,6 +10,8 @@ from asusrouter.modules.clients import (
     ARClientConnection,
     ARClientGroupState,
     ARClientLink,
+    ARClientLinkRate,
+    ARClientPort,
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
@@ -58,6 +60,10 @@ WIRED = ARMonitoredClient(
         )
     ),
     node="Office",
+    link_rate=ARClientLinkRate(
+        rate=2.5e9,
+        port=ARClientPort(MacAddress.from_value("AA:BB:CC:DD:EE:01"), "L2"),
+    ),
 )
 LINK = ARClientLink(
     band=ARWiFiBand.BAND_5G1, rssi=-52, rx_speed=866e6, tx_speed=650e6
@@ -77,7 +83,8 @@ WIRELESS = ARMonitoredClient(
             ),
         ),
         link=LINK,
-    )
+    ),
+    link_rate=ARClientLinkRate(rate=650e6),
 )
 # Wireless, but without a link of a known band
 UNLINKED = ARMonitoredClient(
@@ -142,6 +149,9 @@ def test_unique_ids() -> None:
         ("monitored_network", OFFLINE, None),
         ("monitored_signal", WIRELESS, -52),
         ("monitored_signal", WIRED, None),
+        ("monitored_link_rate", WIRED, 2.5e9),
+        ("monitored_link_rate", WIRELESS, 650e6),
+        ("monitored_link_rate", OFFLINE, None),
         ("monitored_rx_rate", WIRELESS, 866e6),
         ("monitored_tx_rate", WIRELESS, 650e6),
         ("monitored_rx_rate", WIRED, None),
@@ -168,6 +178,8 @@ def test_connection_options() -> None:
 @pytest.mark.parametrize(
     ("key", "item", "expected"),
     [
+        ("monitored_link_rate", WIRED, {"port": "LAN 2"}),
+        ("monitored_link_rate", WIRELESS, {"port": None}),
         ("monitored_network", WIRELESS, {"guest": True, "sdn": "guest"}),
         ("monitored_network", OFFLINE, {"guest": None, "sdn": None}),
         (

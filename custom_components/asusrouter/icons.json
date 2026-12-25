@@ -219,6 +219,9 @@
           "schedule": "mdi:web-clock"
         }
       },
+      "monitored_link_rate": {
+        "default": "mdi:speedometer"
+      },
       "monitored_network": {
         "default": "mdi:wifi"
       },

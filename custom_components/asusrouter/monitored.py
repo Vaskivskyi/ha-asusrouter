@@ -10,12 +10,22 @@ from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
 from asusrouter.modules.clients import (
     ARClient,
     ARClientGroupState,
+    ARClientLinkRate,
+    ARClientPort,
     ARClientsSourceUniversal,
+    read_link_rate,
     summarize_client_group,
 )
 from asusrouter.modules.parental_control import ARParentalControlField
+from asusrouter.modules.ports import (
+    ARPortCapability,
+    ARPortProperty,
+    ARPortsData,
+    ARPortsSourceUniversal,
+    ARPortType,
+)
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.config_entries import ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import (
@@ -27,6 +37,7 @@ from homeassistant.helpers.typing import Undefined
 from .clients import get_client_device_info, get_client_entries
 from .const import (
     CONF_MACS,
+    CONF_PORTS,
     DATA_ADOPTED,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
@@ -58,6 +69,92 @@ class ARMonitoredClient:
     name: str | None = None
     # Name of the AiMesh node the active MAC is connected to
     node: str | None = None
+    link_rate: ARClientLinkRate = ARClientLinkRate()
+
+
+# Port labels as printed on the device
+_PORT_LABELS = {"L": "LAN", "W": "WAN"}
+
+
+def _get_linked_ports(subentry: ConfigSubentry) -> list[ARClientPort]:
+    """Get the ports a monitored client is plugged into."""
+
+    return [_get_port(value) for value in subentry.data.get(CONF_PORTS, [])]
+
+
+def _get_port(value: str) -> ARClientPort:
+    """Get a port from its saved value."""
+
+    mac, _, name = value.partition("_")
+    return ARClientPort(node=MacAddress.from_value(mac), name=name)
+
+
+def get_port_label(name: str) -> str:
+    """Get the label of a port from its native name."""
+
+    label = _PORT_LABELS.get(name[:1])
+    if label is None or not (number := name[1:]).isdigit():
+        return name
+    # As the web panel shows it
+    return label if name == "W0" else f"{label} {number}"
+
+
+def _get_ports(config_entry: ARConfigEntry) -> dict[MacAddress, ARPortsData]:
+    """Get the ports of the last read, empty when it failed."""
+
+    coordinator = config_entry.runtime_data.coordinators.get(
+        ARPortsSourceUniversal
+    )
+    if coordinator is None or not coordinator.last_update_success:
+        return {}
+
+    ports: dict[MacAddress, ARPortsData] = coordinator.data or {}
+    return ports
+
+
+def _get_node_name(config_entry: ARConfigEntry, mac: MacAddress) -> str:
+    """Get the name of a node, its MAC when not known."""
+
+    runtime_data = config_entry.runtime_data
+    if (node := _get_topology(config_entry).get(mac)) is not None:
+        _, name = runtime_data.bridge.get_node_naming(node)
+        return name
+
+    # A device without AiMesh reports no nodes
+    if mac == runtime_data.bridge.identity.mac:
+        return config_entry.title
+    return to_mac(mac)
+
+
+def get_port_options(
+    config_entry: ARConfigEntry, saved: list[str]
+) -> dict[str, str]:
+    """Get the label of every port a client can be plugged into.
+
+    The saved ones stay, even when their node is not reported.
+    """
+
+    loaded = config_entry.state is ConfigEntryState.LOADED
+    reported = [
+        f"{to_mac(mac)}_{port[ARPortProperty.NATIVE_NAME]}"
+        for mac, data in (_get_ports(config_entry) if loaded else {}).items()
+        for port in data.ports
+        if port.get(ARPortProperty.KIND) is ARPortType.ETHERNET
+        # Inside of the device
+        and ARPortCapability.INTRAMODULE
+        not in port.get(ARPortProperty.CAPABILITIES, [])
+    ]
+
+    options: dict[str, str] = {}
+    for value in dict.fromkeys((*reported, *saved)):
+        port = _get_port(value)
+        node = (
+            _get_node_name(config_entry, port.node)
+            if loaded
+            else to_mac(port.node)
+        )
+        options[value] = f"{node} - {get_port_label(port.name)}"
+    return options
 
 
 def _get_topology(config_entry: ARConfigEntry) -> ARAiMeshTopology:
@@ -83,6 +180,9 @@ def get_monitored_client(
     )
     item = ARMonitoredClient(
         summarize_client_group(clients, macs), macs, subentry.title
+    )
+    item.link_rate = read_link_rate(
+        item.group, _get_linked_ports(subentry), _get_ports(config_entry)
     )
     client = item.group.client
     connection = None if client is None else client.connection

@@ -69,11 +69,13 @@
           "description": "Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
+            "ports": "Physische Ports",
             "name": "Name",
             "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
             "another": "Diesen speichern und ein leeres Formular für den nächsten öffnen"
           }
@@ -83,11 +85,13 @@
           "description": "Hinzugefügte Clients: {count}. Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
+            "ports": "Physische Ports",
             "name": "Name",
             "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
             "another": "Beim letzten Client abwählen. Um ohne weiteren Client abzuschließen, auch die Clients leer lassen"
           }
@@ -97,10 +101,12 @@
           "description": "Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
+            "ports": "Physische Ports",
             "name": "Name"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Erlaubt",
           "block": "Gesperrt",
           "schedule": "Zeitplan"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Verbindungsrate",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

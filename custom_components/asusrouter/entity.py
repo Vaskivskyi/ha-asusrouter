@@ -77,6 +77,8 @@ class AREntityDescription(EntityDescription):
     # Whether the device with the given MAC has the entity, known at setup
     # without reading the source, always when None
     present_fn: Callable[[ARRuntimeData, MacAddress], bool] | None = None
+    # Another source the value depends on, None when only on its own
+    also_source: ARDataSource | None = None
     # The source is read only while an enabled entity needs it, never at
     # setup
     on_demand: bool = False
@@ -374,6 +376,15 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         # Otherwise its first value waits for the next poll
         if self.entity_description.on_demand and self.coordinator.data is None:
             await self.coordinator.async_request_refresh()
+
+        # Listening keeps the other source read, whatever else needs it
+        if (also_source := self.entity_description.also_source) is None:
+            return
+        coordinators = self.coordinator.config_entry.runtime_data.coordinators
+        if (also := coordinators.get(also_source)) is not None:
+            self.async_on_remove(
+                also.async_add_listener(self._handle_coordinator_update)
+            )
 
     @callback
     def _handle_coordinator_update(self) -> None:
