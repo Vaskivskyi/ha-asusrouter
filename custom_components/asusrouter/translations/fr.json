@@ -69,11 +69,13 @@
           "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
+            "ports": "Ports physiques",
             "name": "Nom",
             "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
             "another": "Enregistrer celui-ci et ouvrir un formulaire vide pour le suivant"
           }
@@ -83,11 +85,13 @@
           "description": "Clients ajoutés : {count}. Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
+            "ports": "Ports physiques",
             "name": "Nom",
             "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
             "another": "Décochez pour le dernier client. Pour terminer sans en ajouter, laissez aussi les clients vides"
           }
@@ -97,10 +101,12 @@
           "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
+            "ports": "Ports physiques",
             "name": "Nom"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Autorisé",
           "block": "Bloqué",
           "schedule": "Planifié"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Débit de liaison",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

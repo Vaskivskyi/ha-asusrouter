@@ -69,11 +69,13 @@
           "description": "Un dispositivo, con todas las direcciones MAC con las que se conecta",
           "data": {
             "macs": "Clientes",
+            "ports": "Puertos físicos",
             "name": "Nombre",
             "another": "Añadir otro cliente"
           },
           "data_description": {
             "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
             "name": "Déjalo vacío para usar el nombre que indica el dispositivo",
             "another": "Guardar este y abrir un formulario vacío para el siguiente"
           }
@@ -83,11 +85,13 @@
           "description": "Clientes añadidos: {count}. Un dispositivo, con todas las direcciones MAC con las que se conecta",
           "data": {
             "macs": "Clientes",
+            "ports": "Puertos físicos",
             "name": "Nombre",
             "another": "Añadir otro cliente"
           },
           "data_description": {
             "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
             "name": "Déjalo vacío para usar el nombre que indica el dispositivo",
             "another": "Desmárcalo para el último cliente. Para terminar sin añadir ninguno, deja también vacíos los clientes"
           }
@@ -97,10 +101,12 @@
           "description": "Un dispositivo, con todas las direcciones MAC con las que se conecta",
           "data": {
             "macs": "Clientes",
+            "ports": "Puertos físicos",
             "name": "Nombre"
           },
           "data_description": {
             "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
             "name": "Déjalo vacío para usar el nombre que indica el dispositivo"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Permitido",
           "block": "Bloqueado",
           "schedule": "Programado"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Velocidad de enlace",
+        "state_attributes": {
+          "port": {
+            "name": "Puerto"
+          }
         }
       },
       "monitored_network": {

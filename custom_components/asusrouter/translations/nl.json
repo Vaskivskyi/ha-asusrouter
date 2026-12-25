@@ -69,11 +69,13 @@
           "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
+            "ports": "Fysieke poorten",
             "name": "Naam",
             "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
             "another": "Deze opslaan en een leeg formulier voor de volgende openen"
           }
@@ -83,11 +85,13 @@
           "description": "Toegevoegde clients: {count}. Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
+            "ports": "Fysieke poorten",
             "name": "Naam",
             "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
             "another": "Uitvinken bij de laatste client. Laat ook de clients leeg om af te ronden zonder er een toe te voegen"
           }
@@ -97,10 +101,12 @@
           "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
+            "ports": "Fysieke poorten",
             "name": "Naam"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Toegestaan",
           "block": "Geblokkeerd",
           "schedule": "Schema"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Verbindingssnelheid",
+        "state_attributes": {
+          "port": {
+            "name": "Poort"
+          }
         }
       },
       "monitored_network": {

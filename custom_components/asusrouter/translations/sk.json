@@ -69,11 +69,13 @@
           "description": "Jedno zariadenie so všetkými MAC adresami, s ktorými sa pripája",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Názov",
             "another": "Pridať ďalšieho klienta"
           },
           "data_description": {
             "macs": "Vyberte klientov hlásených zariadením alebo zadajte MAC adresy",
+            "ports": "Porty, ku ktorým je klient pripojený káblom, pre jeho rýchlosť spojenia. Za switchom je to rýchlosť spojenia switcha",
             "name": "Nechajte prázdne na použitie názvu, ktorý hlási zariadenie",
             "another": "Uložiť tohto a otvoriť prázdny formulár pre ďalšieho"
           }
@@ -83,11 +85,13 @@
           "description": "Pridaní klienti: {count}. Jedno zariadenie so všetkými MAC adresami, s ktorými sa pripája",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Názov",
             "another": "Pridať ďalšieho klienta"
           },
           "data_description": {
             "macs": "Vyberte klientov hlásených zariadením alebo zadajte MAC adresy",
+            "ports": "Porty, ku ktorým je klient pripojený káblom, pre jeho rýchlosť spojenia. Za switchom je to rýchlosť spojenia switcha",
             "name": "Nechajte prázdne na použitie názvu, ktorý hlási zariadenie",
             "another": "Pri poslednom klientovi zrušte označenie. Na dokončenie bez pridania nechajte prázdnych aj klientov"
           }
@@ -97,10 +101,12 @@
           "description": "Jedno zariadenie so všetkými MAC adresami, s ktorými sa pripája",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Názov"
           },
           "data_description": {
             "macs": "Vyberte klientov hlásených zariadením alebo zadajte MAC adresy",
+            "ports": "Porty, ku ktorým je klient pripojený káblom, pre jeho rýchlosť spojenia. Za switchom je to rýchlosť spojenia switcha",
             "name": "Nechajte prázdne na použitie názvu, ktorý hlási zariadenie"
           }
         }
@@ -643,6 +649,14 @@
           "allow": "Povolené",
           "block": "Blokované",
           "schedule": "Plán"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Rýchlosť spojenia",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {

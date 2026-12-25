@@ -107,13 +107,17 @@ def test_mask_macs() -> None:
         {
             "macs": (str(mac),),
             "nested": [{"mac": str(mac)}],
+            "ports": [f"{mac}_L2"],
             "title": "TV",
+            "type": "other_clients",
             "version": 6,
         }
     ) == {
         "macs": [masked],
         "nested": [{"mac": masked}],
+        "ports": [f"{masked}_L2"],
         "title": "TV",
+        "type": "other_clients",
         "version": 6,
     }
 

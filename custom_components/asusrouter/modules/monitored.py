@@ -20,6 +20,7 @@ from asusrouter.modules.parental_control import (
     ARParentalControlCommand,
     ARParentalControlField,
 )
+from asusrouter.modules.ports import ARPortsSourceUniversal
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -41,7 +42,7 @@ from ..helpers import (
     to_option,
     to_str,
 )
-from ..monitored import ARMonitoredClient, get_monitored_client
+from ..monitored import ARMonitoredClient, get_monitored_client, get_port_label
 
 # Every monitored client entity reads its active MAC from the clients
 _MONITORED: dict[str, Any] = {
@@ -193,6 +194,13 @@ def _get_rate(name: str) -> Any:
     return _read
 
 
+def _get_link_rate_attributes(item: ARMonitoredClient) -> dict[str, Any]:
+    """Get the attributes of the link rate, the port in use when wired."""
+
+    port = item.link_rate.port
+    return {"port": None if port is None else get_port_label(port.name)}
+
+
 def _get_rssi(item: ARMonitoredClient) -> int | None:
     """Get the signal strength of the active link."""
 
@@ -295,6 +303,16 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
+        **_MONITORED,
+    ),
+    ARSensorDescription(
+        key="monitored_link_rate",
+        translation_key="monitored_link_rate",
+        unique_id_fn=_unique_id("Link rate"),
+        value_fn=lambda item: item.link_rate.rate,
+        attributes_fn=_get_link_rate_attributes,
+        also_source=ARPortsSourceUniversal,
+        **{**_RATE, "entity_registry_enabled_default": True},
         **_MONITORED,
     ),
     ARSensorDescription(
