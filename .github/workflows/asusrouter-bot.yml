@@ -44,17 +44,8 @@ jobs:
               return;
             }
 
-            // The router, then one AiMesh node per line (model first)
-            const models = new Set();
-            const router = section('Device model').split('\n')[0].trim();
-            if (router) models.add(router);
-            for (const line of section('AiMesh nodes').split('\n')) {
-              const model = line.replace(/^[-*\s]+/, '').split(/[,;]/)[0].trim();
-              if (model) models.add(model);
-            }
-
             const missing = [];
-            if (!router) missing.push('**Device model**');
+            if (!section('Device model')) missing.push('**Device model**');
             if (!section('Firmware version')) missing.push('**Firmware version**');
             if (!section(type.details)) missing.push(`**${type.details}**`);
 
@@ -70,7 +61,7 @@ jobs:
             await github.rest.issues.addLabels({
               ...repo,
               issue_number: issue.number,
-              labels: [type.label, ...[...models].map((model) => `device: ${model}`)],
+              labels: [type.label],
             });
 
             // One comment about missing information, updated on every edit
@@ -101,4 +92,23 @@ jobs:
                 comment_id: previous.id,
                 body: `${MARKER}\nThanks, all the required information is there 👍`,
               });
+            }
+
+            // Core ASUSWRT next to the integration: label and one note with the compatibility page
+            const ASUSWRT_LABEL = 'asuswrt';
+            const ASUSWRT_MARKER = '<!-- ar-asuswrt-hint -->';
+            const coreAsuswrt = section('Core ASUSWRT integration');
+            if (coreAsuswrt === 'Yes') {
+              await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: [ASUSWRT_LABEL] });
+              if (!comments.some((c) => c.body.includes(ASUSWRT_MARKER))) {
+                const text = [
+                  ASUSWRT_MARKER,
+                  'Hello there,',
+                  '',
+                  'You marked that you have the core ASUSWRT integration in the same Home Assistant. Both integrations use the `asusrouter` library, and they work together only when they need the same version of it. Please check [Integration compatibility](https://asusrouter.vaskivskyi.com/compatibility/integration/) for your Home Assistant version',
+                ].join('\n');
+                await github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: text });
+              }
+            } else if (coreAsuswrt === 'No' && issue.labels.some((l) => l.name === ASUSWRT_LABEL)) {
+              await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name: ASUSWRT_LABEL });
             }

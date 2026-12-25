@@ -1,0 +1,86 @@
+name: Bump Home Assistant
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+env:
+  DEFAULT_PYTHON_VERSION: 3.14
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade-homeassistant:
+    name: Bump Home Assistant
+    runs-on: ubuntu-latest
+    concurrency:
+      group: upgrade-homeassistant
+      cancel-in-progress: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          persist-credentials: false
+
+      - name: Setup Python and uv
+        uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: ${{ env.DEFAULT_PYTHON_VERSION }}
+
+      # The newest version on PyPI, betas included
+      - name: Bump the pinned version
+        id: bump
+        run: |
+          VERSION=$(uv run --no-project python scripts/ha_versions.py bump)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git diff --quiet; then
+            echo "Home Assistant $VERSION is the newest version"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            uv lock
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub App token
+        if: steps.bump.outputs.changed == 'true'
+        id: app_token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ secrets.AR_APP_ID }}
+          private-key: ${{ secrets.AR_APP_KEY }}
+
+      - name: Create (update) Pull Request if changes
+        id: create-pr
+        if: steps.bump.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          sign-commits: true
+          commit-message: "🤖 Autoupdate: bump homeassistant to ${{ steps.bump.outputs.version }}"
+          base: dev
+          branch: "bot-ha-upgrade"
+          add-paths: |
+            pyproject.toml
+            uv.lock
+          title: "Bump homeassistant to ${{ steps.bump.outputs.version }}"
+          body: |
+            # 🤖 Automated update of Home Assistant on the dev branch
+            This PR was created automatically by a bot to test the integration with the newest
+            Home Assistant version, betas included. If the CI and actions pass successfully, it
+            will be merged automatically.
+          author: "asusrouter-bot <asusrouter-bot@users.noreply.github.com>"
+          committer: "asusrouter-bot <asusrouter-bot@users.noreply.github.com>"
+          labels: dependencies, bot
+          delete-branch: true
+
+      - name: Enable Pull Request Automerge
+        if: steps.create-pr.outputs.pull-request-number != ''
+        uses: peter-evans/enable-pull-request-automerge@v3.0.0
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          pull-request-number: ${{ steps.create-pr.outputs.pull-request-number }}
+          merge-method: squash

@@ -13,6 +13,7 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
 from . import ARConfigEntry
+from .helpers import mask_macs
 
 # Entry data identifying the user or the device
 TO_REDACT_ENTRY = {
@@ -80,7 +81,9 @@ async def async_get_config_entry_diagnostics(
     identity = runtime_data.bridge.identity
 
     return {
-        "entry": async_redact_data(config_entry.as_dict(), TO_REDACT_ENTRY),
+        "entry": mask_macs(
+            async_redact_data(config_entry.as_dict(), TO_REDACT_ENTRY)
+        ),
         "device": {
             "brand": identity.brand,
             "firmware": str(identity.firmware),
