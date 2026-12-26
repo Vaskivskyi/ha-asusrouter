@@ -229,7 +229,11 @@ def test_tracker() -> None:
         name="Phone",
         connection=ARClientConnection(ip=IpAddress.from_value("192.0.2.10")),
     )
-    data = {CLIENT_MAC: client}
+    data = {
+        CLIENT_MAC: client,
+        # Kept from an earlier read
+        NODE_MAC: ARClient(mac=NODE_MAC, reported=False),
+    }
 
     assert TRACKER.source is ARClientsSourceUniversal
     assert TRACKER.entity_registry_enabled_default is False
