@@ -49,6 +49,7 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
 BUTTONS: tuple[ARButtonDescription, ...] = (
     *aimesh.BUTTONS,
     *clients.BUTTONS,
+    *firmware.BUTTONS,
     *service.BUTTONS,
     *wan.BUTTONS,
 )

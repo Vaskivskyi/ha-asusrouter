@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.action import ARAction
+from asusrouter.modules.clock import ARClockSourceUniversal
+from asusrouter.modules.firmware import (
+    ARFirmwareCommand,
+    ARFirmwareNoteLine,
+    ARFirmwareState,
+)
+from asusrouter.modules.firmware.action import ARFirmwareAction
 from asusrouter.modules.source import ARDataSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.binary_sensor import (
@@ -42,6 +50,7 @@ from .helpers import (
     to_mac,
     to_unique_id,
 )
+from .install import async_wait_installed
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -134,6 +143,8 @@ class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
     action_fn: Callable[[Any], ARAction] | None = None
     # Runs in Home Assistant instead of an action on the device
     press_fn: Callable[[HomeAssistant, ARConfigEntry], None] | None = None
+    # Installs a firmware instead of running an action
+    install_command: ARFirmwareCommand | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -200,7 +211,13 @@ class ARUpdateDescription(AREntityDescription, UpdateEntityDescription):
     # The installed version is the value, the latest one is read here
     latest_fn: Callable[[Any], str | None]
     # Reads the release notes, none when None
-    release_notes_fn: Callable[[Any], str | None] | None = None
+    release_notes_fn: Callable[[Any], Iterable[ARFirmwareNoteLine]] | None = (
+        None
+    )
+    # Installs the update, only shown when None
+    install_command: ARFirmwareCommand | None = None
+    # Whether the device can install the update
+    installable_fn: Callable[[ARBridge], bool] | None = None
 
 
 def _get_data(
@@ -439,6 +456,42 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         # Otherwise the new state waits for the next poll
         if refresh:
             await self.coordinator.async_refresh()
+
+    async def _async_install_firmware(
+        self, command: ARFirmwareCommand
+    ) -> None:
+        """Install the offered firmware and wait until the device is back."""
+
+        coordinator = self.coordinator
+        config_entry = coordinator.config_entry
+        bridge = config_entry.runtime_data.bridge
+
+        if bridge.installing:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_installing",
+            )
+
+        # The group can have an update for the nodes only
+        firmware = coordinator.data
+        restarts = isinstance(firmware, ARFirmwareState) and firmware.web.state
+
+        bridge.installing = True
+        coordinator.async_update_listeners()
+        try:
+            # A restart is seen by the uptime falling below its last value
+            with suppress(AsusRouterError):
+                await bridge.async_fetch(ARClockSourceUniversal)
+            await self._async_run_action(
+                ARFirmwareAction(command=command), refresh=False
+            )
+            if restarts:
+                await async_wait_installed(config_entry)
+        finally:
+            bridge.installing = False
+            if config_entry.state is ConfigEntryState.LOADED:
+                await coordinator.async_refresh()
+                coordinator.async_update_listeners()
 
 
 class ARToggleEntity(AREntity):

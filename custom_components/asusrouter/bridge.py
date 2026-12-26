@@ -9,6 +9,7 @@ from typing import Any
 import aiohttp
 from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.config import ARConfigKey
+from asusrouter.error import AsusRouterTimeoutError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshRole,
@@ -62,6 +63,8 @@ class ARBridge:
         )
 
         self._api = self._get_api(configs, session)
+        # Set while the device installs a firmware and restarts
+        self.installing = False
 
     # ---------------------------
     # Properties -->
@@ -168,7 +171,8 @@ class ARBridge:
     async def async_connect(self) -> None:
         """Connect to the device and read its identity."""
 
-        await self._api.async_connect()
+        if not await self._api.async_connect():
+            raise AsusRouterTimeoutError("The device did not answer in time")
 
     async def async_close(self) -> None:
         """Log out from the device and release the connection."""

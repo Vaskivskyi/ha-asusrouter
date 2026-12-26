@@ -8,10 +8,15 @@ from unittest.mock import AsyncMock, Mock, call, patch
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.aimesh import ARAiMeshSourceUniversal
+from asusrouter.modules.aimesh.enums import ARAiMeshCapability
 from asusrouter.modules.clients import ARClientsSourceUniversal
 from asusrouter.modules.common.access import ARAccessError
 from asusrouter.modules.common.device import AROperationMode
-from asusrouter.modules.firmware import ARFirmwareSourceUniversal
+from asusrouter.modules.firmware import (
+    ARFirmware,
+    ARFirmwareCapability,
+    ARFirmwareSourceUniversal,
+)
 from asusrouter.modules.parental_control import (
     ARParentalControlSourceUniversal,
 )
@@ -44,6 +49,7 @@ from custom_components.asusrouter.modules import (
     clients,
     ddns,
     firewall,
+    firmware,
     monitored,
     network,
     parental_control,
@@ -60,6 +66,12 @@ BANDS = [band for band in ARWiFiBand if band is not ARWiFiBand.UNKNOWN]
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
 OWNED_NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:02")
 INTERFACES = frozenset({ARTrafficType.WAN})
+CAPABILITIES: dict[ARSupportType, Any] = {
+    ARSupportType.AIMESH_CAPABILITIES: ARAiMeshCapability,
+    ARSupportType.FIRMWARE_CAPABILITIES: ARFirmwareCapability,
+    ARSupportType.WAN_CAPABILITIES: ARWANCapability,
+}
+FIRMWARE = "3.0.0.6.102_40000-g1a2b3c4"
 
 
 @pytest.fixture(autouse=True)
@@ -174,12 +186,13 @@ def _get_bridge(
     # The device lists itself among the nodes
     bridge.identity.aimesh.nodes = {"device": Mock()}
     bridge.identity.wifi = {band: unit for unit, band in enumerate(BANDS)}
-    # Every boolean support flag and WAN capability set
+    bridge.identity.firmware = ARFirmware.from_string(FIRMWARE)
+    # Every boolean support flag and capability set
     bridge.identity.support = Mock(
         get=Mock(
             side_effect=lambda key: (
-                dict.fromkeys(ARWANCapability, True)
-                if key is ARSupportType.WAN_CAPABILITIES
+                dict.fromkeys(CAPABILITIES[key], True)
+                if key in CAPABILITIES
                 else True
             )
         )
@@ -293,6 +306,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *network.BINARY_SENSORS,
         *network.SWITCHES,
         *parental_control.SWITCHES,
+        *firmware.BUTTONS,
         *port_forwarding.SENSORS,
         *port_forwarding.SWITCHES,
         *vpn.BINARY_SENSORS,

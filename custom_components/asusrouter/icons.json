@@ -93,6 +93,9 @@
       "restart_wireless": {
         "default": "mdi:wifi-refresh"
       },
+      "update_all": {
+        "default": "mdi:update"
+      },
       "wan_reconnect": {
         "default": "mdi:wan"
       },

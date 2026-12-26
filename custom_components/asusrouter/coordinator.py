@@ -23,10 +23,11 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
+    UpdateFailedUnreachable,
 )
 
 from .const import DOMAIN
-from .errors import is_auth_error
+from .errors import is_auth_error, is_unreachable_error
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -65,6 +66,9 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
         """Fetch the source from the device."""
 
         bridge = self.config_entry.runtime_data.bridge
+        # A restarting device has nothing to read
+        if bridge.installing:
+            raise UpdateFailedUnreachable("The device installs a firmware")
 
         try:
             content = await bridge.async_fetch(self._source)
@@ -74,9 +78,29 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
                 raise ConfigEntryAuthFailed(
                     "Device refused the saved credentials"
                 ) from ex
+            if is_unreachable_error(ex):
+                # A read can be open when the installation starts
+                if not bridge.installing:
+                    self._log_unreachable(ex)
+                raise UpdateFailedUnreachable(
+                    f"Cannot fetch `{self._source}`: {ex}"
+                ) from ex
             raise UpdateFailed(f"Cannot fetch `{self._source}`: {ex}") from ex
 
+        self.config_entry.runtime_data.unreachable.discard(self._source)
         return self._get_content(content)
+
+    def _log_unreachable(self, error: AsusRouterError) -> None:
+        """Log an unreachable device once, not for each of its sources."""
+
+        unreachable = self.config_entry.runtime_data.unreachable
+        if not unreachable:
+            _LOGGER.warning(
+                "Device `%s` does not answer: %s",
+                self.config_entry.title,
+                error,
+            )
+        unreachable.add(self._source)
 
     @abstractmethod
     def _get_content(self, content: Any) -> DataT:

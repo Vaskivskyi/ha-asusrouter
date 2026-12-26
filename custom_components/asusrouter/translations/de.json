@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Drahtlosnetzwerk neu starten"
       },
+      "update_all": {
+        "name": "Router und Knoten aktualisieren"
+      },
       "wan_reconnect": {
         "name": "WAN neu verbinden"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "Clients können erst bereinigt werden, wenn sie gelesen wurden"
+    },
+    "firmware_installing": {
+      "message": "Eine Firmware wird bereits installiert"
+    },
+    "firmware_not_installed": {
+      "message": "Der Router ist mit der alten Firmware neu gestartet, das Update wurde nicht installiert"
+    },
+    "firmware_timeout": {
+      "message": "Der Router war nicht rechtzeitig mit der neuen Firmware zurück"
     },
     "monitored_client": {
       "message": "Entfernen Sie zuerst den überwachten Client dieses Geräts"

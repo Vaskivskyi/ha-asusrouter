@@ -8,6 +8,7 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
+from asusrouter.error import AsusRouterConnectionError, AsusRouterTimeoutError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshSourceUniversal,
@@ -24,7 +25,10 @@ from asusrouter.modules.system_status import (
 )
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 import pytest
 
 from custom_components.asusrouter import ARRuntimeData
@@ -56,7 +60,7 @@ def _get_entry(
 ) -> Mock:
     """Create a config entry with a bridge mocked."""
 
-    bridge = Mock()
+    bridge = Mock(installing=False)
     bridge.async_fetch = AsyncMock(
         return_value=content, side_effect=side_effect
     )
@@ -126,6 +130,79 @@ async def test_update_data_failed() -> None:
         UpdateFailed, match=re.escape(f"`{SOURCE}`: Device timed out")
     ):
         await coordinator._async_update_data()
+
+
+async def test_update_data_installing() -> None:
+    """Test that a device installing a firmware is not read."""
+
+    entry = _get_entry()
+    entry.runtime_data.bridge.installing = True
+
+    with pytest.raises(UpdateFailedUnreachable):
+        await _get_coordinator(entry)._async_update_data()
+
+    entry.runtime_data.bridge.async_fetch.assert_not_awaited()
+    assert not entry.runtime_data.unreachable
+
+
+async def test_update_data_installing_open_read(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that a read cut by the installation is not logged."""
+
+    entry = _get_entry()
+    bridge = entry.runtime_data.bridge
+
+    async def _cut(_: Any) -> None:
+        """Start the installation while the read is open."""
+
+        bridge.installing = True
+        raise AsusRouterConnectionError("Cut")
+
+    bridge.async_fetch.side_effect = _cut
+
+    with pytest.raises(UpdateFailedUnreachable):
+        await _get_coordinator(entry)._async_update_data()
+
+    assert not caplog.records
+    assert not entry.runtime_data.unreachable
+
+
+async def test_update_data_unreachable(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that an unreachable device is logged once for all its sources."""
+
+    entry = _get_entry()
+    fetch = entry.runtime_data.bridge.async_fetch
+    coordinators = [
+        ARStateCoordinator(Mock(), entry, source, INTERVAL)
+        for source in (SOURCE, OTHER_SOURCE)
+    ]
+
+    async def _outage() -> None:
+        """Fail every coordinator."""
+
+        fetch.side_effect = [
+            AsusRouterConnectionError("Refused"),
+            AsusRouterTimeoutError("Timeout"),
+        ]
+        for coordinator in coordinators:
+            with pytest.raises(UpdateFailedUnreachable):
+                await coordinator._async_update_data()
+
+    await _outage()
+    assert len(caplog.records) == 1
+    assert "Refused" in caplog.text
+
+    fetch.side_effect = None
+    for coordinator in coordinators:
+        await coordinator._async_update_data()
+    assert not entry.runtime_data.unreachable
+
+    # The next outage is a new one
+    await _outage()
+    assert len(caplog.records) == len(coordinators)
 
 
 async def test_update_data_wrong_credentials() -> None:

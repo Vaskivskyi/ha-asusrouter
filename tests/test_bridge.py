@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.const import DEFAULT_IDENTITY_BRAND
+from asusrouter.error import AsusRouterTimeoutError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshRole,
@@ -444,6 +445,17 @@ def test_get_node_device_info(
 # ---------------------------
 # CONNECTION -->
 # ---------------------------
+
+
+async def test_connect_no_answer() -> None:
+    """Test that a device without an answer is not set up."""
+
+    bridge = _get_bridge()
+    api: Any = bridge._api
+    api.async_connect.return_value = False
+
+    with pytest.raises(AsusRouterTimeoutError):
+        await bridge.async_connect()
 
 
 @pytest.mark.parametrize("method", ["async_connect", "async_close"])

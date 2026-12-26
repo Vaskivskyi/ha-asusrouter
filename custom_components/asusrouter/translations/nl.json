@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Draadloos netwerk herstarten"
       },
+      "update_all": {
+        "name": "Router en nodes bijwerken"
+      },
       "wan_reconnect": {
         "name": "WAN opnieuw verbinden"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "Clients kunnen pas worden opgeschoond nadat ze zijn gelezen"
+    },
+    "firmware_installing": {
+      "message": "Er wordt al firmware geïnstalleerd"
+    },
+    "firmware_not_installed": {
+      "message": "De router is opnieuw gestart met de oude firmware, de update is niet geïnstalleerd"
+    },
+    "firmware_timeout": {
+      "message": "De router was niet op tijd terug met de nieuwe firmware"
     },
     "monitored_client": {
       "message": "Verwijder eerst de gevolgde client van dit apparaat"

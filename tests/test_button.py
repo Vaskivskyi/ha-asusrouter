@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 
+from asusrouter.modules.firmware import ARFirmwareCommand
+
 from custom_components.asusrouter import button
 from custom_components.asusrouter.button import ARButton
 from custom_components.asusrouter.modules import BUTTONS
@@ -53,6 +55,25 @@ async def test_press_fn() -> None:
 
     press_fn.assert_called_once_with(entity.hass, coordinator.config_entry)
     run.assert_not_awaited()
+
+
+async def test_press_install() -> None:
+    """Test that a button installing a firmware runs no action itself."""
+
+    description = replace(
+        BUTTONS[0],
+        action_fn=None,
+        press_fn=None,
+        install_command=ARFirmwareCommand.INSTALL_ALL,
+    )
+    entity = ARButton(Mock(), description, MAC)
+
+    with patch.object(
+        ARButton, "_async_install_firmware", AsyncMock()
+    ) as install:
+        await entity.async_press()
+
+    install.assert_awaited_once_with(ARFirmwareCommand.INSTALL_ALL)
 
 
 async def test_press_nothing() -> None:

@@ -80,6 +80,8 @@ class ARRuntimeData:
     topology: ARAiMeshTopology = field(default_factory=ARAiMeshTopology)
     # Traffic links of the device's own interfaces at setup
     interfaces: frozenset[ARTrafficLink] = frozenset()
+    # Sources the device did not answer for at their last read
+    unreachable: set[ARDataSource] = field(default_factory=set)
     # Connection settings in use, a change needs a reload
     settings: dict[str, Any] = field(default_factory=dict)
 

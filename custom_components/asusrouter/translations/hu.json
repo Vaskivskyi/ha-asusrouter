@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Vezeték nélküli hálózat újraindítása"
       },
+      "update_all": {
+        "name": "Router és csomópontok frissítése"
+      },
       "wan_reconnect": {
         "name": "WAN újracsatlakoztatása"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "A kliensek nem tisztíthatók, amíg nincsenek beolvasva"
+    },
+    "firmware_installing": {
+      "message": "Már folyamatban van egy firmware telepítése"
+    },
+    "firmware_not_installed": {
+      "message": "A router a régi firmware-rel indult újra, a frissítés nem települt"
+    },
+    "firmware_timeout": {
+      "message": "A router nem tért vissza időben az új firmware-rel"
     },
     "monitored_client": {
       "message": "Először távolítsa el az eszköz figyelt kliensét"

@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Restartovat bezdrátovou síť"
       },
+      "update_all": {
+        "name": "Aktualizovat router a uzly"
+      },
       "wan_reconnect": {
         "name": "Znovu připojit WAN"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "Klienty nelze vyčistit, dokud nejsou načteni"
+    },
+    "firmware_installing": {
+      "message": "Firmware se již instaluje"
+    },
+    "firmware_not_installed": {
+      "message": "Router se restartoval se starým firmwarem, aktualizace nebyla nainstalována"
+    },
+    "firmware_timeout": {
+      "message": "Router se včas nevrátil s novým firmwarem"
     },
     "monitored_client": {
       "message": "Nejprve odeberte sledovaného klienta tohoto zařízení"
