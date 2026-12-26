@@ -69,11 +69,13 @@
           "description": "一台裝置，包含它連線時使用的所有 MAC 位址",
           "data": {
             "macs": "用戶端",
+            "ports": "實體連接埠",
             "name": "名稱",
             "another": "再新增一個用戶端"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
             "name": "留空則使用裝置回報的名稱",
             "another": "儲存這一個，並開啟空白表單新增下一個"
           }
@@ -83,11 +85,13 @@
           "description": "已新增用戶端：{count}。一台裝置，包含它連線時使用的所有 MAC 位址",
           "data": {
             "macs": "用戶端",
+            "ports": "實體連接埠",
             "name": "名稱",
             "another": "再新增一個用戶端"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
             "name": "留空則使用裝置回報的名稱",
             "another": "最後一個用戶端請取消勾選。若要不新增就結束，也請將用戶端留空"
           }
@@ -97,10 +101,12 @@
           "description": "一台裝置，包含它連線時使用的所有 MAC 位址",
           "data": {
             "macs": "用戶端",
+            "ports": "實體連接埠",
             "name": "名稱"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
+            "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
             "name": "留空則使用裝置回報的名稱"
           }
         }
@@ -275,7 +281,7 @@
         "name": "檢查公開 IP"
       },
       "clean_up_clients": {
-        "name": "清除用戶端"
+        "name": "清理用戶端"
       },
       "node_reboot": {
         "name": "重新啟動"
@@ -640,9 +646,17 @@
       "monitored_internet_access": {
         "name": "網際網路存取",
         "state": {
-          "allow": "允許",
+          "allow": "已允許",
           "block": "已封鎖",
           "schedule": "排程"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "連結速率",
+        "state_attributes": {
+          "port": {
+            "name": "連接埠"
+          }
         }
       },
       "monitored_network": {
@@ -808,7 +822,7 @@
         "name": "{link} 平均上傳速度"
       },
       "uptime": {
-        "name": "運行時間"
+        "name": "運作時間"
       },
       "usb_port": {
         "name": "連接埠 {port}",
@@ -1128,7 +1142,7 @@
       "message": "{entity} 未套用該動作"
     },
     "clients_unread": {
-      "message": "讀取用戶端前無法清除用戶端"
+      "message": "讀取用戶端前無法清理用戶端"
     },
     "monitored_client": {
       "message": "請先移除此裝置的受監控用戶端"
