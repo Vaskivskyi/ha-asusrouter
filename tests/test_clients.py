@@ -20,7 +20,7 @@ from custom_components.asusrouter import clients
 from custom_components.asusrouter.clients import (
     _get_client_mac,
     async_clean_up_clients,
-    async_link_clients,
+    async_sync_clients,
     can_remove_client,
     get_client_device_info,
     get_client_link,
@@ -140,12 +140,16 @@ def test_get_client_link(
 
 
 def _get_client(
-    mac: str, node: str | None = None, online: bool = True
+    mac: str,
+    node: str | None = None,
+    online: bool = True,
+    name: str | None = None,
 ) -> ARClient:
     """Create a client connected to a node."""
 
     return ARClient(
         mac=MacAddress.from_value(mac),
+        name=name,
         online=online,
         connection=ARClientConnection(
             node=None if node is None else MacAddress.from_value(node)
@@ -155,13 +159,14 @@ def _get_client(
     )
 
 
-def _link(
+def _sync(
     registries: tuple[Mock, Mock, Mock],
     reported: list[ARClient],
     device: Mock,
     success: bool = True,
+    entry: Mock | None = None,
 ) -> Mock:
-    """Link a device to its node, the update mock returned."""
+    """Sync the device of a client, the update mock returned."""
 
     _, _, device_registry = registries
     devices = {
@@ -179,7 +184,9 @@ def _link(
     with patch.object(
         clients.dr, "async_entries_for_config_entry", return_value=[device]
     ):
-        async_link_clients(Mock(), _get_entry(), coordinator, "router")
+        async_sync_clients(
+            Mock(), entry or _get_entry(), coordinator, "router"
+        )
 
     update: Mock = device_registry.async_update_device
     return update
@@ -190,12 +197,16 @@ def _get_device(
 ) -> Mock:
     """Create a client device with its link and MACs."""
 
-    return Mock(
+    device = Mock(
         id="client",
         identifiers=identifiers,
         connections={(CONNECTION_NETWORK_MAC, mac) for mac in macs},
+        config_subentry_id=None,
         via_device_id=link,
     )
+    # The name argument names the mock itself
+    device.name = "Phone"
+    return device
 
 
 @pytest.mark.parametrize(
@@ -214,7 +225,7 @@ def _get_device(
         (None, _get_client(REPORTED, online=False), "router"),
     ],
 )
-def test_link_clients(
+def test_sync_clients(
     registries: tuple[Mock, Mock, Mock],
     link: str | None,
     client: ARClient,
@@ -222,7 +233,7 @@ def test_link_clients(
 ) -> None:
     """Test that a client is linked to its node, only when it changes."""
 
-    update = _link(registries, [client], _get_device(link, REPORTED))
+    update = _sync(registries, [client], _get_device(link, REPORTED))
 
     if expected is None:
         update.assert_not_called()
@@ -230,16 +241,61 @@ def test_link_clients(
         update.assert_called_once_with("client", via_device_id=expected)
 
 
-def test_link_clients_group(registries: tuple[Mock, Mock, Mock]) -> None:
+def test_sync_clients_group(registries: tuple[Mock, Mock, Mock]) -> None:
     """Test that a device of several MACs follows the one online."""
 
-    update = _link(
+    update = _sync(
         registries,
         [_get_client(REPORTED, online=False), _get_client(WANTED, NODE)],
         _get_device("router", REPORTED, WANTED),
     )
 
     update.assert_called_once_with("client", via_device_id="node")
+
+
+@pytest.mark.parametrize(
+    ("client", "expected"),
+    [
+        (_get_client(REPORTED, NODE, name="Tablet"), "Tablet"),
+        (_get_client(REPORTED, online=False, name="Tablet"), "Tablet"),
+        (_get_client(REPORTED, NODE, name="Phone"), None),
+        # Without a reported name the last one is kept
+        (_get_client(REPORTED, NODE), None),
+        (_get_client(WANTED, NODE, name="Tablet"), None),
+    ],
+    ids=["renamed", "offline", "same", "unnamed", "gone"],
+)
+def test_sync_clients_name(
+    registries: tuple[Mock, Mock, Mock],
+    client: ARClient,
+    expected: str | None,
+) -> None:
+    """Test that a client follows its name, only when it changes."""
+
+    update = _sync(registries, [client], _get_device("node", REPORTED))
+
+    if expected is None:
+        assert not any("name" in item.kwargs for item in update.mock_calls)
+    else:
+        update.assert_called_once_with("client", name=expected)
+
+
+def test_sync_clients_name_monitored(
+    registries: tuple[Mock, Mock, Mock],
+) -> None:
+    """Test that a monitored client keeps its own name."""
+
+    entry = _get_entry()
+    entry.subentries = {"monitored": Mock(subentry_type=SUBENTRY_CLIENT)}
+    device = _get_device("node", REPORTED)
+    device.config_subentry_id = "monitored"
+
+    _sync(
+        registries,
+        [_get_client(REPORTED, NODE, name="Tablet")],
+        device,
+        entry=entry,
+    ).assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -251,7 +307,7 @@ def test_link_clients_group(registries: tuple[Mock, Mock, Mock]) -> None:
         ([_get_client(REPORTED, NODE)], True, {(DOMAIN, REPORTED)}),
     ],
 )
-def test_link_clients_skipped(
+def test_sync_clients_skipped(
     registries: tuple[Mock, Mock, Mock],
     reported: list[ARClient],
     success: bool,
@@ -261,7 +317,7 @@ def test_link_clients_skipped(
 
     device = _get_device("router", REPORTED, identifiers=identifiers)
 
-    _link(registries, reported, device, success).assert_not_called()
+    _sync(registries, reported, device, success).assert_not_called()
 
 
 def test_clean_up_clients(
