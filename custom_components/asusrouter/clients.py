@@ -64,7 +64,6 @@ def _get_reported(config_entry: ARConfigEntry) -> set[str] | None:
     coordinator = config_entry.runtime_data.coordinators.get(
         ARClientsSourceUniversal
     )
-    # An empty list is no proof that every client is gone
     if (
         coordinator is None
         or not coordinator.last_update_success
@@ -72,7 +71,12 @@ def _get_reported(config_entry: ARConfigEntry) -> set[str] | None:
     ):
         return None
 
-    return {to_mac(mac) for mac in coordinator.data}
+    # An empty list is no proof that every client is gone
+    return {
+        to_mac(mac)
+        for mac, client in coordinator.data.items()
+        if client.reported
+    } or None
 
 
 def _get_client_mac(unique_id: str, prefix: str) -> str | None:
@@ -179,7 +183,7 @@ def async_sync_clients(
 def async_clean_up_clients(
     hass: HomeAssistant, config_entry: ARConfigEntry
 ) -> None:
-    """Remove the clients no longer reported, but those still in use."""
+    """Remove the clients no longer reported, but the monitored ones."""
 
     if (reported := _get_reported(config_entry)) is None:
         raise HomeAssistantError(
@@ -188,21 +192,23 @@ def async_clean_up_clients(
 
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
-    monitored = get_monitored(config_entry)
+    kept = reported | get_monitored(config_entry).keys()
     for client_mac, entries in get_client_entries(hass, config_entry).items():
-        # A client with an enabled entity is kept until it returns, a
-        # monitored one for good
-        if (
-            client_mac in reported
-            or client_mac in monitored
-            or any(entry.disabled_by is None for entry in entries)
-        ):
-            continue
+        if client_mac not in kept:
+            for entry in entries:
+                entity_registry.async_remove(entry.entity_id)
 
-        for entry in entries:
-            entity_registry.async_remove(entry.entity_id)
-        if device := device_registry.async_get_device_by_connection(
-            (CONNECTION_NETWORK_MAC, client_mac), config_entry.entry_id
+    # A device can be left without any entity
+    for device in dr.async_entries_for_config_entry(
+        device_registry, config_entry.entry_id
+    ):
+        if (
+            is_client_device(device)
+            and not is_monitored_subentry(
+                config_entry, device.config_subentry_id
+            )
+            and (macs := get_device_macs(device))
+            and macs.isdisjoint(kept)
         ):
             device_registry.async_remove_device(device.id)
 

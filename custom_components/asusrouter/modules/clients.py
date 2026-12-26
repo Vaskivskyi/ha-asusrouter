@@ -212,7 +212,10 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         translation_key="client",
         source=ARClientsSourceUniversal,
         data_fn=get_whole,
-        keys_fn=lambda clients: clients,
+        # A client kept from an earlier read never brings its tracker back
+        keys_fn=lambda clients: [
+            mac for mac, client in clients.items() if client.reported
+        ],
         item_fn=lambda clients, mac: clients.get(mac),
         unique_id_fn=to_mac,
         device_info_fn=lambda _, via_device_id, mac, client: (

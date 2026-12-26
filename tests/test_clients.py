@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from asusrouter.modules.clients import (
     ARClient,
@@ -26,6 +26,7 @@ from custom_components.asusrouter.clients import (
     get_client_link,
 )
 from custom_components.asusrouter.const import (
+    CONF_MACS,
     DOMAIN,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
@@ -37,6 +38,7 @@ ROUTER = "aa:bb:cc:dd:ee:01"
 REPORTED = "aa:bb:cc:dd:ee:10"
 WANTED = "aa:bb:cc:dd:ee:11"
 FORGOTTEN = "aa:bb:cc:dd:ee:12"
+UNLISTED = "aa:bb:cc:dd:ee:13"
 NODE = "aa:bb:cc:dd:ee:02"
 
 
@@ -323,31 +325,57 @@ def test_sync_clients_skipped(
 def test_clean_up_clients(
     registries: tuple[Mock, Mock, Mock],
 ) -> None:
-    """Test that only forgotten clients without enabled entities go."""
+    """Test that every forgotten client goes, but a monitored one."""
 
     er, entity_registry, device_registry = registries
+    dr: Any = clients.dr
     er.async_entries_for_config_entry.return_value = [
         _get_registry_entry(f"{ROUTER}_{REPORTED}"),
         _get_registry_entry(f"{ROUTER}_{WANTED}"),
         _get_registry_entry(
             f"{ROUTER}_{WANTED}_internet_access", enabled=True
         ),
-        _get_registry_entry(f"{ROUTER}_{FORGOTTEN}"),
+        _get_registry_entry(f"{ROUTER}_{FORGOTTEN}", enabled=True),
         _get_registry_entry(f"{ROUTER}_firmware_update"),
     ]
-    device_registry.async_get_device_by_connection.return_value = Mock(
-        id="device"
-    )
+    devices = {
+        "reported": _get_device("router", REPORTED),
+        "monitored": _get_device("router", WANTED),
+        "forgotten": _get_device("router", FORGOTTEN),
+        # Its entities were removed before
+        "empty": _get_device("router", UNLISTED),
+        # Waits for the MACs of its subentry
+        "waiting": _get_device("router", UNLISTED),
+        "router": _get_device(None, identifiers={(DOMAIN, ROUTER)}),
+        "without_mac": _get_device("router"),
+    }
+    for device_id, device in devices.items():
+        device.id = device_id
+    devices["waiting"].config_subentry_id = "monitored"
+    dr.async_entries_for_config_entry.return_value = list(devices.values())
 
-    async_clean_up_clients(Mock(), _get_entry())
+    entry = _get_entry(
+        {
+            MacAddress.from_value(REPORTED): Mock(reported=True),
+            # Kept from an earlier read
+            MacAddress.from_value(FORGOTTEN): Mock(reported=False),
+        }
+    )
+    entry.subentries = {
+        "monitored": Mock(
+            subentry_type=SUBENTRY_CLIENT, data={CONF_MACS: [WANTED]}
+        )
+    }
+
+    async_clean_up_clients(Mock(), entry)
 
     entity_registry.async_remove.assert_called_once_with(
         f"entity.{ROUTER}_{FORGOTTEN}"
     )
-    device_registry.async_get_device_by_connection.assert_called_once_with(
-        (CONNECTION_NETWORK_MAC, FORGOTTEN), ENTRY_ID
-    )
-    device_registry.async_remove_device.assert_called_once_with("device")
+    assert device_registry.async_remove_device.call_args_list == [
+        call("forgotten"),
+        call("empty"),
+    ]
 
 
 def test_clean_up_clients_without_device(
@@ -359,7 +387,8 @@ def test_clean_up_clients_without_device(
     er.async_entries_for_config_entry.return_value = [
         _get_registry_entry(f"{ROUTER}_{FORGOTTEN}")
     ]
-    device_registry.async_get_device_by_connection.return_value = None
+    dr: Any = clients.dr
+    dr.async_entries_for_config_entry.return_value = []
 
     async_clean_up_clients(Mock(), _get_entry())
 
@@ -386,6 +415,7 @@ def test_clean_up_clients_without_mac(
         ({MacAddress.from_value(REPORTED): Mock()}, False),
         # An empty list is no proof that every client is gone
         ({}, True),
+        ({MacAddress.from_value(REPORTED): Mock(reported=False)}, True),
     ],
 )
 def test_clean_up_clients_unread(
