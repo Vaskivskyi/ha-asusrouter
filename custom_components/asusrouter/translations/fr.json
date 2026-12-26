@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Redémarrer le réseau sans fil"
       },
+      "update_all": {
+        "name": "Mettre à jour le routeur et les nœuds"
+      },
       "wan_reconnect": {
         "name": "Reconnecter le WAN"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "Impossible de nettoyer les clients avant leur lecture"
+    },
+    "firmware_installing": {
+      "message": "Un micrologiciel est déjà en cours d'installation"
+    },
+    "firmware_not_installed": {
+      "message": "Le routeur a redémarré avec l'ancien micrologiciel, la mise à jour n'a pas été installée"
+    },
+    "firmware_timeout": {
+      "message": "Le routeur n'est pas revenu à temps avec le nouveau micrologiciel"
     },
     "monitored_client": {
       "message": "Supprimez d'abord le client surveillé de cet appareil"

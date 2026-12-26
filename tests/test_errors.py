@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from asusrouter.error import AsusRouterConnectionError
+from asusrouter.error import (
+    AsusRouterConnectionError,
+    AsusRouterError,
+    AsusRouterFallbackError,
+    AsusRouterTimeoutError,
+)
 from asusrouter.modules.common.access import ARAccessError
 import pytest
 
@@ -13,7 +18,11 @@ from custom_components.asusrouter.const import (
     RESULT_UNKNOWN,
     RESULT_WRONG_CREDENTIALS,
 )
-from custom_components.asusrouter.errors import get_error_result, is_auth_error
+from custom_components.asusrouter.errors import (
+    get_error_result,
+    is_auth_error,
+    is_unreachable_error,
+)
 from tests.helpers import access_error
 
 # ---------------------------
@@ -71,4 +80,30 @@ def test_is_auth_error(error: Exception, expected: bool) -> None:
 
 # ---------------------------
 # <-- AUTHENTICATION
+# ---------------------------
+
+# ---------------------------
+# UNREACHABLE -->
+# ---------------------------
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (AsusRouterConnectionError(), True),
+        (AsusRouterFallbackError(), True),
+        (AsusRouterTimeoutError(), True),
+        # The device answered
+        (access_error(), False),
+        (AsusRouterError(), False),
+    ],
+)
+def test_is_unreachable_error(error: Exception, expected: bool) -> None:
+    """Test that only a device without an answer is unreachable."""
+
+    assert is_unreachable_error(error) is expected
+
+
+# ---------------------------
+# <-- UNREACHABLE
 # ---------------------------

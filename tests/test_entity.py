@@ -6,6 +6,12 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
+from asusrouter.modules.firmware import (
+    ARFirmwareCommand,
+    ARFirmwareState,
+    ARFirmwareWeb,
+)
+from asusrouter.modules.firmware.action import ARFirmwareAction
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
@@ -463,6 +469,85 @@ async def test_run_action_failed(
     assert error.value.translation_placeholders == {"entity": "light.test"}
 
     coordinator: Any = entity.coordinator
+    coordinator.async_refresh.assert_not_awaited()
+
+
+def _get_install_entity(offered: bool = True) -> AREntity:
+    """Create an entity of a device with an update."""
+
+    entity = _get_action_entity(AsyncMock(return_value=True))
+    coordinator: Any = entity.coordinator
+    coordinator.data = ARFirmwareState(web=ARFirmwareWeb(state=offered))
+    coordinator.config_entry.state = ConfigEntryState.LOADED
+    bridge = coordinator.config_entry.runtime_data.bridge
+    bridge.installing = False
+    bridge.async_fetch = AsyncMock()
+
+    return entity
+
+
+@pytest.mark.parametrize("offered", [True, False])
+async def test_install_firmware(offered: bool) -> None:
+    """Test that only a device with its own update is waited for."""
+
+    entity = _get_install_entity(offered)
+    coordinator: Any = entity.coordinator
+    config_entry = coordinator.config_entry
+    bridge = config_entry.runtime_data.bridge
+    # A device not answering is reported by the action
+    bridge.async_fetch.side_effect = AsusRouterError()
+
+    async def _wait(_: Any) -> None:
+        """Check the state during the wait."""
+
+        assert bridge.installing is True
+        coordinator.async_refresh.assert_not_awaited()
+
+    with patch(
+        "custom_components.asusrouter.entity.async_wait_installed",
+        AsyncMock(side_effect=_wait),
+    ) as wait:
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    bridge.api.async_run_action.assert_awaited_once_with(
+        ARFirmwareAction(command=ARFirmwareCommand.INSTALL)
+    )
+    assert wait.await_count == int(offered)
+    assert bridge.installing is False
+    coordinator.async_refresh.assert_awaited_once_with()
+
+
+async def test_install_firmware_twice() -> None:
+    """Test that a running installation is never started again."""
+
+    entity = _get_install_entity()
+    coordinator: Any = entity.coordinator
+    bridge = coordinator.config_entry.runtime_data.bridge
+    bridge.installing = True
+
+    with pytest.raises(HomeAssistantError) as error:
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    assert error.value.translation_key == "firmware_installing"
+    bridge.api.async_run_action.assert_not_awaited()
+    assert bridge.installing is True
+
+
+async def test_install_firmware_failed() -> None:
+    """Test that a failed start resumes the reads, not of a gone entry."""
+
+    entity = _get_install_entity()
+    entity.entity_id = "update.test"
+    coordinator: Any = entity.coordinator
+    config_entry = coordinator.config_entry
+    config_entry.state = ConfigEntryState.NOT_LOADED
+    bridge = config_entry.runtime_data.bridge
+    bridge.api.async_run_action.return_value = False
+
+    with pytest.raises(HomeAssistantError):
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    assert bridge.installing is False
     coordinator.async_refresh.assert_not_awaited()
 
 

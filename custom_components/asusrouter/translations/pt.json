@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "Reiniciar rede sem fios"
       },
+      "update_all": {
+        "name": "Atualizar router e nós"
+      },
       "wan_reconnect": {
         "name": "Voltar a ligar WAN"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "Não é possível limpar os clientes antes de serem lidos"
+    },
+    "firmware_installing": {
+      "message": "Já está a ser instalado um firmware"
+    },
+    "firmware_not_installed": {
+      "message": "O router reiniciou com o firmware antigo, a atualização não foi instalada"
+    },
+    "firmware_timeout": {
+      "message": "O router não voltou a tempo com o novo firmware"
     },
     "monitored_client": {
       "message": "Remova primeiro o cliente monitorizado deste dispositivo"

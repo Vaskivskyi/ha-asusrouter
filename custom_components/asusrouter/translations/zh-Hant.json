@@ -322,6 +322,9 @@
       "restart_wireless": {
         "name": "重新啟動無線網路"
       },
+      "update_all": {
+        "name": "更新路由器與所有節點"
+      },
       "wan_reconnect": {
         "name": "重新連線 WAN"
       },
@@ -1143,6 +1146,15 @@
     },
     "clients_unread": {
       "message": "讀取用戶端前無法清理用戶端"
+    },
+    "firmware_installing": {
+      "message": "韌體已在安裝中"
+    },
+    "firmware_not_installed": {
+      "message": "路由器以舊韌體重新啟動，更新未安裝"
+    },
+    "firmware_timeout": {
+      "message": "路由器未能及時以新韌體恢復運作"
     },
     "monitored_client": {
       "message": "請先移除此裝置的受監控用戶端"

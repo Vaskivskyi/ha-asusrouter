@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.firmware.note import parse_firmware_note
 from asusrouter.modules.port_forwarding import ARPortForwardingProtocol
 from asusrouter.tools.identifiers import (
     Hostname,
@@ -42,6 +43,7 @@ from custom_components.asusrouter.helpers import (
     mask_macs,
     to_identifier,
     to_mac,
+    to_markdown,
     to_option,
     to_options,
     to_serial,
@@ -58,6 +60,30 @@ class _State(Enum):
     UNKNOWN = -999
     ON = 1
     OFF_LINE = 2
+
+
+@pytest.mark.parametrize(
+    ("note", "expected"),
+    [
+        (None, None),
+        # A paragraph keeps its lines
+        ("One, two.\nThree.", "One, two.  \nThree."),
+        (
+            "Intro, one.\nFixes:\n- A\n2. B\nThanks, C.",
+            "Intro, one.\n\n**Fixes:**\n\n- A\n- B\n\nThanks, C.",
+        ),
+        # Nothing in a note is formatting
+        ("*A* <b> [c] _d_", "\\*A\\* \\<b\\> \\[c\\] \\_d\\_"),
+        ("# One", "\\# One"),
+        ("1.2 GHz", "1\\.2 GHz"),
+        # Links stay links
+        ("https://example.com/a_b-c", "https://example.com/a_b-c"),
+    ],
+)
+def test_to_markdown(note: str | None, expected: str | None) -> None:
+    """Test that a release note keeps its structure and characters."""
+
+    assert to_markdown(parse_firmware_note(note)) == expected
 
 
 @pytest.mark.parametrize(
