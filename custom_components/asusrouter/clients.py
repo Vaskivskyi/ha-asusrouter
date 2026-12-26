@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.clients import (
@@ -108,14 +109,29 @@ def get_client_entries(
     return clients
 
 
+def _get_name(
+    clients: dict[MacAddress, ARClient], macs: Iterable[MacAddress]
+) -> str | None:
+    """Get the first name the device reports for the MACs of a client."""
+
+    return next(
+        (
+            client.name
+            for mac in macs
+            if (client := clients.get(mac)) is not None and client.name
+        ),
+        None,
+    )
+
+
 @callback
-def async_link_clients(
+def async_sync_clients(
     hass: HomeAssistant,
     config_entry: ARConfigEntry,
     coordinator: ARCoordinator[Any],
     router_id: str,
 ) -> None:
-    """Link every client device to the AiMesh node the client is on."""
+    """Follow the names of the clients and the AiMesh nodes they are on."""
 
     # Listeners are called on failures too, with nothing new to follow
     if not coordinator.last_update_success or not coordinator.data:
@@ -128,7 +144,16 @@ def async_link_clients(
         if not is_client_device(device):
             continue
 
-        macs = map(MacAddress.from_value, sorted(get_device_macs(device)))
+        macs = [
+            MacAddress.from_value(mac)
+            for mac in sorted(get_device_macs(device))
+        ]
+        # A monitored client is named by its subentry
+        if not is_monitored_subentry(config_entry, device.config_subentry_id):
+            name = _get_name(coordinator.data, macs)
+            if name is not None and name != device.name:
+                registry.async_update_device(device.id, name=name)
+
         client = summarize_client_group(coordinator.data, macs).client
         connection = None if client is None else client.connection
         node = None if connection is None else connection.node

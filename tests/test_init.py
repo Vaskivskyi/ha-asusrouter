@@ -427,10 +427,10 @@ async def test_setup_entry_follows_firmware(
 
 
 @pytest.mark.parametrize("nodes", [True, False], ids=["nodes", "no_nodes"])
-async def test_setup_entry_links_clients(
+async def test_setup_entry_follows_clients(
     setup_coordinators: AsyncMock, register_devices: Mock, nodes: bool
 ) -> None:
-    """Test that the clients are linked, and followed only with nodes."""
+    """Test that the clients are followed, with and without nodes."""
 
     clients = Mock()
     setup_coordinators.return_value = {ARClientsSourceUniversal: clients}
@@ -438,19 +438,16 @@ async def test_setup_entry_links_clients(
     bridge.get_nodes.return_value = [Mock(mac=NODE_MAC)] if nodes else []
 
     with patch(
-        "custom_components.asusrouter.async_link_clients"
-    ) as link_clients:
+        "custom_components.asusrouter.async_sync_clients"
+    ) as sync_clients:
         hass, entry, _ = await _async_setup(bridge)
 
         expected = call(hass, entry, clients, register_devices.return_value.id)
-        assert link_clients.call_args_list == [expected]
-        if not nodes:
-            clients.async_add_listener.assert_not_called()
-            return
+        assert sync_clients.call_args_list == [expected]
 
         clients.async_add_listener.call_args.args[0]()
 
-    assert link_clients.call_args_list == [expected] * 2
+    assert sync_clients.call_args_list == [expected] * 2
     entry.async_on_unload.assert_any_call(
         clients.async_add_listener.return_value
     )
