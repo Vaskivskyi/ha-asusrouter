@@ -17,6 +17,7 @@ from asusrouter.modules.aimesh import (
     ARAiMeshTopology,
 )
 from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.firmware.action import ARFirmwareNoteAction
 from asusrouter.modules.ports import ARPortSpeed
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress
@@ -361,6 +362,17 @@ def test_latest(node: ARAiMeshNode, expected: str | None) -> None:
     (description,) = UPDATES
 
     assert description.latest_fn(node) == expected
+
+
+def test_firmware_release_notes() -> None:
+    """Test that the release notes are requested for the node itself."""
+
+    (description,) = UPDATES
+
+    assert description.release_notes_action_fn is not None
+    assert description.release_notes_action_fn(
+        NODE_MAC
+    ) == ARFirmwareNoteAction(node=NODE_MAC)
 
 
 def test_firmware_update() -> None:

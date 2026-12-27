@@ -15,7 +15,10 @@ from asusrouter.modules.firmware import (
     ARFirmwareNoteLine,
     ARFirmwareState,
 )
-from asusrouter.modules.firmware.action import ARFirmwareAction
+from asusrouter.modules.firmware.action import (
+    ARFirmwareAction,
+    ARFirmwareNoteAction,
+)
 from asusrouter.modules.source import ARDataSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.binary_sensor import (
@@ -219,6 +222,10 @@ class ARUpdateDescription(AREntityDescription, UpdateEntityDescription):
     release_notes_fn: Callable[[Any], Iterable[ARFirmwareNoteLine]] | None = (
         None
     )
+    # Requests the release notes once they are opened, not in the data
+    release_notes_action_fn: (
+        Callable[[MacAddress], ARFirmwareNoteAction] | None
+    ) = None
     # Installs the update, only shown when None
     install_command: ARFirmwareCommand | None = None
     # Whether the device can install the update

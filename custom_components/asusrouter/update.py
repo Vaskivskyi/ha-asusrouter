@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from typing import Any
 
+from asusrouter import AsusRouterError
+from asusrouter.modules.firmware.action import ARFirmwareNoteAction
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import (
@@ -14,6 +18,8 @@ from . import ARConfigEntry
 from .entity import AREntity, ARUpdateDescription, async_setup_entities
 from .helpers import to_markdown
 from .modules import UPDATES
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -30,6 +36,15 @@ class ARUpdate(AREntity, UpdateEntity):
     """AsusRouter update."""
 
     entity_description: ARUpdateDescription
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Initialize the update."""
+
+        super().__init__(*args, **kwargs)
+
+        # The requested release notes and the version they are of
+        self._requested_notes: tuple[str | None, str] | None = None
+        self._request_lock = asyncio.Lock()
 
     @property
     def _installable(self) -> bool:
@@ -65,7 +80,10 @@ class ARUpdate(AREntity, UpdateEntity):
         """Return the features the update supports."""
 
         features = UpdateEntityFeature(0)
-        if self.entity_description.release_notes_fn is not None:
+        if (
+            self.entity_description.release_notes_fn is not None
+            or self.entity_description.release_notes_action_fn is not None
+        ):
             features |= UpdateEntityFeature.RELEASE_NOTES
         if self._installable:
             # Without a percentage to report, `PROGRESS` would only show
@@ -84,6 +102,34 @@ class ARUpdate(AREntity, UpdateEntity):
     async def async_release_notes(self) -> str | None:
         """Return the release notes."""
 
+        if (
+            action_fn := self.entity_description.release_notes_action_fn
+        ) is not None:
+            async with self._request_lock:
+                return await self._async_request_notes(action_fn(self._mac))
+
         return to_markdown(
             self._read(self.entity_description.release_notes_fn) or ()
         )
+
+    async def _async_request_notes(
+        self, action: ARFirmwareNoteAction
+    ) -> str | None:
+        """Request the release notes, once for each version."""
+
+        version = self.latest_version
+        if self._requested_notes and self._requested_notes[0] == version:
+            return self._requested_notes[1]
+
+        api = self.coordinator.config_entry.runtime_data.bridge.api
+        try:
+            result = await api.async_run_action(action)
+        except AsusRouterError as ex:
+            _LOGGER.debug("Cannot get the release notes: %s", ex)
+            return None
+
+        notes = to_markdown(result.lines)
+        # Missing notes are requested again the next time
+        if notes is not None:
+            self._requested_notes = (version, notes)
+        return notes

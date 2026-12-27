@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 
+from asusrouter import AsusRouterError
 from asusrouter.modules.firmware import (
     ARFirmwareCommand,
     ARFirmwareSourceUniversal,
+)
+from asusrouter.modules.firmware.action import (
+    ARFirmwareNoteAction,
+    ARFirmwareNoteResult,
 )
 from asusrouter.modules.firmware.note import parse_firmware_note
 from homeassistant.components.update import UpdateEntityFeature
@@ -67,6 +73,98 @@ async def test_release_notes() -> None:
     assert entity.supported_features == UpdateEntityFeature.RELEASE_NOTES
     assert await entity.async_release_notes() == ("**Fixes:**\n\n- One\n- Two")
     release_notes_fn.assert_called_once_with(DEVICE_DATA)
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        (
+            [
+                ARFirmwareNoteResult(
+                    success=True, lines=parse_firmware_note("- One")
+                )
+            ],
+            "- One",
+        ),
+        ([ARFirmwareNoteResult(success=False)], None),
+        (AsusRouterError("failed"), None),
+    ],
+    ids=["note", "no_note", "error"],
+)
+async def test_release_notes_requested(
+    answer: Any, expected: str | None
+) -> None:
+    """Test that the release notes are requested only when opened."""
+
+    entity = _get_update(
+        release_notes_action_fn=lambda mac: ARFirmwareNoteAction(node=mac)
+    )
+    run_action = AsyncMock(side_effect=answer)
+    bridge: Any = entity.coordinator.config_entry.runtime_data.bridge
+    bridge.api.async_run_action = run_action
+
+    assert entity.supported_features == UpdateEntityFeature.RELEASE_NOTES
+    run_action.assert_not_awaited()
+    assert await entity.async_release_notes() == expected
+    run_action.assert_awaited_once_with(ARFirmwareNoteAction(node=MAC))
+
+
+def _get_requested(answer: Any, latest_fn: Any) -> tuple[ARUpdate, AsyncMock]:
+    """Create an update with requested release notes and its request."""
+
+    entity = _get_update(
+        latest_fn=latest_fn,
+        release_notes_action_fn=lambda mac: ARFirmwareNoteAction(node=mac),
+    )
+    run_action = AsyncMock(side_effect=answer)
+    bridge: Any = entity.coordinator.config_entry.runtime_data.bridge
+    bridge.api.async_run_action = run_action
+
+    return entity, run_action
+
+
+def _get_note(text: str) -> ARFirmwareNoteResult:
+    """Get the answer with a release note."""
+
+    return ARFirmwareNoteResult(
+        success=True, lines=parse_firmware_note(f"- {text}")
+    )
+
+
+async def test_release_notes_remembered() -> None:
+    """Test that the release notes are requested once for each version."""
+
+    latest_fn = Mock(return_value="2.0")
+    answers = [_get_note("One"), _get_note("Two")]
+    entity, run_action = _get_requested(answers, latest_fn)
+
+    # Opened by two users at once
+    first, second = await asyncio.gather(
+        entity.async_release_notes(), entity.async_release_notes()
+    )
+    assert first == second == "- One"
+    run_action.assert_awaited_once()
+
+    latest_fn.return_value = "3.0"
+    assert await entity.async_release_notes() == "- Two"
+    assert await entity.async_release_notes() == "- Two"
+    assert run_action.await_count == len(answers)
+
+
+async def test_release_notes_missing_requested_again() -> None:
+    """Test that a failed request is not remembered."""
+
+    answers = [
+        AsusRouterError("failed"),
+        ARFirmwareNoteResult(success=False),
+        _get_note("One"),
+    ]
+    entity, run_action = _get_requested(answers, Mock(return_value="2.0"))
+
+    assert await entity.async_release_notes() is None
+    assert await entity.async_release_notes() is None
+    assert await entity.async_release_notes() == "- One"
+    assert run_action.await_count == len(answers)
 
 
 async def test_no_data() -> None:
