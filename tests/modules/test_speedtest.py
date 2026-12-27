@@ -17,7 +17,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
-from custom_components.asusrouter.const import DOMAIN, UPDATE_INTERVAL
+from custom_components.asusrouter.const import DOMAIN
 from custom_components.asusrouter.entity import AREntityDescription
 from custom_components.asusrouter.modules import speedtest
 from custom_components.asusrouter.modules.speedtest import (
@@ -99,13 +99,6 @@ def test_device(description: AREntityDescription) -> None:
         translation_key="speedtest",
         via_device_id="router",
     )
-
-
-@pytest.mark.parametrize("description", ALL, ids=lambda item: item.key)
-def test_interval(description: AREntityDescription) -> None:
-    """Test that the speed test is read at the common interval."""
-
-    assert description.update_interval == UPDATE_INTERVAL
 
 
 @pytest.mark.parametrize("description", ALL, ids=lambda item: item.key)

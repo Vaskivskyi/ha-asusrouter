@@ -5,7 +5,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import Iterable
-from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -27,7 +26,7 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailedUnreachable,
 )
 
-from .const import DOMAIN
+from .const import DOMAIN, UPDATE_INTERVAL
 from .errors import is_auth_error, is_unreachable_error
 
 if TYPE_CHECKING:
@@ -47,7 +46,6 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
         hass: HomeAssistant,
         config_entry: ARConfigEntry,
         source: ARDataSource,
-        update_interval: timedelta,
     ) -> None:
         """Initialize the coordinator."""
 
@@ -56,7 +54,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
             _LOGGER,
             config_entry=config_entry,
             name=f"{DOMAIN} {source}",
-            update_interval=update_interval,
+            update_interval=UPDATE_INTERVAL,
             # Skip entity updates when the data did not change
             always_update=False,
         )
@@ -235,21 +233,16 @@ async def async_setup_coordinators(
         for source, _ in get_sources(runtime_data, description, mac)
     ]
 
-    # A shared source polls at the shortest interval requested
-    intervals: dict[ARDataSource, timedelta] = {}
     # Sources read at setup, any but those only read on demand
-    initial: set[ARDataSource] = set()
-    for source, description in requests:
-        interval = description.update_interval
-        intervals[source] = min(intervals.get(source, interval), interval)
-        if not description.on_demand:
-            initial.add(source)
+    initial = {
+        source for source, description in requests if not description.on_demand
+    }
 
     coordinators = {
         source: _COORDINATORS.get(type(source), ARStateCoordinator)(
-            hass, config_entry, source, interval
+            hass, config_entry, source
         )
-        for source, interval in intervals.items()
+        for source in dict.fromkeys(source for source, _ in requests)
     }
 
     # Let the library decide how many fetches run at once. The connection is

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from typing import Any
 
 from asusrouter.modules.firmware import (
@@ -21,8 +20,6 @@ from homeassistant.const import EntityCategory
 from ..entity import ARButtonDescription, ARUpdateDescription
 from ..helpers import to_version
 
-FIRMWARE_INTERVAL = timedelta(minutes=5)
-
 
 def _get_firmware(data: Any) -> ARFirmwareState | None:
     """Get the firmware state, None when nothing was read."""
@@ -35,7 +32,6 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
         key="update_all",
         translation_key="update_all",
         source=ARFirmwareSourceUniversal,
-        update_interval=FIRMWARE_INTERVAL,
         unique_id_name="Update router and nodes",
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
@@ -56,7 +52,6 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         key="firmware",
         translation_key="firmware",
         source=ARFirmwareSourceUniversal,
-        update_interval=FIRMWARE_INTERVAL,
         unique_id_name="Firmware update",
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
@@ -74,7 +69,6 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         key="firmware_beta",
         translation_key="firmware_beta",
         source=ARFirmwareSourceUniversal,
-        update_interval=FIRMWARE_INTERVAL,
         unique_id_name="Firmware update (Beta)",
         # The device reports its firmware, not keyed by its MAC
         data_fn=_get_firmware,
