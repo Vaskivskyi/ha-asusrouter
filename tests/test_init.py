@@ -54,6 +54,7 @@ from custom_components.asusrouter.modules import (
     network,
     parental_control,
     port_forwarding,
+    speedtest,
     vpn,
     wan,
 )
@@ -309,6 +310,8 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *firmware.BUTTONS,
         *port_forwarding.SENSORS,
         *port_forwarding.SWITCHES,
+        *speedtest.BUTTONS,
+        *speedtest.SENSORS,
         *vpn.BINARY_SENSORS,
         *vpn.SENSORS,
         *vpn.SWITCHES,

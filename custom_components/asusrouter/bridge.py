@@ -65,6 +65,8 @@ class ARBridge:
         self._api = self._get_api(configs, session)
         # Set while the device installs a firmware and restarts
         self.installing = False
+        # Set while the device runs a speed test
+        self.testing_speed = False
 
     # ---------------------------
     # Properties -->
@@ -179,10 +181,10 @@ class ARBridge:
 
         await self._api.async_close()
 
-    async def async_fetch(self, source: ARDataSource) -> Any:
+    async def async_fetch(self, source: ARDataSource, **kwargs: Any) -> Any:
         """Fetch the content of a source, None when nothing was read."""
 
-        data = await self._api.async_fetch_data(source)
+        data = await self._api.async_fetch_data(source, **kwargs)
         # The library returns nothing when no fresh data is available
         return (data or {}).get(source)
 

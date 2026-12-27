@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
@@ -145,6 +145,8 @@ class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
     press_fn: Callable[[HomeAssistant, ARConfigEntry], None] | None = None
     # Installs a firmware instead of running an action
     install_command: ARFirmwareCommand | None = None
+    # Runs a task showing its result by the coordinator, instead of an action
+    run_fn: Callable[[ARCoordinator[Any]], Awaitable[None]] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

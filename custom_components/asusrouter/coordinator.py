@@ -17,6 +17,7 @@ from asusrouter.modules.aimesh import (
 )
 from asusrouter.modules.clients import ARClientsCount, ARClientsCountSource
 from asusrouter.modules.source import ARDataSource
+from asusrouter.modules.speedtest import ARSpeedTestResult, ARSpeedTestSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -161,10 +162,23 @@ class ARClientsCountCoordinator(ARCoordinator[ARClientsCount]):
         return self.data.nodes.get(mac)
 
 
+class ARSpeedTestCoordinator(ARStateCoordinator):
+    """Coordinator of the last speed test result."""
+
+    def _get_content(self, content: Any) -> Any:
+        """Get the result, the last one while a run is open or failed."""
+
+        if isinstance(content, ARSpeedTestResult) and content.result_id:
+            return content
+
+        return self.data or ARSpeedTestResult()
+
+
 # Sources whose content is not a state dict
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
     ARAiMeshSource: ARTopologyCoordinator,
     ARClientsCountSource: ARClientsCountCoordinator,
+    ARSpeedTestSource: ARSpeedTestCoordinator,
 }
 
 

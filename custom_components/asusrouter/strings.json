@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Port forwarding"
     },
+    "speedtest": {
+      "name": "Speed test"
+    },
     "wireguard_server": {
       "name": "WireGuard server"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Restart wireless"
+      },
+      "speedtest_run": {
+        "name": "Run"
       },
       "update_all": {
         "name": "Update router and nodes"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Last test"
+      },
+      "speedtest_latency": {
+        "name": "Latency"
+      },
+      "speedtest_packet_loss": {
+        "name": "Packet loss"
+      },
+      "speedtest_quota": {
+        "name": "Tests left"
+      },
+      "speedtest_quota_reset": {
+        "name": "Time until quota reset"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
+      },
       "temperature_cpu": {
         "name": "CPU temperature"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Remove the monitored client of this device first"
+    },
+    "speedtest_failed": {
+      "message": "The speed test did not finish"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "No speed tests left, wait for the quota to reset"
     }
   }
 }

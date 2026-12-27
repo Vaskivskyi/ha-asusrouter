@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Porttovábbítás"
     },
+    "speedtest": {
+      "name": "Sebességteszt"
+    },
     "wireguard_server": {
       "name": "WireGuard-szerver"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Vezeték nélküli hálózat újraindítása"
+      },
+      "speedtest_run": {
+        "name": "Indítás"
       },
       "update_all": {
         "name": "Router és csomópontok frissítése"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "Letöltés"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Utolsó teszt"
+      },
+      "speedtest_latency": {
+        "name": "Késleltetés"
+      },
+      "speedtest_packet_loss": {
+        "name": "Csomagvesztés"
+      },
+      "speedtest_quota": {
+        "name": "Hátralévő tesztek"
+      },
+      "speedtest_quota_reset": {
+        "name": "Idő a kvóta visszaállításáig"
+      },
+      "speedtest_upload": {
+        "name": "Feltöltés"
+      },
       "temperature_cpu": {
         "name": "CPU-hőmérséklet"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Először távolítsa el az eszköz figyelt kliensét"
+    },
+    "speedtest_failed": {
+      "message": "A sebességteszt nem fejeződött be"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Nincs több sebességteszt, várja meg a kvóta visszaállítását"
     }
   }
 }

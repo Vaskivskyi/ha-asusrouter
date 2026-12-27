@@ -19,6 +19,11 @@ from asusrouter.modules.clients import (
     ARClientsCountSourceUniversal,
 )
 from asusrouter.modules.common.access import ARAccessError
+from asusrouter.modules.speedtest import (
+    ARSpeedTestError,
+    ARSpeedTestResult,
+    ARSpeedTestSourceUniversal,
+)
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
@@ -35,6 +40,7 @@ from custom_components.asusrouter import ARRuntimeData
 from custom_components.asusrouter.coordinator import (
     ARClientsCountCoordinator,
     ARCoordinator,
+    ARSpeedTestCoordinator,
     ARStateCoordinator,
     ARTopologyCoordinator,
     async_setup_coordinators,
@@ -291,6 +297,41 @@ def test_count_get_device() -> None:
 
     assert coordinator.get_device(NODE_MAC) == COUNT
     assert coordinator.get_device(OTHER_MAC) is None
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        None,
+        # A run is open
+        ARSpeedTestResult(),
+        ARSpeedTestResult(error=ARSpeedTestError.QUOTA_EXCEEDED),
+    ],
+)
+@pytest.mark.parametrize("last", [None, ARSpeedTestResult(result_id="old")])
+def test_speedtest_content_kept(
+    content: Any, last: ARSpeedTestResult | None
+) -> None:
+    """Test that a read without a result keeps the last one."""
+
+    coordinator = ARSpeedTestCoordinator(
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal, INTERVAL
+    )
+    if last is not None:
+        coordinator.data = last  # type: ignore[assignment]
+
+    assert coordinator._get_content(content) == (last or ARSpeedTestResult())
+
+
+def test_speedtest_content() -> None:
+    """Test that a new result replaces the last one."""
+
+    result = ARSpeedTestResult(result_id="new")
+    coordinator = ARSpeedTestCoordinator(
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal, INTERVAL
+    )
+
+    assert coordinator._get_content(result) is result
 
 
 # ---------------------------
