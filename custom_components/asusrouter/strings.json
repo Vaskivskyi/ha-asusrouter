@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "A firmware is already being installed"
     },
+    "firmware_node_timeout": {
+      "message": "The node did not report the new firmware in time"
+    },
     "firmware_not_installed": {
       "message": "The router restarted with the old firmware, the update was not installed"
     },

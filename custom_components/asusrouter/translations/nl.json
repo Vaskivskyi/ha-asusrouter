@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Er wordt al firmware geïnstalleerd"
     },
+    "firmware_node_timeout": {
+      "message": "De node heeft de nieuwe firmware niet op tijd gemeld"
+    },
     "firmware_not_installed": {
       "message": "De router is opnieuw gestart met de oude firmware, de update is niet geïnstalleerd"
     },

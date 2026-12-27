@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "韌體已在安裝中"
     },
+    "firmware_node_timeout": {
+      "message": "節點未能及時回報新韌體"
+    },
     "firmware_not_installed": {
       "message": "路由器以舊韌體重新啟動，更新未安裝"
     },

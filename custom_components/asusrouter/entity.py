@@ -228,8 +228,12 @@ class ARUpdateDescription(AREntityDescription, UpdateEntityDescription):
     ) = None
     # Installs the update, only shown when None
     install_command: ARFirmwareCommand | None = None
+    # Installs the update of a node through the router
+    install_action_fn: Callable[[MacAddress], ARAction] | None = None
     # Whether the device can install the update
     installable_fn: Callable[[ARBridge], bool] | None = None
+    # Whether the current data lets the device install it, always when None
+    installable_data_fn: Callable[[Any, MacAddress], bool] | None = None
 
 
 def _get_data(

@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Már folyamatban van egy firmware telepítése"
     },
+    "firmware_node_timeout": {
+      "message": "A csomópont nem jelentette időben az új firmware-t"
+    },
     "firmware_not_installed": {
       "message": "A router a régi firmware-rel indult újra, a frissítés nem települt"
     },

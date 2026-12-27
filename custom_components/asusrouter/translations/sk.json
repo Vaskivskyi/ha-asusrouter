@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Firmvér sa už inštaluje"
     },
+    "firmware_node_timeout": {
+      "message": "Uzol včas nenahlásil nový firmvér"
+    },
     "firmware_not_installed": {
       "message": "Router sa reštartoval so starým firmvérom, aktualizácia nebola nainštalovaná"
     },

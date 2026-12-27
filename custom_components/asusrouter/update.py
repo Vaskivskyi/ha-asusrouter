@@ -7,16 +7,20 @@ import logging
 from typing import Any
 
 from asusrouter import AsusRouterError
+from asusrouter.modules.action import ARAction
 from asusrouter.modules.firmware.action import ARFirmwareNoteAction
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
 
 from . import ARConfigEntry
+from .const import DOMAIN
 from .entity import AREntity, ARUpdateDescription, async_setup_entities
 from .helpers import to_markdown
+from .install import INSTALL_TIMEOUT, POLL_INTERVAL
 from .modules import UPDATES
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,14 +49,28 @@ class ARUpdate(AREntity, UpdateEntity):
         # The requested release notes and the version they are of
         self._requested_notes: tuple[str | None, str] | None = None
         self._request_lock = asyncio.Lock()
+        # Set while the router installs the update on this node
+        self._installing_node = False
 
     @property
     def _installable(self) -> bool:
         """Return whether the device can install the update."""
 
-        installable_fn = self.entity_description.installable_fn
-        return installable_fn is not None and installable_fn(
-            self.coordinator.config_entry.runtime_data.bridge
+        description = self.entity_description
+        if description.installable_fn is None or not (
+            description.installable_fn(
+                self.coordinator.config_entry.runtime_data.bridge
+            )
+        ):
+            return False
+
+        # A restarting node is offline, so its update is not offered
+        return (
+            description.installable_data_fn is None
+            or self._installing_node
+            or description.installable_data_fn(
+                self.coordinator.data, self._mac
+            )
         )
 
     @property
@@ -96,8 +114,45 @@ class ARUpdate(AREntity, UpdateEntity):
     ) -> None:
         """Install the update on this device only."""
 
-        if (command := self.entity_description.install_command) is not None:
-            await self._async_install_firmware(command)
+        description = self.entity_description
+        if description.install_command is not None:
+            await self._async_install_firmware(description.install_command)
+        elif description.install_action_fn is not None:
+            await self._async_install_node(
+                description.install_action_fn(self._mac)
+            )
+
+    async def _async_install_node(self, action: ARAction) -> None:
+        """Install the update of the node and wait for its new version."""
+
+        if self.coordinator.config_entry.runtime_data.bridge.installing:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_installing",
+            )
+
+        version = self.installed_version
+        self._installing_node = True
+        try:
+            await self._async_run_action(action, refresh=False)
+
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + INSTALL_TIMEOUT.total_seconds()
+            while loop.time() < deadline:
+                # The coordinator keeps reading the version from the router
+                await asyncio.sleep(POLL_INTERVAL.total_seconds())
+                if self.removed or self.installed_version not in (
+                    None,
+                    version,
+                ):
+                    return
+        finally:
+            self._installing_node = False
+
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="firmware_node_timeout",
+        )
 
     async def async_release_notes(self) -> str | None:
         """Return the release notes."""

@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Firmware se již instaluje"
     },
+    "firmware_node_timeout": {
+      "message": "Uzel včas neohlásil nový firmware"
+    },
     "firmware_not_installed": {
       "message": "Router se restartoval se starým firmwarem, aktualizace nebyla nainstalována"
     },
