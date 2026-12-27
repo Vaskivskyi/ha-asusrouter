@@ -92,7 +92,7 @@ def test_sensors() -> None:
         (ARTrafficType.LACP, ARMetricType.UPLOAD, "LACP Upload"),
         (
             ARTrafficType.BACKHAUL,
-            ARMetricType.RX_SPEED_AVG,
+            ARMetricType.DOWNLOAD_SPEED_AVG,
             "Backhaul Average Download Speed",
         ),
         (
@@ -115,7 +115,7 @@ def test_unique_id_name(
     [
         (ARTrafficType.WAN, ARMetricType.DOWNLOAD, True),
         (ARTrafficType.WAN, ARMetricType.DOWNLOAD_SPEED, False),
-        (ARTrafficType.BACKHAUL, ARMetricType.PHY_RX_SPEED, False),
+        (ARTrafficType.BACKHAUL, ARMetricType.PHY_DOWNLOAD_SPEED, False),
     ],
 )
 def test_description(link: Any, metric: ARMetricType, counter: bool) -> None:
@@ -221,7 +221,7 @@ def test_value(data: Any, expected: Any) -> None:
         (ARWiFiBand.BAND_2G1, ARMetricType.PHY_DOWNLOAD_SPEED, MAC, {}, True),
         (ARWiFiBand.BAND_2G1, ARMetricType.DOWNLOAD, MAC, {}, True),
         (ARWiFiBand.BAND_6G1, ARMetricType.DOWNLOAD_SPEED, MAC, {}, False),
-        (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, MAC, {}, False),
+        (ARTrafficType.BACKHAUL, ARMetricType.DOWNLOAD_SPEED, MAC, {}, False),
         # AiMesh links of a node, without counters
         (ARWiFiBand.BAND_5G1, ARMetricType.DOWNLOAD_SPEED, NODE_MAC, {}, True),
         (ARWiFiBand.BAND_5G1, ARMetricType.DOWNLOAD, NODE_MAC, {}, False),
@@ -232,10 +232,16 @@ def test_value(data: Any, expected: Any) -> None:
             {},
             True,
         ),
-        (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, NODE_MAC, {}, True),
         (
             ARTrafficType.BACKHAUL,
-            ARMetricType.RX_SPEED,
+            ARMetricType.DOWNLOAD_SPEED,
+            NODE_MAC,
+            {},
+            True,
+        ),
+        (
+            ARTrafficType.BACKHAUL,
+            ARMetricType.DOWNLOAD_SPEED,
             NODE_MAC,
             {"backhaul": False},
             False,
@@ -292,9 +298,8 @@ def test_present(
         (ARTrafficType.WIRED, ARMetricType.TX_SPEED, False),
         (ARWiFiBand.BAND_5G1, ARMetricType.PHY_RX_SPEED, False),
         (ARTrafficType.WIRED, ARMetricType.DOWNLOAD, True),
-        # Backhaul has no direction and keeps the raw metrics
-        (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, True),
-        (ARTrafficType.BACKHAUL, ARMetricType.DOWNLOAD_SPEED, False),
+        (ARTrafficType.BACKHAUL, ARMetricType.RX_SPEED, False),
+        (ARTrafficType.BACKHAUL, ARMetricType.DOWNLOAD_SPEED, True),
     ],
 )
 def test_directed_metrics(
