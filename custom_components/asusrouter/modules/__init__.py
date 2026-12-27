@@ -44,6 +44,7 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     *aimesh.BINARY_SENSORS,
     *ddns.BINARY_SENSORS,
     *network.BINARY_SENSORS,
+    *speedtest.BINARY_SENSORS,
     *vpn.BINARY_SENSORS,
     *wan.BINARY_SENSORS,
 )

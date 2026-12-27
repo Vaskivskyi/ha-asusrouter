@@ -132,6 +132,11 @@ class ARBinarySensorDescription(
 ):
     """AsusRouter binary sensor description."""
 
+    # Not used with a state of the bridge
+    value_fn: Callable[[Any], Any] = lambda _: None
+    # Reads the state from the bridge, from the data when None
+    bridge_fn: Callable[[ARBridge], bool] | None = None
+
 
 @dataclass(frozen=True, kw_only=True)
 class ARButtonDescription(AREntityDescription, ButtonEntityDescription):

@@ -33,9 +33,13 @@ def _get_coordinator(
     bridge.async_fetch = AsyncMock(
         return_value=content, side_effect=side_effect
     )
-    coordinator = Mock(data=data)
+    coordinator = Mock(data=data, shown=[])
     coordinator.config_entry.state = state
     coordinator.config_entry.runtime_data.bridge = bridge
+    # The state of the run at every update of the entities
+    coordinator.async_update_listeners.side_effect = lambda: (
+        coordinator.shown.append(bridge.testing_speed)
+    )
 
     return coordinator
 
@@ -58,6 +62,7 @@ async def test_run(data: Any) -> None:
         ARSpeedTestSourceUniversal, force=True, refresh=True, save=True
     )
     coordinator.async_set_updated_data.assert_called_once_with(NEW)
+    assert coordinator.shown == [True, False]
     assert bridge.testing_speed is False
 
 
@@ -72,6 +77,7 @@ async def test_run_running() -> None:
 
     bridge.async_fetch.assert_not_awaited()
     coordinator.async_set_updated_data.assert_not_called()
+    assert coordinator.shown == []
     assert bridge.testing_speed is True
 
 
@@ -115,5 +121,6 @@ async def test_run_failed(content: Any, side_effect: Any, key: str) -> None:
 
     assert error.value.translation_key == key
     coordinator.async_set_updated_data.assert_not_called()
+    assert coordinator.shown == [True, False]
     bridge = coordinator.config_entry.runtime_data.bridge
     assert bridge.testing_speed is False

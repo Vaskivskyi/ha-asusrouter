@@ -13,21 +13,26 @@ from asusrouter.modules.speedtest import (
     ARSpeedTestResult,
     ARSpeedTestSourceUniversal,
 )
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
-from custom_components.asusrouter.const import DOMAIN
+from custom_components.asusrouter.const import DOMAIN, UPDATE_INTERVAL
 from custom_components.asusrouter.entity import AREntityDescription
 from custom_components.asusrouter.modules import speedtest
 from custom_components.asusrouter.modules.speedtest import (
+    BINARY_SENSORS,
     BUTTONS,
     SENSORS,
-    SPEEDTEST_INTERVAL,
 )
 from custom_components.asusrouter.speedtest import async_run_speedtest
 from tests.helpers import MAC
 
-ALL: tuple[AREntityDescription, ...] = (*BUTTONS, *SENSORS)
+ALL: tuple[AREntityDescription, ...] = (
+    *BINARY_SENSORS,
+    *BUTTONS,
+    *SENSORS,
+)
 BY_KEY = {description.key: description for description in SENSORS}
 QUOTA_KEYS = {"speedtest_quota", "speedtest_quota_reset"}
 
@@ -53,6 +58,18 @@ def test_button() -> None:
     assert button.run_fn is async_run_speedtest
     assert button.source is ARSpeedTestSourceUniversal
     assert button.entity_registry_enabled_default is True
+
+
+@pytest.mark.parametrize("running", [True, False])
+def test_running(running: bool) -> None:
+    """Test that the binary sensor shows a run and is enabled."""
+
+    (sensor,) = BINARY_SENSORS
+
+    assert sensor.bridge_fn is not None
+    assert sensor.bridge_fn(Mock(testing_speed=running)) is running
+    assert sensor.device_class is BinarySensorDeviceClass.RUNNING
+    assert sensor.entity_registry_enabled_default is True
 
 
 def test_enabled() -> None:
@@ -86,9 +103,9 @@ def test_device(description: AREntityDescription) -> None:
 
 @pytest.mark.parametrize("description", ALL, ids=lambda item: item.key)
 def test_interval(description: AREntityDescription) -> None:
-    """Test that the speed test is read at its own interval."""
+    """Test that the speed test is read at the common interval."""
 
-    assert description.update_interval == SPEEDTEST_INTERVAL
+    assert description.update_interval == UPDATE_INTERVAL
 
 
 @pytest.mark.parametrize("description", ALL, ids=lambda item: item.key)

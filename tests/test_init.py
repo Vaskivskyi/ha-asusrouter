@@ -310,6 +310,7 @@ async def test_setup_entry_aimesh_node(setup_coordinators: AsyncMock) -> None:
         *firmware.BUTTONS,
         *port_forwarding.SENSORS,
         *port_forwarding.SWITCHES,
+        *speedtest.BINARY_SENSORS,
         *speedtest.BUTTONS,
         *speedtest.SENSORS,
         *vpn.BINARY_SENSORS,

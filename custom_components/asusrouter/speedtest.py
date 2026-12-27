@@ -29,6 +29,7 @@ async def async_run_speedtest(coordinator: ARCoordinator[Any]) -> None:
 
     previous = coordinator.data
     bridge.testing_speed = True
+    coordinator.async_update_listeners()
     try:
         # The device keeps only the last result, the web panel saves its own
         result = await bridge.async_fetch(
@@ -41,6 +42,7 @@ async def async_run_speedtest(coordinator: ARCoordinator[Any]) -> None:
         ) from ex
     finally:
         bridge.testing_speed = False
+        coordinator.async_update_listeners()
 
     if not isinstance(result, ARSpeedTestResult):
         result = ARSpeedTestResult()
