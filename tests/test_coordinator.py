@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 import re
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
@@ -37,6 +36,7 @@ from homeassistant.helpers.update_coordinator import (
 import pytest
 
 from custom_components.asusrouter import ARRuntimeData
+from custom_components.asusrouter.const import UPDATE_INTERVAL
 from custom_components.asusrouter.coordinator import (
     ARClientsCountCoordinator,
     ARCoordinator,
@@ -50,8 +50,6 @@ from custom_components.asusrouter.coordinator import (
 from tests.helpers import DEVICE_DATA, access_error
 
 COUNT = 3
-INTERVAL = timedelta(seconds=30)
-SHORT_INTERVAL = timedelta(seconds=10)
 SOURCE = ARSystemStatusSourceUniversal
 OTHER_SOURCE = ARSystemStatusSource(target="aa:bb:cc:dd:ee:02")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:03")
@@ -82,7 +80,7 @@ def _get_entry(
 def _get_coordinator(entry: Mock) -> ARStateCoordinator:
     """Create a coordinator of the test source."""
 
-    return ARStateCoordinator(Mock(), entry, SOURCE, INTERVAL)
+    return ARStateCoordinator(Mock(), entry, SOURCE)
 
 
 def _get_topology(*macs: MacAddress) -> ARAiMeshTopology:
@@ -102,7 +100,7 @@ def test_coordinator_init() -> None:
     coordinator = _get_coordinator(_get_entry())
 
     assert coordinator.name == f"asusrouter {SOURCE}"
-    assert coordinator.update_interval == INTERVAL
+    assert coordinator.update_interval == UPDATE_INTERVAL
     assert coordinator.always_update is False
 
 
@@ -182,7 +180,7 @@ async def test_update_data_unreachable(
     entry = _get_entry()
     fetch = entry.runtime_data.bridge.async_fetch
     coordinators = [
-        ARStateCoordinator(Mock(), entry, source, INTERVAL)
+        ARStateCoordinator(Mock(), entry, source)
         for source in (SOURCE, OTHER_SOURCE)
     ]
 
@@ -225,9 +223,7 @@ async def test_update_data_wrong_credentials() -> None:
 def _get_topology_coordinator() -> ARTopologyCoordinator:
     """Create a coordinator of the AiMesh topology."""
 
-    return ARTopologyCoordinator(
-        Mock(), _get_entry(), ARAiMeshSourceUniversal, INTERVAL
-    )
+    return ARTopologyCoordinator(Mock(), _get_entry(), ARAiMeshSourceUniversal)
 
 
 def test_topology_content() -> None:
@@ -270,7 +266,7 @@ def _get_count_coordinator() -> ARClientsCountCoordinator:
     """Get a clients count coordinator."""
 
     return ARClientsCountCoordinator(
-        Mock(), _get_entry(), ARClientsCountSourceUniversal, INTERVAL
+        Mock(), _get_entry(), ARClientsCountSourceUniversal
     )
 
 
@@ -315,7 +311,7 @@ def test_speedtest_content_kept(
     """Test that a read without a result keeps the last one."""
 
     coordinator = ARSpeedTestCoordinator(
-        Mock(), _get_entry(), ARSpeedTestSourceUniversal, INTERVAL
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal
     )
     if last is not None:
         coordinator.data = last  # type: ignore[assignment]
@@ -328,7 +324,7 @@ def test_speedtest_content() -> None:
 
     result = ARSpeedTestResult(result_id="new")
     coordinator = ARSpeedTestCoordinator(
-        Mock(), _get_entry(), ARSpeedTestSourceUniversal, INTERVAL
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal
     )
 
     assert coordinator._get_content(result) is result
@@ -349,7 +345,6 @@ def _get_description(**kwargs: Any) -> Mock:
     return Mock(
         **{
             "source": SOURCE,
-            "update_interval": INTERVAL,
             "on_demand": False,
             "on_device": True,
             "node_source": None,
@@ -374,20 +369,18 @@ async def _async_setup(
 
 
 async def test_setup_coordinators() -> None:
-    """Test that every source gets one coordinator at its shortest interval."""
+    """Test that every source gets one coordinator."""
 
     coordinators, refresh = await _async_setup(
         _get_entry(),
         [
             _get_description(),
-            _get_description(update_interval=SHORT_INTERVAL),
+            _get_description(),
             _get_description(source=OTHER_SOURCE),
         ],
     )
 
     assert list(coordinators) == [SOURCE, OTHER_SOURCE]
-    assert coordinators[SOURCE].update_interval == SHORT_INTERVAL
-    assert coordinators[OTHER_SOURCE].update_interval == INTERVAL
     assert refresh.await_count == len(coordinators)
 
 
