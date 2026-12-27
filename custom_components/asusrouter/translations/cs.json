@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Přesměrování portů"
     },
+    "speedtest": {
+      "name": "Test rychlosti"
+    },
     "wireguard_server": {
       "name": "Server WireGuard"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Restartovat bezdrátovou síť"
+      },
+      "speedtest_run": {
+        "name": "Spustit"
       },
       "update_all": {
         "name": "Aktualizovat router a uzly"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "Stahování"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Poslední test"
+      },
+      "speedtest_latency": {
+        "name": "Latence"
+      },
+      "speedtest_packet_loss": {
+        "name": "Ztráta paketů"
+      },
+      "speedtest_quota": {
+        "name": "Zbývající testy"
+      },
+      "speedtest_quota_reset": {
+        "name": "Čas do obnovení kvóty"
+      },
+      "speedtest_upload": {
+        "name": "Odesílání"
+      },
       "temperature_cpu": {
         "name": "Teplota CPU"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Nejprve odeberte sledovaného klienta tohoto zařízení"
+    },
+    "speedtest_failed": {
+      "message": "Test rychlosti nebyl dokončen"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Nezbývají žádné testy rychlosti, počkejte na obnovení kvóty"
     }
   }
 }

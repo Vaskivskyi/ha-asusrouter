@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Redirection de ports"
     },
+    "speedtest": {
+      "name": "Test de débit"
+    },
     "wireguard_server": {
       "name": "Serveur WireGuard"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Redémarrer le réseau sans fil"
+      },
+      "speedtest_run": {
+        "name": "Lancer"
       },
       "update_all": {
         "name": "Mettre à jour le routeur et les nœuds"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "Téléchargement"
+      },
+      "speedtest_jitter": {
+        "name": "Gigue"
+      },
+      "speedtest_last": {
+        "name": "Dernier test"
+      },
+      "speedtest_latency": {
+        "name": "Latence"
+      },
+      "speedtest_packet_loss": {
+        "name": "Perte de paquets"
+      },
+      "speedtest_quota": {
+        "name": "Tests restants"
+      },
+      "speedtest_quota_reset": {
+        "name": "Temps avant la réinitialisation du quota"
+      },
+      "speedtest_upload": {
+        "name": "Envoi"
+      },
       "temperature_cpu": {
         "name": "Température CPU"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Supprimez d'abord le client surveillé de cet appareil"
+    },
+    "speedtest_failed": {
+      "message": "Le test de débit ne s'est pas terminé"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Aucun test de débit restant, attendez la réinitialisation du quota"
     }
   }
 }

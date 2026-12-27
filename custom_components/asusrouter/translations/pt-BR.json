@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Encaminhamento de portas"
     },
+    "speedtest": {
+      "name": "Teste de velocidade"
+    },
     "wireguard_server": {
       "name": "Servidor WireGuard"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Reiniciar rede sem fio"
+      },
+      "speedtest_run": {
+        "name": "Iniciar"
       },
       "update_all": {
         "name": "Atualizar roteador e nós"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Último teste"
+      },
+      "speedtest_latency": {
+        "name": "Latência"
+      },
+      "speedtest_packet_loss": {
+        "name": "Perda de pacotes"
+      },
+      "speedtest_quota": {
+        "name": "Testes restantes"
+      },
+      "speedtest_quota_reset": {
+        "name": "Tempo até a renovação da cota"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
+      },
       "temperature_cpu": {
         "name": "Temperatura da CPU"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Remova primeiro o cliente monitorado deste dispositivo"
+    },
+    "speedtest_failed": {
+      "message": "O teste de velocidade não terminou"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Não há mais testes de velocidade, aguarde a renovação da cota"
     }
   }
 }

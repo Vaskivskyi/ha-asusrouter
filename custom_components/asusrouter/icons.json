@@ -93,6 +93,9 @@
       "restart_wireless": {
         "default": "mdi:wifi-refresh"
       },
+      "speedtest_run": {
+        "default": "mdi:speedometer"
+      },
       "update_all": {
         "default": "mdi:update"
       },
@@ -266,6 +269,30 @@
       },
       "ram": {
         "default": "mdi:memory"
+      },
+      "speedtest_download": {
+        "default": "mdi:download-network-outline"
+      },
+      "speedtest_jitter": {
+        "default": "mdi:pulse"
+      },
+      "speedtest_last": {
+        "default": "mdi:clock-outline"
+      },
+      "speedtest_latency": {
+        "default": "mdi:timer-outline"
+      },
+      "speedtest_packet_loss": {
+        "default": "mdi:package-variant-remove"
+      },
+      "speedtest_quota": {
+        "default": "mdi:counter"
+      },
+      "speedtest_quota_reset": {
+        "default": "mdi:timer-refresh-outline"
+      },
+      "speedtest_upload": {
+        "default": "mdi:upload-network-outline"
       },
       "temperature_cpu": {
         "default": "mdi:thermometer"

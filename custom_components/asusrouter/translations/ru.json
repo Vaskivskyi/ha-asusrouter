@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Переадресация портов"
     },
+    "speedtest": {
+      "name": "Тест скорости"
+    },
     "wireguard_server": {
       "name": "Сервер WireGuard"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Перезапустить беспроводную сеть"
+      },
+      "speedtest_run": {
+        "name": "Запустить"
       },
       "update_all": {
         "name": "Обновить роутер и узлы"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "ОЗУ"
       },
+      "speedtest_download": {
+        "name": "Загрузка"
+      },
+      "speedtest_jitter": {
+        "name": "Джиттер"
+      },
+      "speedtest_last": {
+        "name": "Последний тест"
+      },
+      "speedtest_latency": {
+        "name": "Задержка"
+      },
+      "speedtest_packet_loss": {
+        "name": "Потеря пакетов"
+      },
+      "speedtest_quota": {
+        "name": "Осталось тестов"
+      },
+      "speedtest_quota_reset": {
+        "name": "Время до сброса квоты"
+      },
+      "speedtest_upload": {
+        "name": "Отдача"
+      },
       "temperature_cpu": {
         "name": "Температура ЦП"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Сначала удалите отслеживаемого клиента этого устройства"
+    },
+    "speedtest_failed": {
+      "message": "Тест скорости не завершился"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Тестов скорости не осталось, дождитесь сброса квоты"
     }
   }
 }

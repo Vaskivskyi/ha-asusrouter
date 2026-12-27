@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "Переадресація портів"
     },
+    "speedtest": {
+      "name": "Тест швидкості"
+    },
     "wireguard_server": {
       "name": "Сервер WireGuard"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "Перезапустити бездротову мережу"
+      },
+      "speedtest_run": {
+        "name": "Запустити"
       },
       "update_all": {
         "name": "Оновити роутер і вузли"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "ОЗП"
       },
+      "speedtest_download": {
+        "name": "Завантаження"
+      },
+      "speedtest_jitter": {
+        "name": "Джитер"
+      },
+      "speedtest_last": {
+        "name": "Останній тест"
+      },
+      "speedtest_latency": {
+        "name": "Затримка"
+      },
+      "speedtest_packet_loss": {
+        "name": "Втрата пакетів"
+      },
+      "speedtest_quota": {
+        "name": "Залишилося тестів"
+      },
+      "speedtest_quota_reset": {
+        "name": "Час до скидання квоти"
+      },
+      "speedtest_upload": {
+        "name": "Вивантаження"
+      },
       "temperature_cpu": {
         "name": "Температура ЦП"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "Спочатку видаліть відстежуваного клієнта цього пристрою"
+    },
+    "speedtest_failed": {
+      "message": "Тест швидкості не завершився"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Тестів швидкості не залишилося, дочекайтеся скидання квоти"
     }
   }
 }

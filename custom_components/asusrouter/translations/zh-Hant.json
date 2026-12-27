@@ -129,6 +129,9 @@
     "port_forwarding": {
       "name": "連接埠轉送"
     },
+    "speedtest": {
+      "name": "網速測試"
+    },
     "wireguard_server": {
       "name": "WireGuard 伺服器"
     }
@@ -321,6 +324,9 @@
       },
       "restart_wireless": {
         "name": "重新啟動無線網路"
+      },
+      "speedtest_run": {
+        "name": "執行"
       },
       "update_all": {
         "name": "更新路由器與所有節點"
@@ -758,6 +764,30 @@
       "ram": {
         "name": "RAM"
       },
+      "speedtest_download": {
+        "name": "下載"
+      },
+      "speedtest_jitter": {
+        "name": "抖動"
+      },
+      "speedtest_last": {
+        "name": "上次測試"
+      },
+      "speedtest_latency": {
+        "name": "延遲"
+      },
+      "speedtest_packet_loss": {
+        "name": "封包遺失率"
+      },
+      "speedtest_quota": {
+        "name": "剩餘測試次數"
+      },
+      "speedtest_quota_reset": {
+        "name": "距離配額重置的時間"
+      },
+      "speedtest_upload": {
+        "name": "上傳"
+      },
       "temperature_cpu": {
         "name": "CPU 溫度"
       },
@@ -1158,6 +1188,12 @@
     },
     "monitored_client": {
       "message": "請先移除此裝置的受監控用戶端"
+    },
+    "speedtest_failed": {
+      "message": "網速測試未完成"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "已無剩餘的網速測試次數，請等待配額重置"
     }
   }
 }

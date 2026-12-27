@@ -76,6 +76,21 @@ async def test_press_install() -> None:
     install.assert_awaited_once_with(ARFirmwareCommand.INSTALL_ALL)
 
 
+async def test_press_run() -> None:
+    """Test that a button running a task gives it the coordinator."""
+
+    run_fn = AsyncMock()
+    description = replace(
+        BUTTONS[0], action_fn=None, press_fn=None, run_fn=run_fn
+    )
+    coordinator = Mock()
+    entity = ARButton(coordinator, description, MAC)
+
+    await entity.async_press()
+
+    run_fn.assert_awaited_once_with(coordinator)
+
+
 async def test_press_nothing() -> None:
     """Test that a button with neither runs nothing."""
 
