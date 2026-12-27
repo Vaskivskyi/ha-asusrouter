@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Прошивка уже устанавливается"
     },
+    "firmware_node_timeout": {
+      "message": "Узел не сообщил вовремя о новой прошивке"
+    },
     "firmware_not_installed": {
       "message": "Роутер перезагрузился со старой прошивкой, обновление не установлено"
     },

@@ -16,7 +16,11 @@ from asusrouter.modules.aimesh import (
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
 )
-from asusrouter.modules.firmware.action import ARFirmwareNoteAction
+from asusrouter.modules.firmware.action import (
+    ARFirmwareNodeInstallAction,
+    ARFirmwareNoteAction,
+)
+from asusrouter.modules.firmware.support import firmware_install_all_supported
 from asusrouter.modules.ports import ARPortSpeed
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.button import ButtonDeviceClass
@@ -371,6 +375,12 @@ UPDATES: tuple[ARUpdateDescription, ...] = (
         value_fn=lambda node: to_version(node.firmware),
         latest_fn=lambda node: to_version(node.latest),
         release_notes_action_fn=lambda mac: ARFirmwareNoteAction(node=mac),
+        install_action_fn=lambda mac: ARFirmwareNodeInstallAction(node=mac),
+        installable_fn=lambda bridge: firmware_install_all_supported(
+            bridge.identity
+        ),
+        # The router can only update all its nodes at once
+        installable_data_fn=lambda topology, mac: topology.is_only_update(mac),
         # The router reads its own firmware
         on_device=False,
         device_class=UpdateDeviceClass.FIRMWARE,

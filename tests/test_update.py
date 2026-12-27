@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterator
+from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 
@@ -12,11 +14,13 @@ from asusrouter.modules.firmware import (
     ARFirmwareSourceUniversal,
 )
 from asusrouter.modules.firmware.action import (
+    ARFirmwareNodeInstallAction,
     ARFirmwareNoteAction,
     ARFirmwareNoteResult,
 )
 from asusrouter.modules.firmware.note import parse_firmware_note
 from homeassistant.components.update import UpdateEntityFeature
+from homeassistant.exceptions import HomeAssistantError
 import pytest
 
 from custom_components.asusrouter import update
@@ -223,3 +227,109 @@ async def test_install(command: ARFirmwareCommand | None) -> None:
     assert [call.args for call in install.await_args_list] == (
         [] if command is None else [(command,)]
     )
+
+
+@pytest.mark.parametrize("alone", [True, False])
+def test_installable_data(alone: bool) -> None:
+    """Test that a node offers its update only when the data allows it."""
+
+    installable_data_fn = Mock(return_value=alone)
+    entity = _get_update(
+        installable_fn=Mock(return_value=True),
+        installable_data_fn=installable_data_fn,
+    )
+
+    assert (UpdateEntityFeature.INSTALL in entity.supported_features) is alone
+    installable_data_fn.assert_called_once_with(entity.coordinator.data, MAC)
+
+
+def _get_node_update(
+    versions: Any, *, installing: bool = False, result: bool = True
+) -> tuple[ARUpdate, AsyncMock]:
+    """Create an update of a node reporting the versions in turn."""
+
+    entity = _get_update(
+        value_fn=Mock(side_effect=versions),
+        install_action_fn=lambda mac: ARFirmwareNodeInstallAction(node=mac),
+        installable_fn=Mock(return_value=True),
+        installable_data_fn=Mock(return_value=False),
+    )
+    entity.entity_id = "update.test"
+    run_action = AsyncMock(return_value=result)
+    bridge: Any = entity.coordinator.config_entry.runtime_data.bridge
+    bridge.installing = installing
+    bridge.api.async_run_action = run_action
+
+    return entity, run_action
+
+
+@pytest.fixture
+def _no_wait() -> Iterator[None]:
+    """Poll without waiting."""
+
+    with patch.object(update, "POLL_INTERVAL", timedelta()):
+        yield
+
+
+@pytest.mark.usefixtures("_no_wait")
+async def test_install_node() -> None:
+    """Test that the installation lasts until the new version is reported."""
+
+    offered: list[bool] = []
+
+    def _read(_: Any) -> str | None:
+        """Take the next version, the update is offered meanwhile."""
+
+        offered.append(
+            UpdateEntityFeature.INSTALL in entity.supported_features
+        )
+        return next(versions)
+
+    versions = iter(["1.0", "1.0", None, "2.0"])
+    entity, run_action = _get_node_update(_read)
+
+    await entity.async_install(None, False)
+
+    run_action.assert_awaited_once_with(ARFirmwareNodeInstallAction(node=MAC))
+    assert offered == [False, True, True, True]
+    assert next(versions, "read") == "read"
+    assert UpdateEntityFeature.INSTALL not in entity.supported_features
+
+
+@pytest.mark.usefixtures("_no_wait")
+async def test_install_node_removed() -> None:
+    """Test that a removed entity is not waited for."""
+
+    entity, run_action = _get_node_update(["1.0"])
+    entity.removed = True
+
+    await entity.async_install(None, False)
+
+    run_action.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "translation_key", "calls"),
+    [
+        ({"installing": True}, "firmware_installing", 0),
+        ({"result": False}, "action_not_applied", 1),
+        ({}, "firmware_node_timeout", 1),
+    ],
+    ids=["router_installing", "refused", "timeout"],
+)
+async def test_install_node_failed(
+    kwargs: dict[str, Any], translation_key: str, calls: int
+) -> None:
+    """Test that a failed installation raises and is over."""
+
+    entity, run_action = _get_node_update(["1.0"], **kwargs)
+
+    with (
+        patch.object(update, "INSTALL_TIMEOUT", timedelta()),
+        pytest.raises(HomeAssistantError) as error,
+    ):
+        await entity.async_install(None, False)
+
+    assert error.value.translation_key == translation_key
+    assert run_action.await_count == calls
+    assert UpdateEntityFeature.INSTALL not in entity.supported_features

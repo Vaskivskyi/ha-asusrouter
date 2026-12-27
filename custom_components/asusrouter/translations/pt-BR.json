@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Um firmware já está sendo instalado"
     },
+    "firmware_node_timeout": {
+      "message": "O nó não informou o novo firmware a tempo"
+    },
     "firmware_not_installed": {
       "message": "O roteador reiniciou com o firmware antigo, a atualização não foi instalada"
     },

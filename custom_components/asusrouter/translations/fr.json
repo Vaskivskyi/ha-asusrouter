@@ -1183,6 +1183,9 @@
     "firmware_installing": {
       "message": "Un micrologiciel est déjà en cours d'installation"
     },
+    "firmware_node_timeout": {
+      "message": "Le nœud n'a pas signalé à temps le nouveau micrologiciel"
+    },
     "firmware_not_installed": {
       "message": "Le routeur a redémarré avec l'ancien micrologiciel, la mise à jour n'a pas été installée"
     },
