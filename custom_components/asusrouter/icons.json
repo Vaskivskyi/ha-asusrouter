@@ -31,6 +31,12 @@
           "on": "mdi:check-network-outline"
         }
       },
+      "speedtest_running": {
+        "default": "mdi:stop",
+        "state": {
+          "on": "mdi:play"
+        }
+      },
       "wan": {
         "default": "mdi:wan"
       },

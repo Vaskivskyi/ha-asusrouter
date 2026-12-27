@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from asusrouter.modules.common.metrics import ARMetricType
@@ -15,6 +15,7 @@ from asusrouter.modules.speedtest import (
 )
 from asusrouter.modules.speedtest.support import speedtest_supported
 from asusrouter.tools.identifiers import MacAddress
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     PERCENTAGE,
@@ -26,15 +27,16 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
-from ..entity import ARButtonDescription, ARSensorDescription
+from ..entity import (
+    ARBinarySensorDescription,
+    ARButtonDescription,
+    ARSensorDescription,
+)
 from ..helpers import to_mac
 from ..speedtest import async_run_speedtest
 
 if TYPE_CHECKING:
     from ..bridge import ARBridge
-
-# The result changes only after a run and carries the whole log of it
-SPEEDTEST_INTERVAL = timedelta(minutes=5)
 
 
 def _get_device_info(
@@ -89,12 +91,26 @@ def _is_supported(bridge: ARBridge) -> bool:
     return bridge.is_router and speedtest_supported(bridge.identity)
 
 
+BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
+    ARBinarySensorDescription(
+        key="speedtest_running",
+        translation_key="speedtest_running",
+        source=ARSpeedTestSourceUniversal,
+        unique_id_name="Speed test running",
+        data_fn=_get_result,
+        # Only the runs started here, the device cannot be trusted on others
+        bridge_fn=lambda bridge: bridge.testing_speed,
+        device_info_fn=_get_device_info,
+        supported_fn=_is_supported,
+        device_class=BinarySensorDeviceClass.RUNNING,
+    ),
+)
+
 BUTTONS: tuple[ARButtonDescription, ...] = (
     ARButtonDescription(
         key="speedtest_run",
         translation_key="speedtest_run",
         source=ARSpeedTestSourceUniversal,
-        update_interval=SPEEDTEST_INTERVAL,
         unique_id_name="Speed test run",
         data_fn=_get_result,
         run_fn=async_run_speedtest,
@@ -109,7 +125,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
             key=f"speedtest_{name}",
             translation_key=f"speedtest_{name}",
             source=ARSpeedTestSourceUniversal,
-            update_interval=SPEEDTEST_INTERVAL,
             unique_id_name=f"Speed test {name}",
             data_fn=_get_result,
             value_fn=_get_metric(metric),
@@ -131,7 +146,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
             key=f"speedtest_{name}",
             translation_key=f"speedtest_{name}",
             source=ARSpeedTestSourceUniversal,
-            update_interval=SPEEDTEST_INTERVAL,
             unique_id_name=f"Speed test {name}",
             data_fn=_get_result,
             value_fn=_get_metric(metric),
@@ -152,7 +166,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="speedtest_last",
         translation_key="speedtest_last",
         source=ARSpeedTestSourceUniversal,
-        update_interval=SPEEDTEST_INTERVAL,
         unique_id_name="Speed test last",
         data_fn=_get_result,
         value_fn=_get_time,
@@ -164,7 +177,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="speedtest_packet_loss",
         translation_key="speedtest_packet_loss",
         source=ARSpeedTestSourceUniversal,
-        update_interval=SPEEDTEST_INTERVAL,
         unique_id_name="Speed test packet loss",
         data_fn=_get_result,
         value_fn=_get_metric(ARMetricType.PACKET_LOSS),
@@ -179,7 +191,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="speedtest_quota",
         translation_key="speedtest_quota",
         source=ARSpeedTestQuotaSourceUniversal,
-        update_interval=SPEEDTEST_INTERVAL,
         unique_id_name="Speed test quota",
         data_fn=_get_quota,
         value_fn=lambda quota: quota.remaining,
@@ -193,7 +204,6 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="speedtest_quota_reset",
         translation_key="speedtest_quota_reset",
         source=ARSpeedTestQuotaSourceUniversal,
-        update_interval=SPEEDTEST_INTERVAL,
         unique_id_name="Speed test quota reset",
         data_fn=_get_quota,
         value_fn=lambda quota: quota.reset_in,

@@ -34,5 +34,8 @@ class ARBinarySensor(AREntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return the sensor state."""
 
+        if (bridge_fn := self.entity_description.bridge_fn) is not None:
+            return bridge_fn(self.coordinator.config_entry.runtime_data.bridge)
+
         value: bool | None = self._value
         return value

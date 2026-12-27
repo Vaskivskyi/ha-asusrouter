@@ -239,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Em execução"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
