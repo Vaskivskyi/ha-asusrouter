@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Nezbývají žádné testy rychlosti, počkejte na obnovení kvóty"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Další možnosti",
+        "data": {
+          "tracker_attributes": "Atributy sledování klientů"
+        },
+        "data_description": {
+          "tracker_attributes": "Nedoporučuje se. Způsobuje další záznamy v databázi. Atributy se přidají ke všem entitám sledování klientů\n\nDoporučená alternativa: použijte sledované klienty („+ Přidat sledovaného klienta“) a přidejte volitelné senzory pro zařízení, která chcete sledovat"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Připojeno od",
+        "connection_type": "Typ připojení",
+        "guest": "Síť pro hosty",
+        "internet": "Internet",
+        "internet_mode": "Režim internetu",
+        "ip_type": "Typ IP",
+        "name": "Název",
+        "node": "Uzel AiMesh",
+        "rssi": "Síla signálu",
+        "rx_speed": "Rychlost spojení RX",
+        "tx_speed": "Rychlost spojení TX",
+        "vendor": "Výrobce"
+      }
+    }
   }
 }

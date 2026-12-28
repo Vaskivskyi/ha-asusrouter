@@ -210,6 +210,10 @@ class ARTrackerDescription(AREntityDescription, ScannerEntityDescription):
     ip_fn: Callable[[Any], str | None]
     # Reads the hostname of the tracked device
     hostname_fn: Callable[[Any], str | None]
+    # Reads the attributes enabled in the options, none can be when None
+    option_attributes_fn: (
+        Callable[[ARConfigEntry, Any], dict[str, Any]] | None
+    ) = None
 
 
 @dataclass(frozen=True, kw_only=True)

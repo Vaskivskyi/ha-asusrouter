@@ -22,6 +22,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     ConfigSubentry,
     ConfigSubentryFlow,
+    OptionsFlow,
     SubentryFlowResult,
 )
 from homeassistant.const import (
@@ -57,8 +58,10 @@ from .const import (
     CONF_DEFAULT_USERNAME,
     CONF_MACS,
     CONF_PORTS,
+    CONF_TRACKER_ATTRIBUTES,
     DOMAIN,
     ENTRY_VERSION,
+    OPTIONS_STEP_INIT,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -74,6 +77,7 @@ from .const import (
 from .errors import get_error_result
 from .helpers import get_entry_unique_id, get_monitored, to_mac
 from .monitored import get_port_options, get_reported_clients
+from .tracker_attributes import TRACKER_ATTRIBUTES, get_enabled_attributes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -272,6 +276,28 @@ def _create_form_client(
     return probatio.Schema(schema)
 
 
+def _create_form_options(options: Mapping[str, Any]) -> probatio.Schema:
+    """Create a form for the options."""
+
+    return probatio.Schema(
+        {
+            # A default would bring a cleared list back
+            probatio.Optional(
+                CONF_TRACKER_ATTRIBUTES,
+                description={
+                    "suggested_value": get_enabled_attributes(options)
+                },
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(TRACKER_ATTRIBUTES),
+                    multiple=True,
+                    translation_key=CONF_TRACKER_ATTRIBUTES,
+                )
+            ),
+        }
+    )
+
+
 # ---------------------------
 # <-- FORMS
 # ---------------------------
@@ -286,6 +312,13 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
     """Handle config flow for AsusRouter."""
 
     VERSION = ENTRY_VERSION
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow."""
+
+        return AROptionsFlow()
 
     @classmethod
     @callback
@@ -453,6 +486,27 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
             step_id=STEP_RECONFIGURE,
             data_schema=_create_form_reconfigure(user_input or entry.data),
             errors=errors,
+        )
+
+
+class AROptionsFlow(OptionsFlow):
+    """Handle the options."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the attributes of the client trackers."""
+
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    CONF_TRACKER_ATTRIBUTES: get_enabled_attributes(user_input)
+                }
+            )
+
+        return self.async_show_form(
+            step_id=OPTIONS_STEP_INIT,
+            data_schema=_create_form_options(self.config_entry.options),
         )
 
 

@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Keine Geschwindigkeitstests mehr übrig, warten Sie, bis das Kontingent zurückgesetzt wird"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zusätzliche Optionen",
+        "data": {
+          "tracker_attributes": "Attribute der Client-Tracker"
+        },
+        "data_description": {
+          "tracker_attributes": "Nicht empfohlen. Verursacht zusätzliche Einträge in der Datenbank. Die Attribute werden allen Client-Trackern hinzugefügt\n\nEmpfohlene Alternative: Verwende überwachte Clients („+ Überwachten Client hinzufügen“), um optionale Sensoren für die gewünschten Geräte hinzuzufügen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Verbunden seit",
+        "connection_type": "Verbindungstyp",
+        "guest": "Gast",
+        "internet": "Internet",
+        "internet_mode": "Internetmodus",
+        "ip_type": "IP-Typ",
+        "name": "Name",
+        "node": "AiMesh-Knoten",
+        "rssi": "Signalstärke",
+        "rx_speed": "Verbindungsrate RX",
+        "tx_speed": "Verbindungsrate TX",
+        "vendor": "Hersteller"
+      }
+    }
   }
 }

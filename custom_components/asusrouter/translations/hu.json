@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Nincs több sebességteszt, várja meg a kvóta visszaállítását"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "További beállítások",
+        "data": {
+          "tracker_attributes": "A klienskövetők attribútumai"
+        },
+        "data_description": {
+          "tracker_attributes": "Nem ajánlott. További bejegyzéseket okoz az adatbázisban. Az attribútumok minden klienskövetőhöz hozzáadódnak\n\nAjánlott alternatíva: használj figyelt klienseket („+ Figyelt kliens hozzáadása”), hogy opcionális érzékelőket adj hozzá a figyelni kívánt eszközökhöz"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Csatlakozás időpontja",
+        "connection_type": "Kapcsolat típusa",
+        "guest": "Vendég",
+        "internet": "Internet",
+        "internet_mode": "Internet mód",
+        "ip_type": "IP típusa",
+        "name": "Név",
+        "node": "AiMesh-csomópont",
+        "rssi": "Jelerősség",
+        "rx_speed": "Kapcsolati sebesség (RX)",
+        "tx_speed": "Kapcsolati sebesség (TX)",
+        "vendor": "Gyártó"
+      }
+    }
   }
 }

@@ -15,12 +15,16 @@ from custom_components.asusrouter import (
     device_tracker,
     entity as entity_module,
 )
-from custom_components.asusrouter.const import SUBENTRY_CLIENT
+from custom_components.asusrouter.const import (
+    CONF_TRACKER_ATTRIBUTES,
+    SUBENTRY_CLIENT,
+)
 from custom_components.asusrouter.device_tracker import ARTracker
 from custom_components.asusrouter.modules import TRACKERS
 from custom_components.asusrouter.modules.monitored import (
     TRACKERS as MONITORED_TRACKERS,
 )
+from custom_components.asusrouter.tracker_attributes import TRACKER_ATTRIBUTES
 from tests.helpers import COMPONENT, assert_setup_entry
 
 ROUTER = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -41,12 +45,16 @@ async def test_setup_entry() -> None:
 
 
 def _get_tracker(
-    data: Any, success: bool = True, link: str | None = None
+    data: Any,
+    success: bool = True,
+    link: str | None = None,
+    options: dict[str, Any] | None = None,
 ) -> ARTracker:
     """Create the tracker of the test client."""
 
     coordinator = Mock(data=data, last_update_success=success)
     coordinator.config_entry.subentries = {}
+    coordinator.config_entry.options = options or {}
     with (
         patch(
             "custom_components.asusrouter.entity.dr."
@@ -73,6 +81,20 @@ def test_tracker() -> None:
     assert tracker.name is None
     assert isinstance(tracker.device_info, DeviceInfo)
     assert tracker.device_info.via_device_id == "router"
+
+
+def test_tracker_attributes() -> None:
+    """Test that only the attributes enabled in the options are added."""
+
+    data = {CLIENT_MAC: CLIENT}
+    options = {CONF_TRACKER_ATTRIBUTES: ["name"]}
+
+    assert _get_tracker(data).extra_state_attributes == {}
+    assert _get_tracker(data, options=options).extra_state_attributes == {
+        "name": "Phone"
+    }
+    assert _get_tracker({}, options=options).extra_state_attributes == {}
+    assert ARTracker._unrecorded_attributes == set(TRACKER_ATTRIBUTES)
 
 
 def test_tracker_linked() -> None:
@@ -164,3 +186,12 @@ def test_tracker_whole_client() -> None:
     assert tracker.mac_address is None
     assert tracker.device_info is None
     assert tracker.unique_id == "aa:bb:cc:dd:ee:01_sub"
+
+    # Its own attributes only, the options are for the single MACs
+    coordinator.config_entry.options = {CONF_TRACKER_ATTRIBUTES: ["name"]}
+    with patch.object(
+        ARTracker, "_device_data", Mock(group=Mock(client=CLIENT))
+    ):
+        assert tracker.extra_state_attributes == {
+            "active_mac": "aa:bb:cc:dd:ee:10"
+        }

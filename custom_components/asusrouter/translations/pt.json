@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Não restam testes de velocidade, aguarde a reposição da quota"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções adicionais",
+        "data": {
+          "tracker_attributes": "Atributos dos rastreadores de clientes"
+        },
+        "data_description": {
+          "tracker_attributes": "Não recomendado. Causa registos adicionais na base de dados. Os atributos são adicionados a todos os rastreadores de clientes\n\nAlternativa recomendada: utilize clientes monitorizados (\"+ Adicionar cliente monitorizado\") para adicionar sensores opcionais aos dispositivos que pretende monitorizar"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Ligado desde",
+        "connection_type": "Tipo de ligação",
+        "guest": "Convidado",
+        "internet": "Internet",
+        "internet_mode": "Modo de Internet",
+        "ip_type": "Tipo de IP",
+        "name": "Nome",
+        "node": "Nó AiMesh",
+        "rssi": "Intensidade do sinal",
+        "rx_speed": "Velocidade de ligação RX",
+        "tx_speed": "Velocidade de ligação TX",
+        "vendor": "Fabricante"
+      }
+    }
   }
 }
