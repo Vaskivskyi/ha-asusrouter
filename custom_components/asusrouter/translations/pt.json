@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Opções adicionais",
         "data": {
+          "offline_clients": "Adicionar clientes offline",
           "tracker_attributes": "Atributos dos rastreadores de clientes"
         },
         "data_description": {
+          "offline_clients": "Adiciona também os clientes que estão offline. Se desativado, um cliente é adicionado quando ficar online\n\nOs clientes já adicionados mantêm-se. Para remover os que estão offline, utilize o botão \"Limpar clientes\"",
           "tracker_attributes": "Não recomendado. Causa registos adicionais na base de dados. Os atributos são adicionados a todos os rastreadores de clientes\n\nAlternativa recomendada: utilize clientes monitorizados (\"+ Adicionar cliente monitorizado\") para adicionar sensores opcionais aos dispositivos que pretende monitorizar"
         }
       }

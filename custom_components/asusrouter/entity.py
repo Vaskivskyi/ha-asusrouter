@@ -100,6 +100,11 @@ class AREntityDescription(EntityDescription):
     unique_id_fn: Callable[[Any], str] | None = None
     # Builds the translation placeholders of a key
     placeholders_fn: Callable[[Any], dict[str, str]] | None = None
+    # Whether a new key gets its entity, from the MAC of the device and the
+    # key, always when None
+    new_key_fn: (
+        Callable[[ARCoordinator[Any], MacAddress, Any], bool] | None
+    ) = None
     # Removes the entity of a key the device stops reporting, otherwise it
     # stays unavailable
     remove_missing: bool = False
@@ -703,6 +708,21 @@ def _get_keys(
     }
 
 
+def _is_gone(entity: AREntity) -> bool:
+    """Check whether the entity was removed from Home Assistant."""
+
+    if entity.removed:
+        return True
+
+    # A disabled entity never enters Home Assistant, so nothing marks it
+    entry = entity.registry_entry
+    return (
+        entry is not None
+        and entry.disabled
+        and er.async_get(entity.coordinator.hass).async_get(entry.id) is None
+    )
+
+
 @callback
 def _async_update_keys[DescriptionT: AREntityDescription, EntityT: AREntity](
     config_entry: ARConfigEntry,
@@ -723,9 +743,15 @@ def _async_update_keys[DescriptionT: AREntityDescription, EntityT: AREntity](
             continue
 
         # Removed with its subentry, the key comes back on its own
-        for key in [key for key, entity in known.items() if entity.removed]:
+        for key in [key for key, entity in known.items() if _is_gone(entity)]:
             del known[key]
+        coordinator, description, mac = target
+        new_key_fn = description.new_key_fn
         for key in keys - known.keys():
+            if new_key_fn is not None and not new_key_fn(
+                coordinator, mac, key
+            ):
+                continue
             known[key] = entity_type(*target, key)
             entities.append(known[key])
         # An empty read is no proof that every key is gone

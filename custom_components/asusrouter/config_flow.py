@@ -36,6 +36,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -43,6 +44,7 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from .bridge import ARBridge
+from .clients import adds_offline_clients
 from .const import (
     BASE,
     CLIENT_RESULT_ADDED,
@@ -57,6 +59,7 @@ from .const import (
     CONF_DEFAULT_SSL,
     CONF_DEFAULT_USERNAME,
     CONF_MACS,
+    CONF_OFFLINE_CLIENTS,
     CONF_PORTS,
     CONF_TRACKER_ATTRIBUTES,
     DOMAIN,
@@ -276,16 +279,22 @@ def _create_form_client(
     return probatio.Schema(schema)
 
 
-def _create_form_options(options: Mapping[str, Any]) -> probatio.Schema:
+def _create_form_options(config_entry: ConfigEntry) -> probatio.Schema:
     """Create a form for the options."""
 
     return probatio.Schema(
         {
+            probatio.Required(
+                CONF_OFFLINE_CLIENTS,
+                default=adds_offline_clients(config_entry),
+            ): BooleanSelector(),
             # A default would bring a cleared list back
             probatio.Optional(
                 CONF_TRACKER_ATTRIBUTES,
                 description={
-                    "suggested_value": get_enabled_attributes(options)
+                    "suggested_value": get_enabled_attributes(
+                        config_entry.options
+                    )
                 },
             ): SelectSelector(
                 SelectSelectorConfig(
@@ -495,18 +504,21 @@ class AROptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick the attributes of the client trackers."""
+        """Pick the clients to add and the attributes of their trackers."""
 
         if user_input is not None:
             return self.async_create_entry(
                 data={
-                    CONF_TRACKER_ATTRIBUTES: get_enabled_attributes(user_input)
+                    CONF_OFFLINE_CLIENTS: user_input[CONF_OFFLINE_CLIENTS],
+                    CONF_TRACKER_ATTRIBUTES: get_enabled_attributes(
+                        user_input
+                    ),
                 }
             )
 
         return self.async_show_form(
             step_id=OPTIONS_STEP_INIT,
-            data_schema=_create_form_options(self.config_entry.options),
+            data_schema=_create_form_options(self.config_entry),
         )
 
 

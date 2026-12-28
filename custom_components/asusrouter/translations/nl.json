@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Extra opties",
         "data": {
+          "offline_clients": "Offline clients toevoegen",
           "tracker_attributes": "Attributen van clienttrackers"
         },
         "data_description": {
+          "offline_clients": "Voegt ook clients toe die offline zijn. Indien uitgeschakeld, wordt een client toegevoegd zodra deze online is\n\nAl toegevoegde clients blijven behouden. Gebruik de knop \"Clients opschonen\" om de offline clients te verwijderen",
           "tracker_attributes": "Niet aanbevolen. Veroorzaakt extra records in de database. De attributen worden aan alle clienttrackers toegevoegd\n\nAanbevolen alternatief: gebruik gevolgde clients (\"+ Gevolgde client toevoegen\") om optionele sensoren toe te voegen voor de apparaten die je wilt volgen"
         }
       }
