@@ -52,6 +52,7 @@ def _get_runtime_data(
     }
 
     return ARRuntimeData(
+        wired_total=Mock(),
         bridge=bridge,
         topology=ARAiMeshTopology(
             nodes={

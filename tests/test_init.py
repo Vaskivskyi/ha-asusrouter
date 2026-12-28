@@ -143,6 +143,18 @@ def take_over() -> Iterator[AsyncMock]:
         yield mock
 
 
+@pytest.fixture(autouse=True)
+def wired_total() -> Iterator[Mock]:
+    """Mock the saved wired total."""
+
+    store = Mock(async_save=AsyncMock())
+    with patch(
+        "custom_components.asusrouter.async_load_wired_total",
+        AsyncMock(return_value=store),
+    ):
+        yield store
+
+
 def _get_hass(unload: bool = True) -> Mock:
     """Create a Home Assistant instance with the used parts mocked."""
 
@@ -227,7 +239,9 @@ async def _async_setup(
     return hass, entry, bridge_class
 
 
-async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
+async def test_setup_entry(
+    setup_coordinators: AsyncMock, wired_total: Mock
+) -> None:
     """Test that the entry connects and stores its runtime data."""
 
     bridge = _get_bridge()
@@ -239,8 +253,10 @@ async def test_setup_entry(setup_coordinators: AsyncMock) -> None:
     setup_coordinators.assert_awaited_once_with(
         hass, entry, list(DESCRIPTIONS)
     )
+    bridge.async_get_interfaces.assert_awaited_once_with(wired_total.total)
     assert entry.runtime_data == ARRuntimeData(
         bridge=bridge,
+        wired_total=wired_total,
         coordinators=COORDINATORS,
         topology=bridge.identity.aimesh,
         interfaces=INTERFACES,
@@ -567,8 +583,8 @@ async def test_setup_entry_first_refresh_failed(
     hass.config_entries.async_forward_entry_setups.assert_not_awaited()
 
 
-async def test_setup_entry_closes_on_stop() -> None:
-    """Test that the connection is closed when HA stops."""
+async def test_setup_entry_closes_on_stop(wired_total: Mock) -> None:
+    """Test that HA stopping closes the connection and saves the total."""
 
     bridge = _get_bridge()
 
@@ -578,6 +594,7 @@ async def test_setup_entry_closes_on_stop() -> None:
     await close_connection(Mock())
 
     bridge.async_close.assert_awaited_once()
+    wired_total.async_save.assert_awaited_once_with()
 
 
 # ---------------------------
@@ -589,12 +606,12 @@ async def test_setup_entry_closes_on_stop() -> None:
 # ---------------------------
 
 
-async def test_unload_entry() -> None:
-    """Test that unloading closes the connection."""
+async def test_unload_entry(wired_total: Mock) -> None:
+    """Test that unloading closes the connection and saves the total."""
 
     bridge = _get_bridge()
     entry = _get_entry()
-    entry.runtime_data = ARRuntimeData(bridge=bridge)
+    entry.runtime_data = ARRuntimeData(bridge=bridge, wired_total=wired_total)
 
     hass = _get_hass()
 
@@ -604,18 +621,20 @@ async def test_unload_entry() -> None:
         entry, PLATFORMS
     )
     bridge.async_close.assert_awaited_once()
+    wired_total.async_save.assert_awaited_once_with()
 
 
-async def test_unload_entry_platforms_failed() -> None:
+async def test_unload_entry_platforms_failed(wired_total: Mock) -> None:
     """Test that the connection stays open while platforms are loaded."""
 
     bridge = _get_bridge()
     entry = _get_entry()
-    entry.runtime_data = ARRuntimeData(bridge=bridge)
+    entry.runtime_data = ARRuntimeData(bridge=bridge, wired_total=wired_total)
 
     assert await async_unload_entry(_get_hass(unload=False), entry) is False
 
     bridge.async_close.assert_not_awaited()
+    wired_total.async_save.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
@@ -659,15 +678,21 @@ async def test_remove_config_entry_device(
 
 
 async def test_remove_entry() -> None:
-    """Test that a removed entry hands its device back to the routers."""
+    """Test that a removed entry hands its device back and is forgotten."""
 
     hass = _get_hass()
     entry = _get_entry()
 
-    with patch("custom_components.asusrouter.async_hand_back") as hand_back:
+    with (
+        patch("custom_components.asusrouter.async_hand_back") as hand_back,
+        patch(
+            "custom_components.asusrouter.async_remove_wired_total"
+        ) as remove_wired_total,
+    ):
         await async_remove_entry(hass, entry)
 
     hand_back.assert_called_once_with(hass, entry)
+    remove_wired_total.assert_awaited_once_with(hass, ENTRY_ID)
 
 
 # ---------------------------
@@ -683,6 +708,7 @@ def test_get_node_macs(covers_mesh: bool, expected: set[MacAddress]) -> None:
     """Test that only a source of the whole mesh serves every node."""
 
     runtime_data = ARRuntimeData(
+        wired_total=Mock(),
         bridge=Mock(),
         mesh=frozenset({NODE_MAC, OWNED_NODE_MAC}),
         nodes=[NODE_MAC],

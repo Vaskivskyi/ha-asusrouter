@@ -27,6 +27,7 @@ from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
 )
+from asusrouter.modules.traffic import ARTrafficSource, ARTrafficType
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
@@ -43,6 +44,7 @@ from custom_components.asusrouter.coordinator import (
     ARSpeedTestCoordinator,
     ARStateCoordinator,
     ARTopologyCoordinator,
+    ARTrafficCoordinator,
     async_setup_coordinators,
     get_sources,
     is_present,
@@ -71,7 +73,10 @@ def _get_entry(
 
     entry = Mock()
     entry.runtime_data = ARRuntimeData(
-        bridge=bridge, mesh=mesh, nodes=nodes or []
+        wired_total=Mock(async_save_changes=AsyncMock()),
+        bridge=bridge,
+        mesh=mesh,
+        nodes=nodes or [],
     )
 
     return entry
@@ -328,6 +333,19 @@ def test_speedtest_content() -> None:
     )
 
     assert coordinator._get_content(result) is result
+
+
+async def test_traffic_saves_wired_total() -> None:
+    """Test that every read of the traffic saves a changed wired total."""
+
+    content: dict[Any, Any] = {ARTrafficType.WIRED: {}}
+    entry = _get_entry(content)
+    coordinator = ARTrafficCoordinator(Mock(), entry, ARTrafficSource())
+    coordinator.config_entry = entry
+
+    assert await coordinator._async_update_data() == content
+    save_changes = entry.runtime_data.wired_total.async_save_changes
+    save_changes.assert_awaited_once_with()
 
 
 # ---------------------------
