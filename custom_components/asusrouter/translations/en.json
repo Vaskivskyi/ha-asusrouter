@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "No speed tests left, wait for the quota to reset"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Additional options",
+        "data": {
+          "tracker_attributes": "Client tracker attributes"
+        },
+        "data_description": {
+          "tracker_attributes": "Not recommended. Causes additional records in the database. The attributes are added to all client device trackers\n\nRecommended alternative: use monitored clients (\"+ Add monitored client\") to add optional sensors for the devices you would like to monitor"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Connected since",
+        "connection_type": "Connection type",
+        "guest": "Guest",
+        "internet": "Internet",
+        "internet_mode": "Internet mode",
+        "ip_type": "IP type",
+        "name": "Name",
+        "node": "AiMesh node",
+        "rssi": "Signal strength",
+        "rx_speed": "RX link rate",
+        "tx_speed": "TX link rate",
+        "vendor": "Vendor"
+      }
+    }
   }
 }

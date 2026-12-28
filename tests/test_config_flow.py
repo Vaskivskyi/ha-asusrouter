@@ -33,6 +33,7 @@ from custom_components.asusrouter import config_flow
 from custom_components.asusrouter.config_flow import (
     ARClientSubentryFlow,
     ARFlowHandler,
+    AROptionsFlow,
     _async_check_connection,
     _check_host,
     _create_form_credentials,
@@ -52,6 +53,8 @@ from custom_components.asusrouter.const import (
     CONF_ANOTHER,
     CONF_MACS,
     CONF_PORTS,
+    CONF_TRACKER_ATTRIBUTES,
+    OPTIONS_STEP_INIT,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -710,6 +713,54 @@ def _get_client_form(
     return [option["value"] for option in options], {
         str(key): key for key in schema
     }
+
+
+def _options_flow(options: dict[str, Any]) -> AROptionsFlow:
+    """Create an options flow of an entry with the given options."""
+
+    entry = Mock(options=options)
+    flow = ARFlowHandler.async_get_options_flow(entry)
+    assert isinstance(flow, AROptionsFlow)
+    flow.handler = "entry"
+    flow.hass = Mock()
+    flow.hass.config_entries.async_get_known_entry.return_value = entry
+    return flow
+
+
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [({}, []), ({CONF_TRACKER_ATTRIBUTES: ["rssi"]}, ["rssi"])],
+    ids=["default", "saved"],
+)
+async def test_options_step_init_form(
+    options: dict[str, Any], expected: list[str]
+) -> None:
+    """Test that the form suggests the enabled attributes, none at first."""
+
+    result = await _options_flow(options).async_step_init()
+
+    assert result["step_id"] == OPTIONS_STEP_INIT
+    schema = result["data_schema"]
+    assert schema is not None
+    (field,) = schema.schema
+    assert field == CONF_TRACKER_ATTRIBUTES
+    assert field.description == {"suggested_value": expected}
+
+
+@pytest.mark.parametrize(
+    ("user_input", "expected"),
+    [({CONF_TRACKER_ATTRIBUTES: ["rssi"]}, ["rssi"]), ({}, [])],
+    ids=["picked", "cleared"],
+)
+async def test_options_step_init_save(
+    user_input: dict[str, Any], expected: list[str]
+) -> None:
+    """Test that the picked attributes are saved, also none of them."""
+
+    flow = _options_flow({CONF_TRACKER_ATTRIBUTES: ["node"]})
+    result = await flow.async_step_init(user_input)
+
+    assert result["data"] == {CONF_TRACKER_ATTRIBUTES: expected}
 
 
 def test_supported_subentry_types() -> None:

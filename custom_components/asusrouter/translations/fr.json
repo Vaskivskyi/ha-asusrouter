@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Aucun test de débit restant, attendez la réinitialisation du quota"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options supplémentaires",
+        "data": {
+          "tracker_attributes": "Attributs des traqueurs de clients"
+        },
+        "data_description": {
+          "tracker_attributes": "Non recommandé. Entraîne des enregistrements supplémentaires dans la base de données. Les attributs sont ajoutés à tous les traqueurs de clients\n\nAlternative recommandée : utilisez les clients surveillés (« + Ajouter un client surveillé ») pour ajouter des capteurs optionnels aux appareils que vous souhaitez surveiller"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Connecté depuis",
+        "connection_type": "Type de connexion",
+        "guest": "Invité",
+        "internet": "Internet",
+        "internet_mode": "Mode Internet",
+        "ip_type": "Type d'IP",
+        "name": "Nom",
+        "node": "Nœud AiMesh",
+        "rssi": "Puissance du signal",
+        "rx_speed": "Débit de liaison RX",
+        "tx_speed": "Débit de liaison TX",
+        "vendor": "Fabricant"
+      }
+    }
   }
 }

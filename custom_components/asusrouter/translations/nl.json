@@ -1201,5 +1201,36 @@
     "speedtest_quota_exceeded": {
       "message": "Geen snelheidstests meer over, wacht tot het quotum is hersteld"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Extra opties",
+        "data": {
+          "tracker_attributes": "Attributen van clienttrackers"
+        },
+        "data_description": {
+          "tracker_attributes": "Niet aanbevolen. Veroorzaakt extra records in de database. De attributen worden aan alle clienttrackers toegevoegd\n\nAanbevolen alternatief: gebruik gevolgde clients (\"+ Gevolgde client toevoegen\") om optionele sensoren toe te voegen voor de apparaten die je wilt volgen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Verbonden sinds",
+        "connection_type": "Verbindingstype",
+        "guest": "Gast",
+        "internet": "Internet",
+        "internet_mode": "Internetmodus",
+        "ip_type": "IP-type",
+        "name": "Naam",
+        "node": "AiMesh-node",
+        "rssi": "Signaalsterkte",
+        "rx_speed": "Verbindingssnelheid RX",
+        "tx_speed": "Verbindingssnelheid TX",
+        "vendor": "Fabrikant"
+      }
+    }
   }
 }

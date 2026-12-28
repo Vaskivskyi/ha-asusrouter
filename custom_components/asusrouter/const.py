@@ -31,7 +31,7 @@ CONF_DEFAULT_PORT = 0
 CONF_DEFAULT_SSL = True
 CONF_DEFAULT_USERNAME = "admin"
 
-# Connection settings live in the entry data, options are unused
+# Connection settings live in the entry data, not in the options
 ENTRY_VERSION = 6
 # Settings of a 0.x entry kept by the migration, read from its options
 ENTRY_KEPT_SETTINGS = (CONF_USERNAME, CONF_PASSWORD, CONF_PORT, CONF_SSL)
@@ -65,6 +65,10 @@ STEP_CREDENTIALS = "credentials"
 STEP_FIND = "find"
 STEP_REAUTH_CONFIRM = "reauth_confirm"
 STEP_RECONFIGURE = "reconfigure"
+
+# Options flow
+CONF_TRACKER_ATTRIBUTES = "tracker_attributes"
+OPTIONS_STEP_INIT = "init"
 
 # Monitored clients, a subentry flow of their own
 CLIENT_RESULT_ADDED = "clients_added"

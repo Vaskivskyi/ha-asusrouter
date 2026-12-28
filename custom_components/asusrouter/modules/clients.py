@@ -36,6 +36,7 @@ from ..helpers import (
     to_option,
     to_str,
 )
+from ..tracker_attributes import get_tracker_attributes
 
 
 def _get_ip(client: ARClient) -> str | None:
@@ -225,6 +226,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,
         hostname_fn=lambda client: client.name,
+        option_attributes_fn=get_tracker_attributes,
         supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
     ),
