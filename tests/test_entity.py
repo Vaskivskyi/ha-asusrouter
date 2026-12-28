@@ -632,6 +632,7 @@ def _get_entry(
 
     entry = Mock()
     entry.runtime_data = ARRuntimeData(
+        wired_total=Mock(),
         bridge=bridge,
         coordinators={
             SOURCE: _get_runtime_coordinator(

@@ -45,6 +45,11 @@ from .topology import (
     async_sync_topology,
     can_remove_device,
 )
+from .wired_total import (
+    ARWiredTotalStore,
+    async_load_wired_total,
+    async_remove_wired_total,
+)
 
 if TYPE_CHECKING:
     from .entity import AREntityDescription
@@ -69,6 +74,7 @@ class ARRuntimeData:
     """Runtime data of an AsusRouter config entry."""
 
     bridge: ARBridge
+    wired_total: ARWiredTotalStore
     coordinators: dict[ARDataSource, ARCoordinator[Any]] = field(
         default_factory=dict
     )
@@ -168,7 +174,9 @@ async def async_setup_entry(
     _async_fill_unique_id(hass, config_entry, bridge)
 
     runtime_data = config_entry.runtime_data = ARRuntimeData(
-        bridge=bridge, settings=get_settings(config_entry)
+        bridge=bridge,
+        wired_total=await async_load_wired_total(hass, config_entry.entry_id),
+        settings=get_settings(config_entry),
     )
 
     topology = bridge.identity.aimesh
@@ -182,7 +190,9 @@ async def async_setup_entry(
     # Platforms cannot ask for new credentials and create only what the
     # device reports, so every read needed at setup runs here
     try:
-        runtime_data.interfaces = await bridge.async_get_interfaces()
+        runtime_data.interfaces = await bridge.async_get_interfaces(
+            runtime_data.wired_total.total
+        )
         runtime_data.coordinators = await async_setup_coordinators(
             hass, config_entry, get_supported(DESCRIPTIONS, bridge)
         )
@@ -238,6 +248,7 @@ async def async_setup_entry(
         """Close router connection on HA stop."""
 
         await bridge.async_close()
+        await runtime_data.wired_total.async_save()
 
     config_entry.async_on_unload(
         hass.bus.async_listen_once(
@@ -299,6 +310,7 @@ async def async_unload_entry(
         return False
 
     await config_entry.runtime_data.bridge.async_close()
+    await config_entry.runtime_data.wired_total.async_save()
 
     return True
 
@@ -323,3 +335,4 @@ async def async_remove_entry(
     """Remove AsusRouter config entry."""
 
     async_hand_back(hass, config_entry)
+    await async_remove_wired_total(hass, config_entry.entry_id)

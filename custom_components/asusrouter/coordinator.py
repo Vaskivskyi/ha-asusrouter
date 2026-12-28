@@ -17,6 +17,7 @@ from asusrouter.modules.aimesh import (
 from asusrouter.modules.clients import ARClientsCount, ARClientsCountSource
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.speedtest import ARSpeedTestResult, ARSpeedTestSource
+from asusrouter.modules.traffic import ARTrafficSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -172,11 +173,23 @@ class ARSpeedTestCoordinator(ARStateCoordinator):
         return self.data or ARSpeedTestResult()
 
 
-# Sources whose content is not a state dict
+class ARTrafficCoordinator(ARStateCoordinator):
+    """Coordinator of the traffic, which can change the wired total."""
+
+    async def _async_update_data(self) -> dict[Any, Any]:
+        """Fetch the traffic and save a changed wired total."""
+
+        data = await super()._async_update_data()
+        await self.config_entry.runtime_data.wired_total.async_save_changes()
+        return data
+
+
+# Sources with a coordinator of their own
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
     ARAiMeshSource: ARTopologyCoordinator,
     ARClientsCountSource: ARClientsCountCoordinator,
     ARSpeedTestSource: ARSpeedTestCoordinator,
+    ARTrafficSource: ARTrafficCoordinator,
 }
 
 

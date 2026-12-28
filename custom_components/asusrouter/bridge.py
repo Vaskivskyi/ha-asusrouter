@@ -19,7 +19,11 @@ from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.support import ARSupportType, support_available
-from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficLink
+from asusrouter.modules.traffic import (
+    ARTrafficInterfaceSource,
+    ARTrafficLink,
+    ARTrafficWiredTotal,
+)
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import (
     CONF_HOST,
@@ -188,11 +192,16 @@ class ARBridge:
         # The library returns nothing when no fresh data is available
         return (data or {}).get(source)
 
-    async def async_get_interfaces(self) -> frozenset[ARTrafficLink]:
+    async def async_get_interfaces(
+        self, wired_total: ARTrafficWiredTotal
+    ) -> frozenset[ARTrafficLink]:
         """Get the traffic links of the device's own interfaces."""
 
         try:
-            content = await self.async_fetch(ARTrafficInterfaceSource())
+            # The first read, the library keeps the wired total for the others
+            content = await self.async_fetch(
+                ARTrafficInterfaceSource(wired_total)
+            )
         except AsusRouterError as ex:
             # Its traffic entities appear on the next setup
             _LOGGER.warning("Cannot read the interfaces: %s", ex)
