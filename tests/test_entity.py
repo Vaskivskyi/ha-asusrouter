@@ -653,7 +653,14 @@ class _EntityArgs(tuple[Any, ...]):
     """Stand in for an entity, keeping what it was created with."""
 
     subentry_id: str | None = None
+    registry_entry: Any = None
     removed = False
+
+    @property
+    def coordinator(self) -> Any:
+        """Get the coordinator it was created with."""
+
+        return self[0]
 
 
 def _get_entity_args(*args: Any) -> Any:
@@ -990,6 +997,63 @@ def test_setup_entities_keyed_removed() -> None:
 
     add_entities.assert_called_once_with(
         [(coordinator, description, MAC, "a")], config_subentry_id=None
+    )
+
+
+@pytest.mark.parametrize(
+    ("disabled", "registered", "added"),
+    [
+        (True, False, True),
+        (True, True, False),
+        # An enabled entity marks itself once it left
+        (False, False, False),
+    ],
+)
+def test_setup_entities_keyed_disabled(
+    disabled: bool, registered: bool, added: bool
+) -> None:
+    """Test that a disabled entity is added again once unregistered."""
+
+    description = _get_keyed_description()
+    coordinator, add_entities, listener, _ = _setup_keyed(
+        description, {"a": 1}
+    )
+    (entity,) = add_entities.call_args.args[0]
+    entity.registry_entry = Mock(id="entry", disabled=disabled)
+    add_entities.reset_mock()
+
+    with patch.object(entity_module, "er") as er:
+        er.async_get.return_value.async_get.return_value = (
+            Mock() if registered else None
+        )
+        listener()
+
+    assert add_entities.called is added
+
+
+def test_setup_entities_keyed_new_key() -> None:
+    """Test that a new key waits until it is wanted, a known one stays."""
+
+    wanted = {"a"}
+    description = _get_keyed_description(
+        new_key_fn=lambda coordinator, mac, key: key in wanted
+    )
+    coordinator, add_entities, listener, _ = _setup_keyed(
+        description, {"a": 1, "b": 2}
+    )
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC, "a")], config_subentry_id=None
+    )
+
+    wanted.clear()
+    add_entities.reset_mock()
+    listener()
+    add_entities.assert_not_called()
+
+    wanted.add("b")
+    listener()
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC, "b")], config_subentry_id=None
     )
 
 

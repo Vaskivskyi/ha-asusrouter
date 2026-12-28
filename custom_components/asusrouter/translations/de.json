@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Zusätzliche Optionen",
         "data": {
+          "offline_clients": "Offline-Clients hinzufügen",
           "tracker_attributes": "Attribute der Client-Tracker"
         },
         "data_description": {
+          "offline_clients": "Fügt auch Clients hinzu, die offline sind. Wenn deaktiviert, wird ein Client hinzugefügt, sobald er online ist\n\nBereits hinzugefügte Clients bleiben erhalten. Mit der Schaltfläche „Clients bereinigen“ entfernst du die Offline-Clients",
           "tracker_attributes": "Nicht empfohlen. Verursacht zusätzliche Einträge in der Datenbank. Die Attribute werden allen Client-Trackern hinzugefügt\n\nEmpfohlene Alternative: Verwende überwachte Clients („+ Überwachten Client hinzufügen“), um optionale Sensoren für die gewünschten Geräte hinzuzufügen"
         }
       }

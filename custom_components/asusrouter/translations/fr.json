@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Options supplémentaires",
         "data": {
+          "offline_clients": "Ajouter les clients hors ligne",
           "tracker_attributes": "Attributs des traqueurs de clients"
         },
         "data_description": {
+          "offline_clients": "Ajoute aussi les clients hors ligne. Si désactivé, un client est ajouté dès qu'il est en ligne\n\nLes clients déjà ajoutés restent. Pour supprimer ceux qui sont hors ligne, utilisez le bouton « Nettoyer les clients »",
           "tracker_attributes": "Non recommandé. Entraîne des enregistrements supplémentaires dans la base de données. Les attributs sont ajoutés à tous les traqueurs de clients\n\nAlternative recommandée : utilisez les clients surveillés (« + Ajouter un client surveillé ») pour ajouter des capteurs optionnels aux appareils que vous souhaitez surveiller"
         }
       }

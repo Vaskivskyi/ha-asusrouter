@@ -52,6 +52,7 @@ from custom_components.asusrouter.const import (
     CLIENT_STEP_USER,
     CONF_ANOTHER,
     CONF_MACS,
+    CONF_OFFLINE_CLIENTS,
     CONF_PORTS,
     CONF_TRACKER_ATTRIBUTES,
     OPTIONS_STEP_INIT,
@@ -728,21 +729,30 @@ def _options_flow(options: dict[str, Any]) -> AROptionsFlow:
 
 
 @pytest.mark.parametrize(
-    ("options", "expected"),
-    [({}, []), ({CONF_TRACKER_ATTRIBUTES: ["rssi"]}, ["rssi"])],
+    ("options", "offline", "expected"),
+    [
+        ({}, False, []),
+        (
+            {CONF_OFFLINE_CLIENTS: True, CONF_TRACKER_ATTRIBUTES: ["rssi"]},
+            True,
+            ["rssi"],
+        ),
+    ],
     ids=["default", "saved"],
 )
 async def test_options_step_init_form(
-    options: dict[str, Any], expected: list[str]
+    options: dict[str, Any], offline: bool, expected: list[str]
 ) -> None:
-    """Test that the form suggests the enabled attributes, none at first."""
+    """Test that the form shows the saved options, nothing on at first."""
 
     result = await _options_flow(options).async_step_init()
 
     assert result["step_id"] == OPTIONS_STEP_INIT
     schema = result["data_schema"]
     assert schema is not None
-    (field,) = schema.schema
+    offline_clients, field = schema.schema
+    assert offline_clients == CONF_OFFLINE_CLIENTS
+    assert offline_clients.default() is offline
     assert field == CONF_TRACKER_ATTRIBUTES
     assert field.description == {"suggested_value": expected}
 
@@ -755,12 +765,17 @@ async def test_options_step_init_form(
 async def test_options_step_init_save(
     user_input: dict[str, Any], expected: list[str]
 ) -> None:
-    """Test that the picked attributes are saved, also none of them."""
+    """Test that the options are saved, also without any attribute."""
 
     flow = _options_flow({CONF_TRACKER_ATTRIBUTES: ["node"]})
-    result = await flow.async_step_init(user_input)
+    result = await flow.async_step_init(
+        {CONF_OFFLINE_CLIENTS: True, **user_input}
+    )
 
-    assert result["data"] == {CONF_TRACKER_ATTRIBUTES: expected}
+    assert result["data"] == {
+        CONF_OFFLINE_CLIENTS: True,
+        CONF_TRACKER_ATTRIBUTES: expected,
+    }
 
 
 def test_supported_subentry_types() -> None:

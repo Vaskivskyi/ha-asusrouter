@@ -67,6 +67,7 @@ STEP_REAUTH_CONFIRM = "reauth_confirm"
 STEP_RECONFIGURE = "reconfigure"
 
 # Options flow
+CONF_OFFLINE_CLIENTS = "offline_clients"
 CONF_TRACKER_ATTRIBUTES = "tracker_attributes"
 OPTIONS_STEP_INIT = "init"
 

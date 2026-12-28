@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Additional options",
         "data": {
+          "offline_clients": "Add offline clients",
           "tracker_attributes": "Client tracker attributes"
         },
         "data_description": {
+          "offline_clients": "Also adds clients which are offline. When off, a client is added once it is online\n\nClients already added stay. To remove the offline ones, use the \"Clean up clients\" button",
           "tracker_attributes": "Not recommended. Causes additional records in the database. The attributes are added to all client device trackers\n\nRecommended alternative: use monitored clients (\"+ Add monitored client\") to add optional sensors for the devices you would like to monitor"
         }
       }

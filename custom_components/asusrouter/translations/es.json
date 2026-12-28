@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Opciones adicionales",
         "data": {
+          "offline_clients": "Añadir clientes sin conexión",
           "tracker_attributes": "Atributos de los rastreadores de clientes"
         },
         "data_description": {
+          "offline_clients": "Añade también los clientes sin conexión. Si está desactivado, un cliente se añade cuando se conecta\n\nLos clientes ya añadidos se mantienen. Para eliminar los que están sin conexión, usa el botón «Limpiar clientes»",
           "tracker_attributes": "No recomendado. Genera registros adicionales en la base de datos. Los atributos se añaden a todos los rastreadores de clientes\n\nAlternativa recomendada: usa clientes supervisados («+ Añadir cliente supervisado») para añadir sensores opcionales a los dispositivos que quieras supervisar"
         }
       }

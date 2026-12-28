@@ -1207,9 +1207,11 @@
       "init": {
         "title": "Další možnosti",
         "data": {
+          "offline_clients": "Přidávat offline klienty",
           "tracker_attributes": "Atributy sledování klientů"
         },
         "data_description": {
+          "offline_clients": "Přidá také klienty, kteří jsou offline. Když je vypnuto, klient se přidá, jakmile bude online\n\nJiž přidaní klienti zůstanou. Offline klienty odstraníte tlačítkem „Vyčistit klienty“",
           "tracker_attributes": "Nedoporučuje se. Způsobuje další záznamy v databázi. Atributy se přidají ke všem entitám sledování klientů\n\nDoporučená alternativa: použijte sledované klienty („+ Přidat sledovaného klienta“) a přidejte volitelné senzory pro zařízení, která chcete sledovat"
         }
       }

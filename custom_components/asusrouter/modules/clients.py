@@ -18,7 +18,11 @@ from asusrouter.modules.common.connection import ARConnectionType
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 
-from ..clients import async_clean_up_clients, get_client_device_info
+from ..clients import (
+    async_clean_up_clients,
+    get_client_device_info,
+    is_client_added,
+)
 from ..entity import (
     ARButtonDescription,
     AREventDescription,
@@ -217,6 +221,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         keys_fn=lambda clients: [
             mac for mac, client in clients.items() if client.reported
         ],
+        new_key_fn=is_client_added,
         item_fn=lambda clients, mac: clients.get(mac),
         unique_id_fn=to_mac,
         device_info_fn=lambda _, via_device_id, mac, client: (
