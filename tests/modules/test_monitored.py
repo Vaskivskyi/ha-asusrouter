@@ -86,6 +86,21 @@ WIRELESS = ARMonitoredClient(
     ),
     link_rate=ARClientLinkRate(rate=650e6),
 )
+# On several bands at once, the link is the fastest one
+MLO = ARMonitoredClient(
+    ARClientGroupState(
+        client=ARClient(
+            mac=MacAddress.from_value("AA:BB:CC:DD:EE:13"),
+            online=True,
+            connection=ARClientConnection(
+                type=ARConnectionType.WIRELESS,
+                mlo=True,
+                links=[LINK, ARClientLink(band=ARWiFiBand.BAND_6G1)],
+            ),
+        ),
+        link=LINK,
+    )
+)
 # Wireless, but without a link of a known band
 UNLINKED = ARMonitoredClient(
     ARClientGroupState(
@@ -134,6 +149,7 @@ def test_unique_ids() -> None:
         ("monitored_client", OFFLINE, False),
         ("monitored_connection", WIRED, "wired"),
         ("monitored_connection", WIRELESS, "wireless_5g1"),
+        ("monitored_connection", MLO, "mlo"),
         ("monitored_connection", UNLINKED, None),
         ("monitored_connection", OFFLINE, None),
         ("monitored_node", WIRED, "Office"),
@@ -164,7 +180,7 @@ def test_values(key: str, item: ARMonitoredClient, expected: Any) -> None:
 
 
 def test_connection_options() -> None:
-    """Test that a connection is wired or the band of the wireless one."""
+    """Test that a connection is wired, MLO or the band of the wireless one."""
 
     (connection,) = (
         description
@@ -172,7 +188,7 @@ def test_connection_options() -> None:
         if description.key == "monitored_connection"
     )
 
-    assert connection.options == ["wired", *WIRELESS_OPTIONS]
+    assert connection.options == ["mlo", "wired", *WIRELESS_OPTIONS]
 
 
 @pytest.mark.parametrize(

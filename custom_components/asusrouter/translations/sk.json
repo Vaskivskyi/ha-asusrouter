@@ -646,6 +646,7 @@
       "monitored_connection": {
         "name": "Pripojenie",
         "state": {
+          "mlo": "MLO",
           "wired": "Káblové",
           "wireless_2g1": "Bezdrôtová sieť 2.4 GHz",
           "wireless_2g2": "Bezdrôtová sieť 2.4 GHz-2",

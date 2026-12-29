@@ -646,6 +646,7 @@
       "monitored_connection": {
         "name": "Conexión",
         "state": {
+          "mlo": "MLO",
           "wired": "Cableada",
           "wireless_2g1": "Inalámbrica 2.4 GHz",
           "wireless_2g2": "Inalámbrica 2.4 GHz-2",

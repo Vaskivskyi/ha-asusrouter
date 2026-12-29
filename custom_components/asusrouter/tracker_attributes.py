@@ -21,7 +21,7 @@ from homeassistant.const import UnitOfDataRate
 from homeassistant.util.unit_conversion import DataRateConverter
 
 from .const import CONF_TRACKER_ATTRIBUTES
-from .helpers import to_mac, to_value
+from .helpers import MLO_OPTION, to_mac, to_value
 
 _DISCONNECTED = "disconnected"
 
@@ -54,6 +54,8 @@ def _get_connection_type(client: ARClient) -> str | None:
         return _DISCONNECTED
     if connection.type is ARConnectionType.WIRED:
         return ARConnectionType.WIRED.value
+    if connection.mlo:
+        return MLO_OPTION
 
     link = _get_link(client)
     return None if link is None or link.band is None else _BANDS.get(link.band)

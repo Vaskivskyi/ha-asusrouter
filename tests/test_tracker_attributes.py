@@ -133,6 +133,24 @@ def test_get_tracker_attributes_wired() -> None:
     }
 
 
+@pytest.mark.parametrize("fastest", [ARWiFiBand.BAND_5G1, ARWiFiBand.BAND_6G1])
+def test_get_tracker_attributes_mlo(fastest: ARWiFiBand) -> None:
+    """Test that an MLO client keeps its type whichever link is faster."""
+
+    client = _get_client(
+        type=ARConnectionType.WIRELESS,
+        mlo=True,
+        links=[
+            ARClientLink(band=band, tx_speed=2.0 if band is fastest else 1.0)
+            for band in (ARWiFiBand.BAND_5G1, ARWiFiBand.BAND_6G1)
+        ],
+    )
+
+    assert _get_attributes(client, "connection_type") == {
+        "connection_type": "mlo"
+    }
+
+
 @pytest.mark.parametrize(
     "links", [[], [ARClientLink()]], ids=["no link", "no band"]
 )
