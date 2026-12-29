@@ -35,6 +35,7 @@ from ..entity import (
     ARTrackerDescription,
 )
 from ..helpers import (
+    MLO_OPTION,
     WIRELESS_OPTIONS,
     get_whole,
     get_wireless_option,
@@ -109,6 +110,8 @@ def _get_connection_type(item: ARMonitoredClient) -> str | None:
         return None
     if connection.type is ARConnectionType.WIRED:
         return ARConnectionType.WIRED.value
+    if connection.mlo:
+        return MLO_OPTION
 
     link = _get_link(item)
     if link is None or link.band is None:
@@ -244,7 +247,11 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         unique_id_fn=_unique_id("Connection"),
         value_fn=_get_connection_type,
         device_class=SensorDeviceClass.ENUM,
-        options=[ARConnectionType.WIRED.value, *WIRELESS_OPTIONS],
+        options=[
+            MLO_OPTION,
+            ARConnectionType.WIRED.value,
+            *WIRELESS_OPTIONS,
+        ],
         **_MONITORED,
     ),
     ARSensorDescription(

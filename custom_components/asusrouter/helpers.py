@@ -51,6 +51,9 @@ def get_wireless_option(band: ARWiFiBand) -> str:
     return f"{ARConnectionType.WIRELESS.value}_{band.value}"
 
 
+# Several bands at once, the fastest one keeps changing
+MLO_OPTION = "mlo"
+
 # Wireless options carry the band, so a band switch changes the state
 WIRELESS_OPTIONS = [
     get_wireless_option(band)

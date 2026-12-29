@@ -646,6 +646,7 @@
       "monitored_connection": {
         "name": "連線",
         "state": {
+          "mlo": "MLO",
           "wired": "有線",
           "wireless_2g1": "無線 2.4 GHz",
           "wireless_2g2": "無線 2.4 GHz-2",
