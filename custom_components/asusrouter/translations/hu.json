@@ -646,6 +646,7 @@
       "monitored_connection": {
         "name": "Kapcsolat",
         "state": {
+          "mlo": "MLO",
           "wired": "Vezetékes",
           "wireless_2g1": "Vezeték nélküli 2.4 GHz",
           "wireless_2g2": "Vezeték nélküli 2.4 GHz-2",

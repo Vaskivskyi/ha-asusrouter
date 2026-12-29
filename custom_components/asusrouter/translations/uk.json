@@ -646,6 +646,7 @@
       "monitored_connection": {
         "name": "Підключення",
         "state": {
+          "mlo": "MLO",
           "wired": "Дротове",
           "wireless_2g1": "Бездротова мережа 2.4 ГГц",
           "wireless_2g2": "Бездротова мережа 2.4 ГГц-2",
