@@ -13,11 +13,7 @@ from asusrouter.modules.aura import (
 )
 from asusrouter.modules.aura.support import aura_supported
 from asusrouter.tools.color import Color
-from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_EFFECT,
-    ATTR_RGB_COLOR,
-)
+from homeassistant.components.light import LightServiceArgument
 from homeassistant.const import EntityCategory
 
 from ..entity import ARLightDescription, ARSwitchDescription
@@ -106,7 +102,7 @@ def _get_turn_on(
 ) -> ARAuraAction:
     """Get the action turning a zone on, every zone when None."""
 
-    effect = kwargs.get(ATTR_EFFECT)
+    effect = kwargs.get(LightServiceArgument.EFFECT)
     if effect is not None:
         scheme: ARAuraScheme | None = _EFFECTS[effect]
     # Turning on restores the last scheme
@@ -114,12 +110,12 @@ def _get_turn_on(
         scheme = ARAuraScheme.ON
     else:
         scheme = None
-    rgb = kwargs.get(ATTR_RGB_COLOR)
+    rgb = kwargs.get(LightServiceArgument.RGB_COLOR)
 
     return ARAuraAction(
         scheme=scheme,
         color=None if rgb is None else Color(*rgb),
-        brightness=kwargs.get(ATTR_BRIGHTNESS),
+        brightness=kwargs.get(LightServiceArgument.BRIGHTNESS),
         zone=zone,
     )
 
