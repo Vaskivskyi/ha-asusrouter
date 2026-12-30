@@ -5,7 +5,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import Iterable
-from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -17,16 +16,19 @@ from asusrouter.modules.aimesh import (
 )
 from asusrouter.modules.clients import ARClientsCount, ARClientsCountSource
 from asusrouter.modules.source import ARDataSource
+from asusrouter.modules.speedtest import ARSpeedTestResult, ARSpeedTestSource
+from asusrouter.modules.traffic import ARTrafficSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
+    UpdateFailedUnreachable,
 )
 
-from .const import DOMAIN
-from .errors import is_auth_error
+from .const import DOMAIN, UPDATE_INTERVAL
+from .errors import is_auth_error, is_unreachable_error
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -45,7 +47,6 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
         hass: HomeAssistant,
         config_entry: ARConfigEntry,
         source: ARDataSource,
-        update_interval: timedelta,
     ) -> None:
         """Initialize the coordinator."""
 
@@ -54,7 +55,7 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
             _LOGGER,
             config_entry=config_entry,
             name=f"{DOMAIN} {source}",
-            update_interval=update_interval,
+            update_interval=UPDATE_INTERVAL,
             # Skip entity updates when the data did not change
             always_update=False,
         )
@@ -65,6 +66,9 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
         """Fetch the source from the device."""
 
         bridge = self.config_entry.runtime_data.bridge
+        # A restarting device has nothing to read
+        if bridge.installing:
+            raise UpdateFailedUnreachable("The device installs a firmware")
 
         try:
             content = await bridge.async_fetch(self._source)
@@ -74,9 +78,29 @@ class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
                 raise ConfigEntryAuthFailed(
                     "Device refused the saved credentials"
                 ) from ex
+            if is_unreachable_error(ex):
+                # A read can be open when the installation starts
+                if not bridge.installing:
+                    self._log_unreachable(ex)
+                raise UpdateFailedUnreachable(
+                    f"Cannot fetch `{self._source}`: {ex}"
+                ) from ex
             raise UpdateFailed(f"Cannot fetch `{self._source}`: {ex}") from ex
 
+        self.config_entry.runtime_data.unreachable.discard(self._source)
         return self._get_content(content)
+
+    def _log_unreachable(self, error: AsusRouterError) -> None:
+        """Log an unreachable device once, not for each of its sources."""
+
+        unreachable = self.config_entry.runtime_data.unreachable
+        if not unreachable:
+            _LOGGER.warning(
+                "Device `%s` does not answer: %s",
+                self.config_entry.title,
+                error,
+            )
+        unreachable.add(self._source)
 
     @abstractmethod
     def _get_content(self, content: Any) -> DataT:
@@ -137,10 +161,35 @@ class ARClientsCountCoordinator(ARCoordinator[ARClientsCount]):
         return self.data.nodes.get(mac)
 
 
-# Sources whose content is not a state dict
+class ARSpeedTestCoordinator(ARStateCoordinator):
+    """Coordinator of the last speed test result."""
+
+    def _get_content(self, content: Any) -> Any:
+        """Get the result, the last one while a run is open or failed."""
+
+        if isinstance(content, ARSpeedTestResult) and content.result_id:
+            return content
+
+        return self.data or ARSpeedTestResult()
+
+
+class ARTrafficCoordinator(ARStateCoordinator):
+    """Coordinator of the traffic, which can change the wired total."""
+
+    async def _async_update_data(self) -> dict[Any, Any]:
+        """Fetch the traffic and save a changed wired total."""
+
+        data = await super()._async_update_data()
+        await self.config_entry.runtime_data.wired_total.async_save_changes()
+        return data
+
+
+# Sources with a coordinator of their own
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
     ARAiMeshSource: ARTopologyCoordinator,
     ARClientsCountSource: ARClientsCountCoordinator,
+    ARSpeedTestSource: ARSpeedTestCoordinator,
+    ARTrafficSource: ARTrafficCoordinator,
 }
 
 
@@ -197,21 +246,16 @@ async def async_setup_coordinators(
         for source, _ in get_sources(runtime_data, description, mac)
     ]
 
-    # A shared source polls at the shortest interval requested
-    intervals: dict[ARDataSource, timedelta] = {}
     # Sources read at setup, any but those only read on demand
-    initial: set[ARDataSource] = set()
-    for source, description in requests:
-        interval = description.update_interval
-        intervals[source] = min(intervals.get(source, interval), interval)
-        if not description.on_demand:
-            initial.add(source)
+    initial = {
+        source for source, description in requests if not description.on_demand
+    }
 
     coordinators = {
         source: _COORDINATORS.get(type(source), ARStateCoordinator)(
-            hass, config_entry, source, interval
+            hass, config_entry, source
         )
-        for source, interval in intervals.items()
+        for source in dict.fromkeys(source for source, _ in requests)
     }
 
     # Let the library decide how many fetches run at once. The connection is

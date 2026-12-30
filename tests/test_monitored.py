@@ -17,18 +17,29 @@ from asusrouter.modules.clients import (
     ARClientConnection,
     ARClientsSourceUniversal,
 )
+from asusrouter.modules.common.connection import ARConnectionType
 from asusrouter.modules.parental_control import ARParentalControlField
+from asusrouter.modules.ports import (
+    ARPortCapability,
+    ARPortProperty,
+    ARPortsData,
+    ARPortSpeed,
+    ARPortsSourceUniversal,
+    ARPortType,
+)
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.config_entries import ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.helpers.typing import Undefined
 import pytest
 
 from custom_components.asusrouter import monitored
 from custom_components.asusrouter.const import (
     CONF_MACS,
+    CONF_PORTS,
     DATA_ADOPTED,
+    DOMAIN,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
 )
@@ -36,6 +47,8 @@ from custom_components.asusrouter.monitored import (
     async_adopt_rules,
     async_sync_monitored,
     get_monitored_client,
+    get_port_label,
+    get_port_options,
     get_reported_clients,
 )
 from tests.helpers import ENTRY_ID
@@ -286,7 +299,7 @@ def test_sync_takes_over_device(
         "client",
         new_connections={(CONNECTION_NETWORK_MAC, PHONE)},
         name="Phone",
-        manufacturer=UNDEFINED,
+        manufacturer=Undefined,
     )
     registries.device_registry.async_remove_device.assert_not_called()
 
@@ -335,7 +348,7 @@ def test_sync_gathers_macs(registries: _Registries) -> None:
             (CONNECTION_NETWORK_MAC, PHONE_5G),
         },
         name="Phone",
-        manufacturer=UNDEFINED,
+        manufacturer=Undefined,
     )
 
 
@@ -457,6 +470,64 @@ def test_sync_keeps_last_mac(registries: _Registries) -> None:
     for update in registries.device_registry.async_update_device.mock_calls:
         assert update.kwargs.get("new_connections") != set()
     registries.device_registry.async_get_or_create_from_info.assert_not_called()
+
+
+def test_sync_adds_other_subentry(registries: _Registries) -> None:
+    """Test that the subentry of the other clients is added once."""
+
+    hass = Mock()
+
+    async_sync_monitored(hass, _get_entry())
+
+    add = hass.config_entries.async_add_subentry
+    add.assert_called_once()
+    subentry = add.call_args.args[1]
+    assert subentry.subentry_type == SUBENTRY_OTHER_CLIENTS
+    assert subentry.unique_id == SUBENTRY_OTHER_CLIENTS
+    assert subentry.title == "Other clients"
+
+
+def test_sync_keeps_other_subentry(registries: _Registries) -> None:
+    """Test that an existing subentry of the other clients is kept."""
+
+    hass = Mock()
+
+    async_sync_monitored(hass, _get_entry(OTHERS))
+
+    hass.config_entries.async_add_subentry.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "registries",
+    [
+        (
+            [
+                _get_device("client", [LAPTOP]),
+                _get_device("router", [], identifiers={(DOMAIN, "router")}),
+                _get_device("moved", [PHONE_5G], "others"),
+            ],
+            {},
+            None,
+        )
+    ],
+    indirect=True,
+)
+def test_sync_collects_clients(registries: _Registries) -> None:
+    """Test that a client not monitored moves to the other clients."""
+
+    registries.er.async_entries_for_device.return_value = [TRACKER]
+
+    async_sync_monitored(Mock(), _get_entry(OTHERS))
+
+    registries.er.async_entries_for_device.assert_called_once_with(
+        registries.entity_registry, "client", include_disabled_entities=True
+    )
+    registries.entity_registry.async_update_entity.assert_called_once_with(
+        "device_tracker.phone", config_subentry_id="others"
+    )
+    registries.device_registry.async_update_device.assert_called_once_with(
+        "client", new_config_subentry_id="others"
+    )
 
 
 @pytest.mark.parametrize(
@@ -651,3 +722,125 @@ def test_get_monitored_client(
     assert result.group.online is (
         clients[MacAddress.from_value(PHONE)].online
     )
+
+
+ROUTER_PORT = "aa:bb:cc:dd:ee:01_L1"
+NODE_PORT = "aa:bb:cc:dd:ee:02_L2"
+PORTS = {
+    ROUTER_MAC: ARPortsData(
+        info={},
+        ports=[
+            {
+                ARPortProperty.NATIVE_NAME: "L1",
+                ARPortProperty.KIND: ARPortType.ETHERNET,
+                ARPortProperty.LINK_RATE: ARPortSpeed.MBPS_1000,
+            },
+            {
+                ARPortProperty.NATIVE_NAME: "U1",
+                ARPortProperty.KIND: ARPortType.USB,
+            },
+            {
+                ARPortProperty.NATIVE_NAME: "L9",
+                ARPortProperty.KIND: ARPortType.ETHERNET,
+                ARPortProperty.CAPABILITIES: [ARPortCapability.INTRAMODULE],
+            },
+        ],
+    ),
+    NODE_MAC: ARPortsData(
+        info={},
+        ports=[
+            {
+                ARPortProperty.NATIVE_NAME: "L2",
+                ARPortProperty.KIND: ARPortType.ETHERNET,
+                ARPortProperty.LINK_RATE: ARPortSpeed.MBPS_2500,
+            }
+        ],
+    ),
+}
+
+
+def _get_ports_entry(
+    *, success: bool = True, state: ConfigEntryState = ConfigEntryState.LOADED
+) -> Mock:
+    """Create an entry with the ports of the router and a node."""
+
+    entry = _get_entry()
+    entry.state = state
+    entry.title = "Router"
+    entry.runtime_data.topology = ARAiMeshTopology(nodes={NODE_MAC: NODE})
+    entry.runtime_data.bridge.get_node_naming = Mock(
+        side_effect=lambda node: (None, node.alias)
+    )
+    entry.runtime_data.coordinators[ARPortsSourceUniversal] = Mock(
+        data=PORTS, last_update_success=success
+    )
+    return entry
+
+
+@pytest.mark.parametrize(
+    ("success", "rate", "port"),
+    [(True, 2.5e9, "L2"), (False, None, None)],
+    ids=["read", "failed_read"],
+)
+def test_get_monitored_client_link_rate(
+    success: bool, rate: float | None, port: str | None
+) -> None:
+    """Test that a wired client has the rate of its port in use."""
+
+    clients = _get_client()
+    connection = clients[MacAddress.from_value(PHONE)].connection
+    connection.type = ARConnectionType.WIRED
+    subentry = ConfigSubentry(
+        data=MappingProxyType(
+            {CONF_MACS: [PHONE], CONF_PORTS: [ROUTER_PORT, NODE_PORT]}
+        ),
+        subentry_type=SUBENTRY_CLIENT,
+        title="Phone",
+        unique_id=None,
+    )
+
+    result = get_monitored_client(
+        _get_ports_entry(success=success), clients, subentry
+    ).link_rate
+
+    assert result.rate == rate
+    assert (None if result.port is None else result.port.name) == port
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("L2", "LAN 2"),
+        ("L16", "LAN 16"),
+        ("W0", "WAN"),
+        ("W1", "WAN 1"),
+        ("AI", "AI"),
+        ("L", "L"),
+    ],
+)
+def test_get_port_label(name: str, expected: str) -> None:
+    """Test that a port is labelled as on the device."""
+
+    assert get_port_label(name) == expected
+
+
+def test_get_port_options() -> None:
+    """Test that every Ethernet port and the saved ones are offered."""
+
+    offline = "aa:bb:cc:dd:ee:03_L4"
+
+    assert get_port_options(_get_ports_entry(), [ROUTER_PORT, offline]) == {
+        ROUTER_PORT: "Router - LAN 1",
+        NODE_PORT: "Office - LAN 2",
+        offline: "aa:bb:cc:dd:ee:03 - LAN 4",
+    }
+
+
+def test_get_port_options_not_loaded() -> None:
+    """Test that a device not set up keeps the saved ports."""
+
+    entry = _get_ports_entry(state=ConfigEntryState.NOT_LOADED)
+
+    assert get_port_options(entry, [ROUTER_PORT]) == {
+        ROUTER_PORT: "aa:bb:cc:dd:ee:01 - LAN 1"
+    }

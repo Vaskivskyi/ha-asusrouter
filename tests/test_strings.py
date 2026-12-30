@@ -9,6 +9,11 @@ from typing import Any
 
 import pytest
 
+from custom_components.asusrouter.const import (
+    CONF_OFFLINE_CLIENTS,
+    CONF_TRACKER_ATTRIBUTES,
+    OPTIONS_STEP_INIT,
+)
 from custom_components.asusrouter.modules import (
     BINARY_SENSORS,
     BUTTONS,
@@ -20,6 +25,7 @@ from custom_components.asusrouter.modules import (
     TRACKERS,
     UPDATES,
 )
+from custom_components.asusrouter.tracker_attributes import TRACKER_ATTRIBUTES
 from tests.helpers import COMPONENT
 
 CONST = COMPONENT / "const.py"
@@ -146,6 +152,20 @@ def test_strings_are_used(prefix: str, section: str) -> None:
     """Test that no string is kept for a constant which no longer exists."""
 
     assert set(_get_config()[section]) <= _get_constants(prefix)
+
+
+def test_options_have_strings() -> None:
+    """Test that the options and every tracker attribute can be translated."""
+
+    strings = _get_strings()
+
+    step = strings["options"]["step"][OPTIONS_STEP_INIT]
+    assert set(step["data"]) == {
+        CONF_OFFLINE_CLIENTS,
+        CONF_TRACKER_ATTRIBUTES,
+    }
+    options = strings["selector"][CONF_TRACKER_ATTRIBUTES]["options"]
+    assert set(options) == set(TRACKER_ATTRIBUTES)
 
 
 def test_exceptions_have_strings() -> None:

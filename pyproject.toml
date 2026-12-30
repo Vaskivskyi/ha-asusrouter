@@ -1,6 +1,6 @@
 [project]
 name            = "ha-asusrouter"
-version         = "1.0.3"
+version         = "1.1.0"
 license         = "Apache-2.0"
 requires-python = ">=3.14.2"
 readme          = "README.md"
@@ -16,8 +16,8 @@ classifiers     = [
     "Topic :: Software Development :: Libraries",
 ]
 dependencies    = [
-    "asusrouter==2.0.3",
-    "homeassistant==2026.12.2",
+    "asusrouter==2.1.1",
+    "homeassistant==2026.12.4",
 ]
 
 [project.urls]
@@ -27,10 +27,10 @@ dependencies    = [
 
 [dependency-groups]
 dev = [
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pydantic==2.14.4",
-    "ruff==0.17.7",
-    "prek==0.6.1",
+    "ruff==0.17.8",
+    "prek==0.6.2",
 ]
 test = [
     "pytest==9.2.0",

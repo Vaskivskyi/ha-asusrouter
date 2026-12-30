@@ -31,7 +31,7 @@ CONF_DEFAULT_PORT = 0
 CONF_DEFAULT_SSL = True
 CONF_DEFAULT_USERNAME = "admin"
 
-# Connection settings live in the entry data, options are unused
+# Connection settings live in the entry data, not in the options
 ENTRY_VERSION = 6
 # Settings of a 0.x entry kept by the migration, read from its options
 ENTRY_KEPT_SETTINGS = (CONF_USERNAME, CONF_PASSWORD, CONF_PORT, CONF_SSL)
@@ -66,15 +66,24 @@ STEP_FIND = "find"
 STEP_REAUTH_CONFIRM = "reauth_confirm"
 STEP_RECONFIGURE = "reconfigure"
 
+# Options flow
+CONF_OFFLINE_CLIENTS = "offline_clients"
+CONF_TRACKER_ATTRIBUTES = "tracker_attributes"
+OPTIONS_STEP_INIT = "init"
+
 # Monitored clients, a subentry flow of their own
+CLIENT_RESULT_ADDED = "clients_added"
 CLIENT_RESULT_INVALID_MAC = "invalid_mac"
 CLIENT_RESULT_MAC_MONITORED = "mac_monitored"
 CLIENT_RESULT_NO_MACS = "no_macs"
 
+CLIENT_STEP_ANOTHER = "another"
 CLIENT_STEP_RECONFIGURE = "reconfigure"
 CLIENT_STEP_USER = "user"
 
+CONF_ANOTHER = "another"
 CONF_MACS = "macs"
+CONF_PORTS = "ports"
 # MACs of the parental control rules already seen, each adopted once
 DATA_ADOPTED = "adopted"
 SUBENTRY_CLIENT = "client"

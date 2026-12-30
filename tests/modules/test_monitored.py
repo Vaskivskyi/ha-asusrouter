@@ -10,6 +10,8 @@ from asusrouter.modules.clients import (
     ARClientConnection,
     ARClientGroupState,
     ARClientLink,
+    ARClientLinkRate,
+    ARClientPort,
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
@@ -58,6 +60,10 @@ WIRED = ARMonitoredClient(
         )
     ),
     node="Office",
+    link_rate=ARClientLinkRate(
+        rate=2.5e9,
+        port=ARClientPort(MacAddress.from_value("AA:BB:CC:DD:EE:01"), "L2"),
+    ),
 )
 LINK = ARClientLink(
     band=ARWiFiBand.BAND_5G1, rssi=-52, rx_speed=866e6, tx_speed=650e6
@@ -74,6 +80,22 @@ WIRELESS = ARMonitoredClient(
                 guest=True,
                 sdn=ARNetworkType.GUEST,
                 links=[LINK],
+            ),
+        ),
+        link=LINK,
+    ),
+    link_rate=ARClientLinkRate(rate=650e6),
+)
+# On several bands at once, the link is the fastest one
+MLO = ARMonitoredClient(
+    ARClientGroupState(
+        client=ARClient(
+            mac=MacAddress.from_value("AA:BB:CC:DD:EE:13"),
+            online=True,
+            connection=ARClientConnection(
+                type=ARConnectionType.WIRELESS,
+                mlo=True,
+                links=[LINK, ARClientLink(band=ARWiFiBand.BAND_6G1)],
             ),
         ),
         link=LINK,
@@ -127,6 +149,7 @@ def test_unique_ids() -> None:
         ("monitored_client", OFFLINE, False),
         ("monitored_connection", WIRED, "wired"),
         ("monitored_connection", WIRELESS, "wireless_5g1"),
+        ("monitored_connection", MLO, "mlo"),
         ("monitored_connection", UNLINKED, None),
         ("monitored_connection", OFFLINE, None),
         ("monitored_node", WIRED, "Office"),
@@ -142,6 +165,9 @@ def test_unique_ids() -> None:
         ("monitored_network", OFFLINE, None),
         ("monitored_signal", WIRELESS, -52),
         ("monitored_signal", WIRED, None),
+        ("monitored_link_rate", WIRED, 2.5e9),
+        ("monitored_link_rate", WIRELESS, 650e6),
+        ("monitored_link_rate", OFFLINE, None),
         ("monitored_rx_rate", WIRELESS, 866e6),
         ("monitored_tx_rate", WIRELESS, 650e6),
         ("monitored_rx_rate", WIRED, None),
@@ -154,7 +180,7 @@ def test_values(key: str, item: ARMonitoredClient, expected: Any) -> None:
 
 
 def test_connection_options() -> None:
-    """Test that a connection is wired or the band of the wireless one."""
+    """Test that a connection is wired, MLO or the band of the wireless one."""
 
     (connection,) = (
         description
@@ -162,12 +188,14 @@ def test_connection_options() -> None:
         if description.key == "monitored_connection"
     )
 
-    assert connection.options == ["wired", *WIRELESS_OPTIONS]
+    assert connection.options == ["mlo", "wired", *WIRELESS_OPTIONS]
 
 
 @pytest.mark.parametrize(
     ("key", "item", "expected"),
     [
+        ("monitored_link_rate", WIRED, {"port": "LAN 2"}),
+        ("monitored_link_rate", WIRELESS, {"port": None}),
         ("monitored_network", WIRELESS, {"guest": True, "sdn": "guest"}),
         ("monitored_network", OFFLINE, {"guest": None, "sdn": None}),
         (

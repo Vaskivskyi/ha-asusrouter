@@ -30,6 +30,7 @@ from . import (
     port_forwarding,
     ports,
     service,
+    speedtest,
     sysinfo,
     system_status,
     temperature,
@@ -43,13 +44,16 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     *aimesh.BINARY_SENSORS,
     *ddns.BINARY_SENSORS,
     *network.BINARY_SENSORS,
+    *speedtest.BINARY_SENSORS,
     *vpn.BINARY_SENSORS,
     *wan.BINARY_SENSORS,
 )
 BUTTONS: tuple[ARButtonDescription, ...] = (
     *aimesh.BUTTONS,
     *clients.BUTTONS,
+    *firmware.BUTTONS,
     *service.BUTTONS,
+    *speedtest.BUTTONS,
     *wan.BUTTONS,
 )
 EVENTS: tuple[AREventDescription, ...] = (*aimesh.EVENTS, *clients.EVENTS)
@@ -63,6 +67,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *monitored.SENSORS,
     *port_forwarding.SENSORS,
     *ports.SENSORS,
+    *speedtest.SENSORS,
     *sysinfo.SENSORS,
     *system_status.SENSORS,
     *temperature.SENSORS,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from asusrouter.modules.aimesh import (
     ARAiMeshAction,
@@ -17,6 +17,10 @@ from asusrouter.modules.aimesh import (
     ARAiMeshTopology,
 )
 from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.firmware.action import (
+    ARFirmwareNodeInstallAction,
+    ARFirmwareNoteAction,
+)
 from asusrouter.modules.ports import ARPortSpeed
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress
@@ -361,6 +365,47 @@ def test_latest(node: ARAiMeshNode, expected: str | None) -> None:
     (description,) = UPDATES
 
     assert description.latest_fn(node) == expected
+
+
+@pytest.mark.parametrize("supported", [True, False])
+def test_firmware_install(supported: bool) -> None:
+    """Test that the router installs only the update of the node itself."""
+
+    (description,) = UPDATES
+    bridge = Mock()
+    topology = Mock()
+
+    assert description.install_action_fn is not None
+    assert description.install_action_fn(
+        NODE_MAC
+    ) == ARFirmwareNodeInstallAction(node=NODE_MAC)
+
+    with patch(
+        "custom_components.asusrouter.modules.aimesh"
+        ".firmware_install_all_supported",
+        return_value=supported,
+    ) as install_all:
+        assert description.installable_fn is not None
+        assert description.installable_fn(bridge) is supported
+    install_all.assert_called_once_with(bridge.identity)
+
+    assert description.installable_data_fn is not None
+    assert (
+        description.installable_data_fn(topology, NODE_MAC)
+        is topology.is_only_update.return_value
+    )
+    topology.is_only_update.assert_called_once_with(NODE_MAC)
+
+
+def test_firmware_release_notes() -> None:
+    """Test that the release notes are requested for the node itself."""
+
+    (description,) = UPDATES
+
+    assert description.release_notes_action_fn is not None
+    assert description.release_notes_action_fn(
+        NODE_MAC
+    ) == ARFirmwareNoteAction(node=NODE_MAC)
 
 
 def test_firmware_update() -> None:

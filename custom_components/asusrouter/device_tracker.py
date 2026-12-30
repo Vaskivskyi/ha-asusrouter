@@ -16,10 +16,12 @@ from homeassistant.helpers.entity_platform import (
 )
 
 from . import ARConfigEntry
+from .clients import get_client_link
 from .coordinator import ARCoordinator
 from .entity import AREntity, ARTrackerDescription, async_setup_entities
 from .helpers import is_monitored_subentry, to_mac
 from .modules import TRACKERS
+from .tracker_attributes import TRACKER_ATTRIBUTES
 
 
 async def async_setup_entry(
@@ -39,6 +41,8 @@ class ARTracker(AREntity, ScannerEntity):
     _attr_name = None
 
     entity_description: ARTrackerDescription
+
+    _unrecorded_attributes = frozenset(TRACKER_ATTRIBUTES)
 
     def __init__(
         self,
@@ -62,6 +66,13 @@ class ARTracker(AREntity, ScannerEntity):
             )
             # The whole client is named after the device, a MAC by itself
             self._attr_name = to_mac(key)
+        elif isinstance(self._attr_device_info, DeviceInfo) and (
+            link := get_client_link(
+                coordinator.hass, coordinator.config_entry, to_mac(key)
+            )
+        ):
+            # Set up again, a client stays on its node
+            self._attr_device_info.via_device_id = link
 
     @property
     def unique_id(self) -> str | None:
@@ -74,6 +85,19 @@ class ARTracker(AREntity, ScannerEntity):
         """Return whether the clients are read, a missing one is away."""
 
         return self.coordinator.last_update_success
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the attributes, with those enabled in the options."""
+
+        attributes = super().extra_state_attributes
+        read_fn = self.entity_description.option_attributes_fn
+        if read_fn is None:
+            return attributes
+
+        config_entry = self.coordinator.config_entry
+        enabled = self._read(lambda data: read_fn(config_entry, data))
+        return {**(attributes or {}), **(enabled or {})}
 
     @property
     def is_connected(self) -> bool:

@@ -18,7 +18,11 @@ from asusrouter.modules.common.connection import ARConnectionType
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 
-from ..clients import async_clean_up_clients, get_client_device_info
+from ..clients import (
+    async_clean_up_clients,
+    get_client_device_info,
+    is_client_added,
+)
 from ..entity import (
     ARButtonDescription,
     AREventDescription,
@@ -36,6 +40,7 @@ from ..helpers import (
     to_option,
     to_str,
 )
+from ..tracker_attributes import get_tracker_attributes
 
 
 def _get_ip(client: ARClient) -> str | None:
@@ -212,7 +217,11 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         translation_key="client",
         source=ARClientsSourceUniversal,
         data_fn=get_whole,
-        keys_fn=lambda clients: clients,
+        # A client kept from an earlier read never brings its tracker back
+        keys_fn=lambda clients: [
+            mac for mac, client in clients.items() if client.reported
+        ],
+        new_key_fn=is_client_added,
         item_fn=lambda clients, mac: clients.get(mac),
         unique_id_fn=to_mac,
         device_info_fn=lambda _, via_device_id, mac, client: (
@@ -222,6 +231,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
         value_fn=lambda client: client.online,
         ip_fn=_get_ip,
         hostname_fn=lambda client: client.name,
+        option_attributes_fn=get_tracker_attributes,
         supported_fn=attrgetter("serves_itself"),
         entity_registry_enabled_default=False,
     ),

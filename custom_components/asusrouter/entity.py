@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
+from contextlib import suppress
 from dataclasses import dataclass
-from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
 from asusrouter.modules.action import ARAction
+from asusrouter.modules.clock import ARClockSourceUniversal
+from asusrouter.modules.firmware import (
+    ARFirmwareCommand,
+    ARFirmwareNoteLine,
+    ARFirmwareState,
+)
+from asusrouter.modules.firmware.action import (
+    ARFirmwareAction,
+    ARFirmwareNoteAction,
+)
 from asusrouter.modules.source import ARDataSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.binary_sensor import (
@@ -33,7 +43,7 @@ from homeassistant.helpers.entity_platform import (
 )
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, UPDATE_INTERVAL
+from .const import DOMAIN
 from .coordinator import ARCoordinator, get_sources
 from .helpers import (
     get_subentry_device,
@@ -42,6 +52,7 @@ from .helpers import (
     to_mac,
     to_unique_id,
 )
+from .install import async_wait_installed
 
 if TYPE_CHECKING:
     from . import ARConfigEntry, ARRuntimeData
@@ -53,7 +64,6 @@ class AREntityDescription(EntityDescription):
     """AsusRouter entity description."""
 
     source: ARDataSource
-    update_interval: timedelta = UPDATE_INTERVAL
     # The name the unique_id is built from, kept for existing entities
     unique_id_name: str = ""
     # Reads the entity data, the device's own when None
@@ -77,6 +87,8 @@ class AREntityDescription(EntityDescription):
     # Whether the device with the given MAC has the entity, known at setup
     # without reading the source, always when None
     present_fn: Callable[[ARRuntimeData, MacAddress], bool] | None = None
+    # Another source the value depends on, None when only on its own
+    also_source: ARDataSource | None = None
     # The source is read only while an enabled entity needs it, never at
     # setup
     on_demand: bool = False
@@ -88,6 +100,11 @@ class AREntityDescription(EntityDescription):
     unique_id_fn: Callable[[Any], str] | None = None
     # Builds the translation placeholders of a key
     placeholders_fn: Callable[[Any], dict[str, str]] | None = None
+    # Whether a new key gets its entity, from the MAC of the device and the
+    # key, always when None
+    new_key_fn: (
+        Callable[[ARCoordinator[Any], MacAddress, Any], bool] | None
+    ) = None
     # Removes the entity of a key the device stops reporting, otherwise it
     # stays unavailable
     remove_missing: bool = False
@@ -121,6 +138,11 @@ class ARBinarySensorDescription(
 ):
     """AsusRouter binary sensor description."""
 
+    # Not used with a state of the bridge
+    value_fn: Callable[[Any], Any] = lambda _: None
+    # Reads the state from the bridge, from the data when None
+    bridge_fn: Callable[[ARBridge], bool] | None = None
+
 
 @dataclass(frozen=True, kw_only=True)
 class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
@@ -132,6 +154,10 @@ class ARButtonDescription(AREntityDescription, ButtonEntityDescription):
     action_fn: Callable[[Any], ARAction] | None = None
     # Runs in Home Assistant instead of an action on the device
     press_fn: Callable[[HomeAssistant, ARConfigEntry], None] | None = None
+    # Installs a firmware instead of running an action
+    install_command: ARFirmwareCommand | None = None
+    # Runs a task showing its result by the coordinator, instead of an action
+    run_fn: Callable[[ARCoordinator[Any]], Awaitable[None]] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -189,6 +215,10 @@ class ARTrackerDescription(AREntityDescription, ScannerEntityDescription):
     ip_fn: Callable[[Any], str | None]
     # Reads the hostname of the tracked device
     hostname_fn: Callable[[Any], str | None]
+    # Reads the attributes enabled in the options, none can be when None
+    option_attributes_fn: (
+        Callable[[ARConfigEntry, Any], dict[str, Any]] | None
+    ) = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -198,7 +228,21 @@ class ARUpdateDescription(AREntityDescription, UpdateEntityDescription):
     # The installed version is the value, the latest one is read here
     latest_fn: Callable[[Any], str | None]
     # Reads the release notes, none when None
-    release_notes_fn: Callable[[Any], str | None] | None = None
+    release_notes_fn: Callable[[Any], Iterable[ARFirmwareNoteLine]] | None = (
+        None
+    )
+    # Requests the release notes once they are opened, not in the data
+    release_notes_action_fn: (
+        Callable[[MacAddress], ARFirmwareNoteAction] | None
+    ) = None
+    # Installs the update, only shown when None
+    install_command: ARFirmwareCommand | None = None
+    # Installs the update of a node through the router
+    install_action_fn: Callable[[MacAddress], ARAction] | None = None
+    # Whether the device can install the update
+    installable_fn: Callable[[ARBridge], bool] | None = None
+    # Whether the current data lets the device install it, always when None
+    installable_data_fn: Callable[[Any, MacAddress], bool] | None = None
 
 
 def _get_data(
@@ -375,6 +419,15 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         if self.entity_description.on_demand and self.coordinator.data is None:
             await self.coordinator.async_request_refresh()
 
+        # Listening keeps the other source read, whatever else needs it
+        if (also_source := self.entity_description.also_source) is None:
+            return
+        coordinators = self.coordinator.config_entry.runtime_data.coordinators
+        if (also := coordinators.get(also_source)) is not None:
+            self.async_on_remove(
+                also.async_add_listener(self._handle_coordinator_update)
+            )
+
     @callback
     def _handle_coordinator_update(self) -> None:
         """Rename the entity from the new data before writing its state."""
@@ -428,6 +481,42 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
         # Otherwise the new state waits for the next poll
         if refresh:
             await self.coordinator.async_refresh()
+
+    async def _async_install_firmware(
+        self, command: ARFirmwareCommand
+    ) -> None:
+        """Install the offered firmware and wait until the device is back."""
+
+        coordinator = self.coordinator
+        config_entry = coordinator.config_entry
+        bridge = config_entry.runtime_data.bridge
+
+        if bridge.installing:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_installing",
+            )
+
+        # The group can have an update for the nodes only
+        firmware = coordinator.data
+        restarts = isinstance(firmware, ARFirmwareState) and firmware.web.state
+
+        bridge.installing = True
+        coordinator.async_update_listeners()
+        try:
+            # A restart is seen by the uptime falling below its last value
+            with suppress(AsusRouterError):
+                await bridge.async_fetch(ARClockSourceUniversal)
+            await self._async_run_action(
+                ARFirmwareAction(command=command), refresh=False
+            )
+            if restarts:
+                await async_wait_installed(config_entry)
+        finally:
+            bridge.installing = False
+            if config_entry.state is ConfigEntryState.LOADED:
+                await coordinator.async_refresh()
+                coordinator.async_update_listeners()
 
 
 class ARToggleEntity(AREntity):
@@ -619,6 +708,21 @@ def _get_keys(
     }
 
 
+def _is_gone(entity: AREntity) -> bool:
+    """Check whether the entity was removed from Home Assistant."""
+
+    if entity.removed:
+        return True
+
+    # A disabled entity never enters Home Assistant, so nothing marks it
+    entry = entity.registry_entry
+    return (
+        entry is not None
+        and entry.disabled
+        and er.async_get(entity.coordinator.hass).async_get(entry.id) is None
+    )
+
+
 @callback
 def _async_update_keys[DescriptionT: AREntityDescription, EntityT: AREntity](
     config_entry: ARConfigEntry,
@@ -639,9 +743,15 @@ def _async_update_keys[DescriptionT: AREntityDescription, EntityT: AREntity](
             continue
 
         # Removed with its subentry, the key comes back on its own
-        for key in [key for key, entity in known.items() if entity.removed]:
+        for key in [key for key, entity in known.items() if _is_gone(entity)]:
             del known[key]
+        coordinator, description, mac = target
+        new_key_fn = description.new_key_fn
         for key in keys - known.keys():
+            if new_key_fn is not None and not new_key_fn(
+                coordinator, mac, key
+            ):
+                continue
             known[key] = entity_type(*target, key)
             entities.append(known[key])
         # An empty read is no proof that every key is gone

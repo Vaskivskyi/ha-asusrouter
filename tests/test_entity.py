@@ -6,6 +6,12 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
+from asusrouter.modules.firmware import (
+    ARFirmwareCommand,
+    ARFirmwareState,
+    ARFirmwareWeb,
+)
+from asusrouter.modules.firmware.action import ARFirmwareAction
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
@@ -94,9 +100,9 @@ def test_init() -> None:
     entity = _get_entity()
 
     assert entity.unique_id == "aa:bb:cc:dd:ee:01_test_name"
-    assert entity.device_info == {
-        "identifiers": {(DOMAIN, "aa:bb:cc:dd:ee:01")}
-    }
+    assert entity.device_info == DeviceInfo(
+        identifiers={(DOMAIN, "aa:bb:cc:dd:ee:01")}
+    )
     assert entity.has_entity_name is True
 
 
@@ -145,6 +151,32 @@ async def test_added_to_hass(
 
     added.assert_awaited_once()
     assert refresh.await_count == refreshed
+
+
+@pytest.mark.parametrize("known", [True, False])
+async def test_added_to_hass_also_source(known: bool) -> None:
+    """Test that an entity follows the other source it depends on."""
+
+    also_source = Mock()
+    also = Mock()
+    entity = _get_entity(also_source=also_source)
+    entity.coordinator.config_entry.runtime_data.coordinators = (
+        {also_source: also} if known else {}
+    )
+
+    with (
+        patch.object(CoordinatorEntity, "async_added_to_hass", AsyncMock()),
+        patch.object(entity, "async_on_remove") as on_remove,
+    ):
+        await entity.async_added_to_hass()
+
+    if known:
+        also.async_add_listener.assert_called_once_with(
+            entity._handle_coordinator_update
+        )
+        on_remove.assert_called_once_with(also.async_add_listener.return_value)
+    else:
+        on_remove.assert_not_called()
 
 
 def test_device_data_fn() -> None:
@@ -440,6 +472,85 @@ async def test_run_action_failed(
     coordinator.async_refresh.assert_not_awaited()
 
 
+def _get_install_entity(offered: bool = True) -> AREntity:
+    """Create an entity of a device with an update."""
+
+    entity = _get_action_entity(AsyncMock(return_value=True))
+    coordinator: Any = entity.coordinator
+    coordinator.data = ARFirmwareState(web=ARFirmwareWeb(state=offered))
+    coordinator.config_entry.state = ConfigEntryState.LOADED
+    bridge = coordinator.config_entry.runtime_data.bridge
+    bridge.installing = False
+    bridge.async_fetch = AsyncMock()
+
+    return entity
+
+
+@pytest.mark.parametrize("offered", [True, False])
+async def test_install_firmware(offered: bool) -> None:
+    """Test that only a device with its own update is waited for."""
+
+    entity = _get_install_entity(offered)
+    coordinator: Any = entity.coordinator
+    config_entry = coordinator.config_entry
+    bridge = config_entry.runtime_data.bridge
+    # A device not answering is reported by the action
+    bridge.async_fetch.side_effect = AsusRouterError()
+
+    async def _wait(_: Any) -> None:
+        """Check the state during the wait."""
+
+        assert bridge.installing is True
+        coordinator.async_refresh.assert_not_awaited()
+
+    with patch(
+        "custom_components.asusrouter.entity.async_wait_installed",
+        AsyncMock(side_effect=_wait),
+    ) as wait:
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    bridge.api.async_run_action.assert_awaited_once_with(
+        ARFirmwareAction(command=ARFirmwareCommand.INSTALL)
+    )
+    assert wait.await_count == int(offered)
+    assert bridge.installing is False
+    coordinator.async_refresh.assert_awaited_once_with()
+
+
+async def test_install_firmware_twice() -> None:
+    """Test that a running installation is never started again."""
+
+    entity = _get_install_entity()
+    coordinator: Any = entity.coordinator
+    bridge = coordinator.config_entry.runtime_data.bridge
+    bridge.installing = True
+
+    with pytest.raises(HomeAssistantError) as error:
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    assert error.value.translation_key == "firmware_installing"
+    bridge.api.async_run_action.assert_not_awaited()
+    assert bridge.installing is True
+
+
+async def test_install_firmware_failed() -> None:
+    """Test that a failed start resumes the reads, not of a gone entry."""
+
+    entity = _get_install_entity()
+    entity.entity_id = "update.test"
+    coordinator: Any = entity.coordinator
+    config_entry = coordinator.config_entry
+    config_entry.state = ConfigEntryState.NOT_LOADED
+    bridge = config_entry.runtime_data.bridge
+    bridge.api.async_run_action.return_value = False
+
+    with pytest.raises(HomeAssistantError):
+        await entity._async_install_firmware(ARFirmwareCommand.INSTALL)
+
+    assert bridge.installing is False
+    coordinator.async_refresh.assert_not_awaited()
+
+
 def _get_toggle_entity(**kwargs: Any) -> ARToggleEntity:
     """Create an entity of the test device turned on and off."""
 
@@ -521,6 +632,7 @@ def _get_entry(
 
     entry = Mock()
     entry.runtime_data = ARRuntimeData(
+        wired_total=Mock(),
         bridge=bridge,
         coordinators={
             SOURCE: _get_runtime_coordinator(
@@ -541,7 +653,14 @@ class _EntityArgs(tuple[Any, ...]):
     """Stand in for an entity, keeping what it was created with."""
 
     subentry_id: str | None = None
+    registry_entry: Any = None
     removed = False
+
+    @property
+    def coordinator(self) -> Any:
+        """Get the coordinator it was created with."""
+
+        return self[0]
 
 
 def _get_entity_args(*args: Any) -> Any:
@@ -878,6 +997,63 @@ def test_setup_entities_keyed_removed() -> None:
 
     add_entities.assert_called_once_with(
         [(coordinator, description, MAC, "a")], config_subentry_id=None
+    )
+
+
+@pytest.mark.parametrize(
+    ("disabled", "registered", "added"),
+    [
+        (True, False, True),
+        (True, True, False),
+        # An enabled entity marks itself once it left
+        (False, False, False),
+    ],
+)
+def test_setup_entities_keyed_disabled(
+    disabled: bool, registered: bool, added: bool
+) -> None:
+    """Test that a disabled entity is added again once unregistered."""
+
+    description = _get_keyed_description()
+    coordinator, add_entities, listener, _ = _setup_keyed(
+        description, {"a": 1}
+    )
+    (entity,) = add_entities.call_args.args[0]
+    entity.registry_entry = Mock(id="entry", disabled=disabled)
+    add_entities.reset_mock()
+
+    with patch.object(entity_module, "er") as er:
+        er.async_get.return_value.async_get.return_value = (
+            Mock() if registered else None
+        )
+        listener()
+
+    assert add_entities.called is added
+
+
+def test_setup_entities_keyed_new_key() -> None:
+    """Test that a new key waits until it is wanted, a known one stays."""
+
+    wanted = {"a"}
+    description = _get_keyed_description(
+        new_key_fn=lambda coordinator, mac, key: key in wanted
+    )
+    coordinator, add_entities, listener, _ = _setup_keyed(
+        description, {"a": 1, "b": 2}
+    )
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC, "a")], config_subentry_id=None
+    )
+
+    wanted.clear()
+    add_entities.reset_mock()
+    listener()
+    add_entities.assert_not_called()
+
+    wanted.add("b")
+    listener()
+    add_entities.assert_called_once_with(
+        [(coordinator, description, MAC, "b")], config_subentry_id=None
     )
 
 

@@ -69,11 +69,31 @@
           "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
-            "name": "Naam"
+            "ports": "Fysieke poorten",
+            "name": "Naam",
+            "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
-            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
+            "another": "Deze opslaan en een leeg formulier voor de volgende openen"
+          }
+        },
+        "another": {
+          "title": "Nog een gevolgde client",
+          "description": "Toegevoegde clients: {count}. Eén apparaat, met elk MAC-adres waarmee het verbindt",
+          "data": {
+            "macs": "Clients",
+            "ports": "Fysieke poorten",
+            "name": "Naam",
+            "another": "Nog een client toevoegen"
+          },
+          "data_description": {
+            "macs": "Kies gemelde clients of typ MAC-adressen",
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
+            "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
+            "another": "Uitvinken bij de laatste client. Laat ook de clients leeg om af te ronden zonder er een toe te voegen"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Eén apparaat, met elk MAC-adres waarmee het verbindt",
           "data": {
             "macs": "Clients",
+            "ports": "Fysieke poorten",
             "name": "Naam"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
+            "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Voeg minstens één MAC-adres toe"
       },
       "abort": {
+        "clients_added": "De gevolgde clients zijn toegevoegd",
         "reconfigure_successful": "De gevolgde client is bijgewerkt"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Port forwarding"
+    },
+    "speedtest": {
+      "name": "Snelheidstest"
     },
     "wireguard_server": {
       "name": "WireGuard-server"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Actief"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Draadloos netwerk herstarten"
+      },
+      "speedtest_run": {
+        "name": "Starten"
+      },
+      "update_all": {
+        "name": "Router en nodes bijwerken"
       },
       "wan_reconnect": {
         "name": "WAN opnieuw verbinden"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Verbinding",
         "state": {
+          "mlo": "MLO",
           "wired": "Bekabeld",
           "wireless_2g1": "Draadloos 2.4 GHz",
           "wireless_2g2": "Draadloos 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Toegestaan",
           "block": "Geblokkeerd",
           "schedule": "Schema"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Verbindingssnelheid",
+        "state_attributes": {
+          "port": {
+            "name": "Poort"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Fout"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adres"
+          },
           "connected_since": {
             "name": "Verbonden sinds"
+          },
+          "remote_address": {
+            "name": "Extern adres"
           },
           "state_reason": {
             "name": "Reden van status"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Laatste test"
+      },
+      "speedtest_latency": {
+        "name": "Latentie"
+      },
+      "speedtest_packet_loss": {
+        "name": "Pakketverlies"
+      },
+      "speedtest_quota": {
+        "name": "Resterende tests"
+      },
+      "speedtest_quota_reset": {
+        "name": "Tijd tot herstel van het quotum"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
       },
       "temperature_cpu": {
         "name": "CPU-temperatuur"
@@ -876,6 +950,9 @@
           "error": "Fout"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adres"
+          },
           "state_reason": {
             "name": "Reden van status"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "{name} adres"
+      },
+      "wireguard_peer_download": {
+        "name": "{name} download"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "{name} laatste handshake"
+      },
+      "wireguard_peer_upload": {
+        "name": "{name} upload"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Clients kunnen pas worden opgeschoond nadat ze zijn gelezen"
     },
+    "firmware_installing": {
+      "message": "Er wordt al firmware geïnstalleerd"
+    },
+    "firmware_node_timeout": {
+      "message": "De node heeft de nieuwe firmware niet op tijd gemeld"
+    },
+    "firmware_not_installed": {
+      "message": "De router is opnieuw gestart met de oude firmware, de update is niet geïnstalleerd"
+    },
+    "firmware_timeout": {
+      "message": "De router was niet op tijd terug met de nieuwe firmware"
+    },
     "monitored_client": {
       "message": "Verwijder eerst de gevolgde client van dit apparaat"
+    },
+    "speedtest_failed": {
+      "message": "De snelheidstest is niet voltooid"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Geen snelheidstests meer over, wacht tot het quotum is hersteld"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Extra opties",
+        "data": {
+          "offline_clients": "Offline clients toevoegen",
+          "tracker_attributes": "Attributen van clienttrackers"
+        },
+        "data_description": {
+          "offline_clients": "Voegt ook clients toe die offline zijn. Indien uitgeschakeld, wordt een client toegevoegd zodra deze online is\n\nAl toegevoegde clients blijven behouden. Gebruik de knop \"Clients opschonen\" om de offline clients te verwijderen",
+          "tracker_attributes": "Niet aanbevolen. Veroorzaakt extra records in de database. De attributen worden aan alle clienttrackers toegevoegd\n\nAanbevolen alternatief: gebruik gevolgde clients (\"+ Gevolgde client toevoegen\") om optionele sensoren toe te voegen voor de apparaten die je wilt volgen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Verbonden sinds",
+        "connection_type": "Verbindingstype",
+        "guest": "Gast",
+        "internet": "Internet",
+        "internet_mode": "Internetmodus",
+        "ip_type": "IP-type",
+        "name": "Naam",
+        "node": "AiMesh-node",
+        "rssi": "Signaalsterkte",
+        "rx_speed": "Verbindingssnelheid RX",
+        "tx_speed": "Verbindingssnelheid TX",
+        "vendor": "Fabrikant"
+      }
     }
   }
 }

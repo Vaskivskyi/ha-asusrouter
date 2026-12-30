@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from asusrouter.error import AsusRouterAccessError
+from asusrouter.error import (
+    AsusRouterAccessError,
+    AsusRouterConnectionError,
+    AsusRouterFallbackError,
+    AsusRouterTimeoutError,
+)
 from asusrouter.modules.common.access import ARAccessError
 
 from .const import (
@@ -44,4 +49,17 @@ def is_auth_error(error: Exception) -> bool:
 
     return (
         isinstance(error, AsusRouterAccessError) and error.error in AUTH_ERRORS
+    )
+
+
+def is_unreachable_error(error: Exception) -> bool:
+    """Check whether the device did not answer at all."""
+
+    return isinstance(
+        error,
+        (
+            AsusRouterConnectionError,
+            AsusRouterFallbackError,
+            AsusRouterTimeoutError,
+        ),
     )

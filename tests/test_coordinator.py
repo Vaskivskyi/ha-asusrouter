@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 import re
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
+from asusrouter.error import AsusRouterConnectionError, AsusRouterTimeoutError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshSourceUniversal,
@@ -18,21 +18,33 @@ from asusrouter.modules.clients import (
     ARClientsCountSourceUniversal,
 )
 from asusrouter.modules.common.access import ARAccessError
+from asusrouter.modules.speedtest import (
+    ARSpeedTestError,
+    ARSpeedTestResult,
+    ARSpeedTestSourceUniversal,
+)
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
 )
+from asusrouter.modules.traffic import ARTrafficSource, ARTrafficType
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 import pytest
 
 from custom_components.asusrouter import ARRuntimeData
+from custom_components.asusrouter.const import UPDATE_INTERVAL
 from custom_components.asusrouter.coordinator import (
     ARClientsCountCoordinator,
     ARCoordinator,
+    ARSpeedTestCoordinator,
     ARStateCoordinator,
     ARTopologyCoordinator,
+    ARTrafficCoordinator,
     async_setup_coordinators,
     get_sources,
     is_present,
@@ -40,8 +52,6 @@ from custom_components.asusrouter.coordinator import (
 from tests.helpers import DEVICE_DATA, access_error
 
 COUNT = 3
-INTERVAL = timedelta(seconds=30)
-SHORT_INTERVAL = timedelta(seconds=10)
 SOURCE = ARSystemStatusSourceUniversal
 OTHER_SOURCE = ARSystemStatusSource(target="aa:bb:cc:dd:ee:02")
 NODE_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:03")
@@ -56,14 +66,17 @@ def _get_entry(
 ) -> Mock:
     """Create a config entry with a bridge mocked."""
 
-    bridge = Mock()
+    bridge = Mock(installing=False)
     bridge.async_fetch = AsyncMock(
         return_value=content, side_effect=side_effect
     )
 
     entry = Mock()
     entry.runtime_data = ARRuntimeData(
-        bridge=bridge, mesh=mesh, nodes=nodes or []
+        wired_total=Mock(async_save_changes=AsyncMock()),
+        bridge=bridge,
+        mesh=mesh,
+        nodes=nodes or [],
     )
 
     return entry
@@ -72,7 +85,7 @@ def _get_entry(
 def _get_coordinator(entry: Mock) -> ARStateCoordinator:
     """Create a coordinator of the test source."""
 
-    return ARStateCoordinator(Mock(), entry, SOURCE, INTERVAL)
+    return ARStateCoordinator(Mock(), entry, SOURCE)
 
 
 def _get_topology(*macs: MacAddress) -> ARAiMeshTopology:
@@ -92,7 +105,7 @@ def test_coordinator_init() -> None:
     coordinator = _get_coordinator(_get_entry())
 
     assert coordinator.name == f"asusrouter {SOURCE}"
-    assert coordinator.update_interval == INTERVAL
+    assert coordinator.update_interval == UPDATE_INTERVAL
     assert coordinator.always_update is False
 
 
@@ -128,6 +141,79 @@ async def test_update_data_failed() -> None:
         await coordinator._async_update_data()
 
 
+async def test_update_data_installing() -> None:
+    """Test that a device installing a firmware is not read."""
+
+    entry = _get_entry()
+    entry.runtime_data.bridge.installing = True
+
+    with pytest.raises(UpdateFailedUnreachable):
+        await _get_coordinator(entry)._async_update_data()
+
+    entry.runtime_data.bridge.async_fetch.assert_not_awaited()
+    assert not entry.runtime_data.unreachable
+
+
+async def test_update_data_installing_open_read(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that a read cut by the installation is not logged."""
+
+    entry = _get_entry()
+    bridge = entry.runtime_data.bridge
+
+    async def _cut(_: Any) -> None:
+        """Start the installation while the read is open."""
+
+        bridge.installing = True
+        raise AsusRouterConnectionError("Cut")
+
+    bridge.async_fetch.side_effect = _cut
+
+    with pytest.raises(UpdateFailedUnreachable):
+        await _get_coordinator(entry)._async_update_data()
+
+    assert not caplog.records
+    assert not entry.runtime_data.unreachable
+
+
+async def test_update_data_unreachable(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that an unreachable device is logged once for all its sources."""
+
+    entry = _get_entry()
+    fetch = entry.runtime_data.bridge.async_fetch
+    coordinators = [
+        ARStateCoordinator(Mock(), entry, source)
+        for source in (SOURCE, OTHER_SOURCE)
+    ]
+
+    async def _outage() -> None:
+        """Fail every coordinator."""
+
+        fetch.side_effect = [
+            AsusRouterConnectionError("Refused"),
+            AsusRouterTimeoutError("Timeout"),
+        ]
+        for coordinator in coordinators:
+            with pytest.raises(UpdateFailedUnreachable):
+                await coordinator._async_update_data()
+
+    await _outage()
+    assert len(caplog.records) == 1
+    assert "Refused" in caplog.text
+
+    fetch.side_effect = None
+    for coordinator in coordinators:
+        await coordinator._async_update_data()
+    assert not entry.runtime_data.unreachable
+
+    # The next outage is a new one
+    await _outage()
+    assert len(caplog.records) == len(coordinators)
+
+
 async def test_update_data_wrong_credentials() -> None:
     """Test that refused credentials ask the user instead of retrying."""
 
@@ -142,9 +228,7 @@ async def test_update_data_wrong_credentials() -> None:
 def _get_topology_coordinator() -> ARTopologyCoordinator:
     """Create a coordinator of the AiMesh topology."""
 
-    return ARTopologyCoordinator(
-        Mock(), _get_entry(), ARAiMeshSourceUniversal, INTERVAL
-    )
+    return ARTopologyCoordinator(Mock(), _get_entry(), ARAiMeshSourceUniversal)
 
 
 def test_topology_content() -> None:
@@ -187,7 +271,7 @@ def _get_count_coordinator() -> ARClientsCountCoordinator:
     """Get a clients count coordinator."""
 
     return ARClientsCountCoordinator(
-        Mock(), _get_entry(), ARClientsCountSourceUniversal, INTERVAL
+        Mock(), _get_entry(), ARClientsCountSourceUniversal
     )
 
 
@@ -216,6 +300,54 @@ def test_count_get_device() -> None:
     assert coordinator.get_device(OTHER_MAC) is None
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        None,
+        # A run is open
+        ARSpeedTestResult(),
+        ARSpeedTestResult(error=ARSpeedTestError.QUOTA_EXCEEDED),
+    ],
+)
+@pytest.mark.parametrize("last", [None, ARSpeedTestResult(result_id="old")])
+def test_speedtest_content_kept(
+    content: Any, last: ARSpeedTestResult | None
+) -> None:
+    """Test that a read without a result keeps the last one."""
+
+    coordinator = ARSpeedTestCoordinator(
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal
+    )
+    if last is not None:
+        coordinator.data = last  # type: ignore[assignment]
+
+    assert coordinator._get_content(content) == (last or ARSpeedTestResult())
+
+
+def test_speedtest_content() -> None:
+    """Test that a new result replaces the last one."""
+
+    result = ARSpeedTestResult(result_id="new")
+    coordinator = ARSpeedTestCoordinator(
+        Mock(), _get_entry(), ARSpeedTestSourceUniversal
+    )
+
+    assert coordinator._get_content(result) is result
+
+
+async def test_traffic_saves_wired_total() -> None:
+    """Test that every read of the traffic saves a changed wired total."""
+
+    content: dict[Any, Any] = {ARTrafficType.WIRED: {}}
+    entry = _get_entry(content)
+    coordinator = ARTrafficCoordinator(Mock(), entry, ARTrafficSource())
+    coordinator.config_entry = entry
+
+    assert await coordinator._async_update_data() == content
+    save_changes = entry.runtime_data.wired_total.async_save_changes
+    save_changes.assert_awaited_once_with()
+
+
 # ---------------------------
 # <-- UPDATE
 # ---------------------------
@@ -231,7 +363,6 @@ def _get_description(**kwargs: Any) -> Mock:
     return Mock(
         **{
             "source": SOURCE,
-            "update_interval": INTERVAL,
             "on_demand": False,
             "on_device": True,
             "node_source": None,
@@ -256,20 +387,18 @@ async def _async_setup(
 
 
 async def test_setup_coordinators() -> None:
-    """Test that every source gets one coordinator at its shortest interval."""
+    """Test that every source gets one coordinator."""
 
     coordinators, refresh = await _async_setup(
         _get_entry(),
         [
             _get_description(),
-            _get_description(update_interval=SHORT_INTERVAL),
+            _get_description(),
             _get_description(source=OTHER_SOURCE),
         ],
     )
 
     assert list(coordinators) == [SOURCE, OTHER_SOURCE]
-    assert coordinators[SOURCE].update_interval == SHORT_INTERVAL
-    assert coordinators[OTHER_SOURCE].update_interval == INTERVAL
     assert refresh.await_count == len(coordinators)
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import logging
 import socket
+from types import MappingProxyType
 from typing import Any
 
 from asusrouter.error import (
@@ -21,6 +22,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     ConfigSubentry,
     ConfigSubentryFlow,
+    OptionsFlow,
     SubentryFlowResult,
 )
 from homeassistant.const import (
@@ -34,6 +36,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -41,19 +44,27 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from .bridge import ARBridge
+from .clients import adds_offline_clients
 from .const import (
     BASE,
+    CLIENT_RESULT_ADDED,
     CLIENT_RESULT_INVALID_MAC,
     CLIENT_RESULT_MAC_MONITORED,
     CLIENT_RESULT_NO_MACS,
+    CLIENT_STEP_ANOTHER,
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
+    CONF_ANOTHER,
     CONF_DEFAULT_PORT,
     CONF_DEFAULT_SSL,
     CONF_DEFAULT_USERNAME,
     CONF_MACS,
+    CONF_OFFLINE_CLIENTS,
+    CONF_PORTS,
+    CONF_TRACKER_ATTRIBUTES,
     DOMAIN,
     ENTRY_VERSION,
+    OPTIONS_STEP_INIT,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -68,7 +79,8 @@ from .const import (
 )
 from .errors import get_error_result
 from .helpers import get_entry_unique_id, get_monitored, to_mac
-from .monitored import get_reported_clients
+from .monitored import get_port_options, get_reported_clients
+from .tracker_attributes import TRACKER_ATTRIBUTES, get_enabled_attributes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -225,20 +237,72 @@ def _create_form_reconfigure(
 
 
 def _create_form_client(
-    options: list[SelectOptionDict], macs: list[str], name: str
+    options: list[SelectOptionDict],
+    port_options: dict[str, str],
+    values: Mapping[str, Any],
+    another: bool | None,
 ) -> probatio.Schema:
     """Create a form for a monitored client."""
 
+    schema: dict[Any, Any] = {
+        probatio.Required(
+            CONF_MACS, default=values[CONF_MACS]
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=options, multiple=True, custom_value=True
+            )
+        ),
+    }
+    # Not every device reports its ports
+    if port_options:
+        schema[
+            probatio.Optional(
+                CONF_PORTS, description={"suggested_value": values[CONF_PORTS]}
+            )
+        ] = SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value=value, label=label)
+                    for value, label in port_options.items()
+                ],
+                multiple=True,
+            )
+        )
+    schema[
+        probatio.Optional(
+            CONF_NAME, description={"suggested_value": values[CONF_NAME]}
+        )
+    ] = cv.string
+    if another is not None:
+        schema[probatio.Required(CONF_ANOTHER, default=another)] = cv.boolean
+
+    return probatio.Schema(schema)
+
+
+def _create_form_options(config_entry: ConfigEntry) -> probatio.Schema:
+    """Create a form for the options."""
+
     return probatio.Schema(
         {
-            probatio.Required(CONF_MACS, default=macs): SelectSelector(
+            probatio.Required(
+                CONF_OFFLINE_CLIENTS,
+                default=adds_offline_clients(config_entry),
+            ): BooleanSelector(),
+            # A default would bring a cleared list back
+            probatio.Optional(
+                CONF_TRACKER_ATTRIBUTES,
+                description={
+                    "suggested_value": get_enabled_attributes(
+                        config_entry.options
+                    )
+                },
+            ): SelectSelector(
                 SelectSelectorConfig(
-                    options=options, multiple=True, custom_value=True
+                    options=list(TRACKER_ATTRIBUTES),
+                    multiple=True,
+                    translation_key=CONF_TRACKER_ATTRIBUTES,
                 )
             ),
-            probatio.Optional(
-                CONF_NAME, description={"suggested_value": name}
-            ): cv.string,
         }
     )
 
@@ -257,6 +321,13 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
     """Handle config flow for AsusRouter."""
 
     VERSION = ENTRY_VERSION
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow."""
+
+        return AROptionsFlow()
 
     @classmethod
     @callback
@@ -427,8 +498,34 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
         )
 
 
+class AROptionsFlow(OptionsFlow):
+    """Handle the options."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the clients to add and the attributes of their trackers."""
+
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    CONF_OFFLINE_CLIENTS: user_input[CONF_OFFLINE_CLIENTS],
+                    CONF_TRACKER_ATTRIBUTES: get_enabled_attributes(
+                        user_input
+                    ),
+                }
+            )
+
+        return self.async_show_form(
+            step_id=OPTIONS_STEP_INIT,
+            data_schema=_create_form_options(self.config_entry),
+        )
+
+
 class ARClientSubentryFlow(ConfigSubentryFlow):
     """Handle a monitored client: one or more MACs of one device."""
+
+    _added: int = 0
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -436,6 +533,21 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
         """Add a monitored client."""
 
         return self._async_step_client(CLIENT_STEP_USER, user_input, None)
+
+    async def async_step_another(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Add another monitored client."""
+
+        # Every client is saved already, nothing picked ends the flow
+        if (
+            user_input is not None
+            and not user_input.get(CONF_MACS)
+            and not user_input.get(CONF_ANOTHER)
+        ):
+            return self.async_abort(reason=CLIENT_RESULT_ADDED)
+
+        return self._async_step_client(CLIENT_STEP_ANOTHER, user_input, None)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -478,33 +590,66 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
                     or (client.name if client is not None else None)
                     or macs[0]
                 )
-                if subentry is None:
-                    return self.async_create_entry(
-                        title=title, data={CONF_MACS: macs}
+                data = {
+                    CONF_MACS: macs,
+                    CONF_PORTS: user_input.get(CONF_PORTS, []),
+                }
+                if subentry is not None:
+                    return self.async_update_and_abort(
+                        entry, subentry, title=title, data=data
                     )
-                return self.async_update_and_abort(
-                    entry, subentry, title=title, data={CONF_MACS: macs}
+                if not user_input.get(CONF_ANOTHER):
+                    return self.async_create_entry(title=title, data=data)
+                # Saved at once, closing the dialog does not lose it
+                self.hass.config_entries.async_add_subentry(
+                    entry,
+                    ConfigSubentry(
+                        data=MappingProxyType(data),
+                        subentry_type=SUBENTRY_CLIENT,
+                        title=title,
+                        unique_id=None,
+                    ),
                 )
+                self._added += 1
+                return self._async_step_client(CLIENT_STEP_ANOTHER, None, None)
 
+        own = None if subentry is None else subentry.subentry_id
+        monitored = get_monitored(entry)
         options = sorted(
             (
                 SelectOptionDict(
                     value=mac, label=f"{client.name or mac} ({mac})"
                 )
                 for mac, client in clients.items()
+                # Those of the other monitored clients are taken
+                if monitored.get(mac, own) == own
             ),
             key=lambda option: option["label"].lower(),
         )
         macs = [] if subentry is None else list(subentry.data[CONF_MACS])
+        saved = (
+            [] if subentry is None else list(subentry.data.get(CONF_PORTS, []))
+        )
+        ports = saved
         name = "" if subentry is None else subentry.title
+        another = None if subentry is not None else self._added > 0
         if user_input is not None:
             macs = list(user_input.get(CONF_MACS, macs))
+            ports = user_input.get(CONF_PORTS, [])
             name = user_input.get(CONF_NAME, name)
+            if another is not None:
+                another = user_input.get(CONF_ANOTHER, another)
 
         return self.async_show_form(
             step_id=step_id,
-            data_schema=_create_form_client(options, macs, name),
+            data_schema=_create_form_client(
+                options,
+                get_port_options(entry, saved),
+                {CONF_MACS: macs, CONF_PORTS: ports, CONF_NAME: name},
+                another,
+            ),
             errors=errors,
+            description_placeholders={"count": str(self._added)},
         )
 
 

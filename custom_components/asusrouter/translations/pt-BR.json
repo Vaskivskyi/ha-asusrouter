@@ -69,11 +69,31 @@
           "description": "Um dispositivo, com todos os endereços MAC com os quais se conecta",
           "data": {
             "macs": "Clientes",
-            "name": "Nome"
+            "ports": "Portas físicas",
+            "name": "Nome",
+            "another": "Adicionar outro cliente"
           },
           "data_description": {
             "macs": "Escolha clientes indicados pelo dispositivo ou digite endereços MAC",
-            "name": "Deixe vazio para usar o nome indicado pelo dispositivo"
+            "ports": "Portas em que este cliente está conectado por cabo, para a velocidade de conexão. Atrás de um switch, é a velocidade de conexão do switch",
+            "name": "Deixe vazio para usar o nome indicado pelo dispositivo",
+            "another": "Salvar este e abrir um formulário vazio para o próximo"
+          }
+        },
+        "another": {
+          "title": "Outro cliente monitorado",
+          "description": "Clientes adicionados: {count}. Um dispositivo, com todos os endereços MAC com os quais se conecta",
+          "data": {
+            "macs": "Clientes",
+            "ports": "Portas físicas",
+            "name": "Nome",
+            "another": "Adicionar outro cliente"
+          },
+          "data_description": {
+            "macs": "Escolha clientes indicados pelo dispositivo ou digite endereços MAC",
+            "ports": "Portas em que este cliente está conectado por cabo, para a velocidade de conexão. Atrás de um switch, é a velocidade de conexão do switch",
+            "name": "Deixe vazio para usar o nome indicado pelo dispositivo",
+            "another": "Desmarque no último cliente. Para concluir sem adicionar nenhum, deixe também os clientes vazios"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Um dispositivo, com todos os endereços MAC com os quais se conecta",
           "data": {
             "macs": "Clientes",
+            "ports": "Portas físicas",
             "name": "Nome"
           },
           "data_description": {
             "macs": "Escolha clientes indicados pelo dispositivo ou digite endereços MAC",
+            "ports": "Portas em que este cliente está conectado por cabo, para a velocidade de conexão. Atrás de um switch, é a velocidade de conexão do switch",
             "name": "Deixe vazio para usar o nome indicado pelo dispositivo"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Adicione pelo menos um endereço MAC"
       },
       "abort": {
+        "clients_added": "Os clientes monitorados foram adicionados",
         "reconfigure_successful": "O cliente monitorado foi atualizado"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Encaminhamento de portas"
+    },
+    "speedtest": {
+      "name": "Teste de velocidade"
     },
     "wireguard_server": {
       "name": "Servidor WireGuard"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Em execução"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Reiniciar rede sem fio"
+      },
+      "speedtest_run": {
+        "name": "Iniciar"
+      },
+      "update_all": {
+        "name": "Atualizar roteador e nós"
       },
       "wan_reconnect": {
         "name": "Reconectar WAN"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Conexão",
         "state": {
+          "mlo": "MLO",
           "wired": "Cabeado",
           "wireless_2g1": "Sem fio 2.4 GHz",
           "wireless_2g2": "Sem fio 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Permitido",
           "block": "Bloqueado",
           "schedule": "Agendado"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Velocidade de conexão",
+        "state_attributes": {
+          "port": {
+            "name": "Porta"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Erro"
         },
         "state_attributes": {
+          "address": {
+            "name": "Endereço"
+          },
           "connected_since": {
             "name": "Conectado desde"
+          },
+          "remote_address": {
+            "name": "Endereço remoto"
           },
           "state_reason": {
             "name": "Motivo do estado"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Último teste"
+      },
+      "speedtest_latency": {
+        "name": "Latência"
+      },
+      "speedtest_packet_loss": {
+        "name": "Perda de pacotes"
+      },
+      "speedtest_quota": {
+        "name": "Testes restantes"
+      },
+      "speedtest_quota_reset": {
+        "name": "Tempo até a renovação da cota"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
       },
       "temperature_cpu": {
         "name": "Temperatura da CPU"
@@ -876,6 +950,9 @@
           "error": "Erro"
         },
         "state_attributes": {
+          "address": {
+            "name": "Endereço"
+          },
           "state_reason": {
             "name": "Motivo do estado"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "Endereço {name}"
+      },
+      "wireguard_peer_download": {
+        "name": "Download {name}"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "Último handshake {name}"
+      },
+      "wireguard_peer_upload": {
+        "name": "Upload {name}"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Não é possível limpar os clientes antes de serem lidos"
     },
+    "firmware_installing": {
+      "message": "Um firmware já está sendo instalado"
+    },
+    "firmware_node_timeout": {
+      "message": "O nó não informou o novo firmware a tempo"
+    },
+    "firmware_not_installed": {
+      "message": "O roteador reiniciou com o firmware antigo, a atualização não foi instalada"
+    },
+    "firmware_timeout": {
+      "message": "O roteador não voltou a tempo com o novo firmware"
+    },
     "monitored_client": {
       "message": "Remova primeiro o cliente monitorado deste dispositivo"
+    },
+    "speedtest_failed": {
+      "message": "O teste de velocidade não terminou"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Não há mais testes de velocidade, aguarde a renovação da cota"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções adicionais",
+        "data": {
+          "offline_clients": "Adicionar clientes offline",
+          "tracker_attributes": "Atributos dos rastreadores de clientes"
+        },
+        "data_description": {
+          "offline_clients": "Adiciona também os clientes que estão offline. Se desativado, um cliente é adicionado quando ficar online\n\nOs clientes já adicionados são mantidos. Para remover os que estão offline, use o botão \"Limpar clientes\"",
+          "tracker_attributes": "Não recomendado. Causa registros adicionais no banco de dados. Os atributos são adicionados a todos os rastreadores de clientes\n\nAlternativa recomendada: use clientes monitorados (\"+ Adicionar cliente monitorado\") para adicionar sensores opcionais aos dispositivos que você deseja monitorar"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Conectado desde",
+        "connection_type": "Tipo de conexão",
+        "guest": "Convidado",
+        "internet": "Internet",
+        "internet_mode": "Modo de Internet",
+        "ip_type": "Tipo de IP",
+        "name": "Nome",
+        "node": "Nó AiMesh",
+        "rssi": "Intensidade do sinal",
+        "rx_speed": "Velocidade de conexão RX",
+        "tx_speed": "Velocidade de conexão TX",
+        "vendor": "Fabricante"
+      }
     }
   }
 }

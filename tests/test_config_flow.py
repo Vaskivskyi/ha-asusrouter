@@ -33,6 +33,7 @@ from custom_components.asusrouter import config_flow
 from custom_components.asusrouter.config_flow import (
     ARClientSubentryFlow,
     ARFlowHandler,
+    AROptionsFlow,
     _async_check_connection,
     _check_host,
     _create_form_credentials,
@@ -42,12 +43,19 @@ from custom_components.asusrouter.config_flow import (
 )
 from custom_components.asusrouter.const import (
     BASE,
+    CLIENT_RESULT_ADDED,
     CLIENT_RESULT_INVALID_MAC,
     CLIENT_RESULT_MAC_MONITORED,
     CLIENT_RESULT_NO_MACS,
+    CLIENT_STEP_ANOTHER,
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
+    CONF_ANOTHER,
     CONF_MACS,
+    CONF_OFFLINE_CLIENTS,
+    CONF_PORTS,
+    CONF_TRACKER_ATTRIBUTES,
+    OPTIONS_STEP_INIT,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
     RESULT_ERROR,
@@ -619,12 +627,19 @@ LAPTOP = "aa:bb:cc:dd:ee:12"
 
 
 def _get_client_subentry(
-    macs: list[str], subentry_id: str = "phone", title: str = "Phone"
+    macs: list[str],
+    subentry_id: str = "phone",
+    title: str = "Phone",
+    ports: list[str] | None = None,
 ) -> ConfigSubentry:
     """Create the subentry of a monitored client."""
 
     return ConfigSubentry(
-        data=MappingProxyType({CONF_MACS: macs}),
+        data=MappingProxyType(
+            {CONF_MACS: macs}
+            if ports is None
+            else {CONF_MACS: macs, CONF_PORTS: ports}
+        ),
         subentry_id=subentry_id,
         subentry_type=SUBENTRY_CLIENT,
         title=title,
@@ -637,6 +652,7 @@ class ClientFlowMocks:
     """The mocked results of a monitored client flow."""
 
     form: Mock
+    abort: Mock
     create: Mock
     update: Mock
 
@@ -668,16 +684,98 @@ def _client_flow(
     handler = ARClientSubentryFlow()
     handler.hass = Mock()
 
+    def _add(entry: Mock, subentry: ConfigSubentry) -> None:
+        """Add a subentry as Home Assistant does."""
+
+        entry.subentries[subentry.subentry_id] = subentry
+
+    handler.hass.config_entries.async_add_subentry.side_effect = _add
+
     with (
         patch.object(handler, "_get_entry", return_value=entry),
         patch.object(
             handler, "_get_reconfigure_subentry", return_value=reconfigure
         ),
         patch.object(handler, "async_show_form") as form,
+        patch.object(handler, "async_abort") as abort,
         patch.object(handler, "async_create_entry") as create,
         patch.object(handler, "async_update_and_abort") as update,
     ):
-        yield handler, entry, ClientFlowMocks(form, create, update)
+        yield handler, entry, ClientFlowMocks(form, abort, create, update)
+
+
+def _get_client_form(
+    mocks: ClientFlowMocks,
+) -> tuple[list[str], dict[str, Any]]:
+    """Get the offered clients and the fields of the last form."""
+
+    schema = mocks.form.call_args.kwargs["data_schema"].schema
+    options = schema[CONF_MACS].config["options"]
+    return [option["value"] for option in options], {
+        str(key): key for key in schema
+    }
+
+
+def _options_flow(options: dict[str, Any]) -> AROptionsFlow:
+    """Create an options flow of an entry with the given options."""
+
+    entry = Mock(options=options)
+    flow = ARFlowHandler.async_get_options_flow(entry)
+    assert isinstance(flow, AROptionsFlow)
+    flow.handler = "entry"
+    flow.hass = Mock()
+    flow.hass.config_entries.async_get_known_entry.return_value = entry
+    return flow
+
+
+@pytest.mark.parametrize(
+    ("options", "offline", "expected"),
+    [
+        ({}, False, []),
+        (
+            {CONF_OFFLINE_CLIENTS: True, CONF_TRACKER_ATTRIBUTES: ["rssi"]},
+            True,
+            ["rssi"],
+        ),
+    ],
+    ids=["default", "saved"],
+)
+async def test_options_step_init_form(
+    options: dict[str, Any], offline: bool, expected: list[str]
+) -> None:
+    """Test that the form shows the saved options, nothing on at first."""
+
+    result = await _options_flow(options).async_step_init()
+
+    assert result["step_id"] == OPTIONS_STEP_INIT
+    schema = result["data_schema"]
+    assert schema is not None
+    offline_clients, field = schema.schema
+    assert offline_clients == CONF_OFFLINE_CLIENTS
+    assert offline_clients.default() is offline
+    assert field == CONF_TRACKER_ATTRIBUTES
+    assert field.description == {"suggested_value": expected}
+
+
+@pytest.mark.parametrize(
+    ("user_input", "expected"),
+    [({CONF_TRACKER_ATTRIBUTES: ["rssi"]}, ["rssi"]), ({}, [])],
+    ids=["picked", "cleared"],
+)
+async def test_options_step_init_save(
+    user_input: dict[str, Any], expected: list[str]
+) -> None:
+    """Test that the options are saved, also without any attribute."""
+
+    flow = _options_flow({CONF_TRACKER_ATTRIBUTES: ["node"]})
+    result = await flow.async_step_init(
+        {CONF_OFFLINE_CLIENTS: True, **user_input}
+    )
+
+    assert result["data"] == {
+        CONF_OFFLINE_CLIENTS: True,
+        CONF_TRACKER_ATTRIBUTES: expected,
+    }
 
 
 def test_supported_subentry_types() -> None:
@@ -704,6 +802,19 @@ async def test_client_step_user_form() -> None:
     ]
     assert selector.config["multiple"] is True
     assert selector.config["custom_value"] is True
+    _, fields = _get_client_form(mocks)
+    assert fields[CONF_ANOTHER].default() is False
+
+
+async def test_client_step_user_monitored() -> None:
+    """Test that the clients already monitored are not offered."""
+
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(laptop) as (handler, _, mocks):
+        await handler.async_step_user()
+
+    options, _ = _get_client_form(mocks)
+    assert options == [PHONE]
 
 
 async def test_client_step_user_not_loaded() -> None:
@@ -741,7 +852,9 @@ async def test_client_step_user_create(
     with _client_flow() as (handler, _, mocks):
         await handler.async_step_user(user_input)
 
-    mocks.create.assert_called_once_with(title=title, data={CONF_MACS: macs})
+    mocks.create.assert_called_once_with(
+        title=title, data={CONF_MACS: macs, CONF_PORTS: []}
+    )
 
 
 @pytest.mark.parametrize(
@@ -768,11 +881,75 @@ async def test_client_step_user_errors(macs: list[str], error: str) -> None:
     assert defaults[CONF_NAME].description == {"suggested_value": "Name"}
 
 
+async def test_client_step_another() -> None:
+    """Test that every client is saved at once, an empty form following."""
+
+    with _client_flow() as (handler, entry, mocks):
+        await handler.async_step_user(
+            {CONF_MACS: [PHONE, PHONE_5G], CONF_ANOTHER: True}
+        )
+
+        assert [
+            (item.title, item.subentry_type, dict(item.data))
+            for item in entry.subentries.values()
+        ] == [
+            (
+                "Phone",
+                SUBENTRY_CLIENT,
+                {CONF_MACS: [PHONE, PHONE_5G], CONF_PORTS: []},
+            )
+        ]
+        kwargs = mocks.form.call_args.kwargs
+        assert kwargs["step_id"] == CLIENT_STEP_ANOTHER
+        assert kwargs["errors"] == {}
+        assert kwargs["description_placeholders"] == {"count": "1"}
+        options, fields = _get_client_form(mocks)
+        assert options == [LAPTOP]
+        assert fields[CONF_MACS].default() == []
+        assert fields[CONF_NAME].description == {"suggested_value": ""}
+        assert fields[CONF_ANOTHER].default() is True
+
+        await handler.async_step_another(
+            {CONF_MACS: [LAPTOP], CONF_NAME: "Laptop", CONF_ANOTHER: False}
+        )
+
+    assert len(entry.subentries) == 1
+    mocks.create.assert_called_once_with(
+        title="Laptop", data={CONF_MACS: [LAPTOP], CONF_PORTS: []}
+    )
+
+
+@pytest.mark.parametrize("another", [False, True])
+async def test_client_step_another_empty(another: bool) -> None:
+    """Test that nothing picked ends the flow, unless asking for another."""
+
+    with _client_flow() as (handler, _, mocks):
+        await handler.async_step_another(
+            {CONF_MACS: [], CONF_ANOTHER: another}
+        )
+
+    mocks.create.assert_not_called()
+    if another:
+        mocks.abort.assert_not_called()
+        kwargs = mocks.form.call_args.kwargs
+        assert kwargs["errors"] == {CONF_MACS: CLIENT_RESULT_NO_MACS}
+        _, fields = _get_client_form(mocks)
+        assert fields[CONF_ANOTHER].default() is True
+    else:
+        mocks.abort.assert_called_once_with(reason=CLIENT_RESULT_ADDED)
+        mocks.form.assert_not_called()
+
+
 async def test_client_step_reconfigure_form() -> None:
     """Test that reconfiguring shows the current MACs and name."""
 
     subentry = _get_client_subentry([PHONE])
-    with _client_flow(subentry, reconfigure=subentry) as (handler, _, mocks):
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(subentry, laptop, reconfigure=subentry) as (
+        handler,
+        _,
+        mocks,
+    ):
         await handler.async_step_reconfigure()
 
     kwargs = mocks.form.call_args.kwargs
@@ -780,6 +957,9 @@ async def test_client_step_reconfigure_form() -> None:
     defaults = {str(key): key for key in kwargs["data_schema"].schema}
     assert defaults[CONF_MACS].default() == [PHONE]
     assert defaults[CONF_NAME].description == {"suggested_value": "Phone"}
+    assert CONF_ANOTHER not in defaults
+    options, _ = _get_client_form(mocks)
+    assert options == [PHONE]
 
 
 async def test_client_step_reconfigure_update() -> None:
@@ -796,8 +976,102 @@ async def test_client_step_reconfigure_update() -> None:
         )
 
     mocks.update.assert_called_once_with(
-        entry, subentry, title="Phone", data={CONF_MACS: [PHONE, PHONE_5G]}
+        entry,
+        subentry,
+        title="Phone",
+        data={CONF_MACS: [PHONE, PHONE_5G], CONF_PORTS: []},
     )
+
+
+PORT = "aa:bb:cc:dd:ee:01_L1"
+OTHER_PORT = "aa:bb:cc:dd:ee:01_L2"
+
+
+def _get_ports_field(mocks: ClientFlowMocks) -> tuple[Any, Any] | None:
+    """Get the ports suggested and offered by the last form."""
+
+    schema = mocks.form.call_args.kwargs["data_schema"].schema
+    return next(
+        (
+            (
+                key.description["suggested_value"],
+                selector.config["options"],
+            )
+            for key, selector in schema.items()
+            if key == CONF_PORTS
+        ),
+        None,
+    )
+
+
+async def test_client_step_ports_unknown() -> None:
+    """Test that a device without known ports does not ask for them."""
+
+    with _client_flow() as (handler, _, mocks):
+        await handler.async_step_user()
+
+    assert _get_ports_field(mocks) is None
+
+
+async def test_client_step_ports_form() -> None:
+    """Test that the ports are offered with the saved ones picked."""
+
+    subentry = _get_client_subentry([PHONE], ports=[PORT])
+    with (
+        _client_flow(subentry, reconfigure=subentry) as (
+            handler,
+            entry,
+            mocks,
+        ),
+        patch.object(
+            config_flow,
+            "get_port_options",
+            return_value={
+                PORT: "Router - LAN 1",
+                OTHER_PORT: "Router - LAN 2",
+            },
+        ) as options,
+    ):
+        await handler.async_step_reconfigure()
+
+        options.assert_called_once_with(entry, [PORT])
+        offered = [
+            {"value": PORT, "label": "Router - LAN 1"},
+            {"value": OTHER_PORT, "label": "Router - LAN 2"},
+        ]
+        assert _get_ports_field(mocks) == ([PORT], offered)
+
+        # A refused form keeps the ports just picked
+        await handler.async_step_reconfigure(
+            {CONF_MACS: [], CONF_PORTS: [OTHER_PORT]}
+        )
+        assert _get_ports_field(mocks) == ([OTHER_PORT], offered)
+
+
+@pytest.mark.parametrize(
+    ("user_input", "expected"),
+    [({CONF_PORTS: [OTHER_PORT]}, [OTHER_PORT]), ({}, [])],
+    ids=["changed", "cleared"],
+)
+async def test_client_step_ports_update(
+    user_input: dict[str, Any], expected: list[str]
+) -> None:
+    """Test that the picked ports are saved."""
+
+    subentry = _get_client_subentry([PHONE], ports=[PORT])
+    with _client_flow(subentry, reconfigure=subentry) as (
+        handler,
+        _,
+        mocks,
+    ):
+        await handler.async_step_reconfigure(
+            {CONF_MACS: [PHONE], **user_input}
+        )
+
+    assert mocks.update.call_args.kwargs["data"] == {
+        CONF_MACS: [PHONE],
+        CONF_PORTS: expected,
+    }
 
 
 # ---------------------------

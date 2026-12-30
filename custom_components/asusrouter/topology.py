@@ -79,6 +79,19 @@ def async_remove_stale_devices(
             registry.async_remove_device(node_device.id)
 
 
+def _has_new_links(known: ARAiMeshNode | None, node: ARAiMeshNode) -> bool:
+    """Check whether the node reports links it did not have at setup."""
+
+    if known is None:
+        return False
+
+    return (node.backhaul is not None and known.backhaul is None) or any(
+        # The traffic of a radio is read by its address
+        band not in known.radios and (radio.mac_fh or radio.mac_ap) is not None
+        for band, radio in node.radios.items()
+    )
+
+
 @callback
 def async_sync_topology(
     hass: HomeAssistant,
@@ -95,8 +108,12 @@ def async_sync_topology(
     nodes = runtime_data.bridge.get_nodes(coordinator.data)
     macs = frozenset(node.mac for node in nodes)
 
-    if macs != runtime_data.mesh:
-        # A node joined or left, set every node up again
+    # A node joined, left or came online, set every node up again
+    if macs != runtime_data.mesh or any(
+        _has_new_links(runtime_data.topology.get(node.mac), node)
+        for node in nodes
+        if node.mac in runtime_data.nodes
+    ):
         hass.config_entries.async_schedule_reload(config_entry.entry_id)
         return
 

@@ -23,6 +23,7 @@ import pytest
 from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
+    is_client_added,
 )
 from custom_components.asusrouter.helpers import (
     get_client_subentry,
@@ -221,7 +222,7 @@ def test_router_connected_devices() -> None:
 
 
 def test_tracker() -> None:
-    """Test that every reported client gets a disabled tracker."""
+    """Test that a reported client gets a disabled tracker."""
 
     client = ARClient(
         mac=CLIENT_MAC,
@@ -229,7 +230,11 @@ def test_tracker() -> None:
         name="Phone",
         connection=ARClientConnection(ip=IpAddress.from_value("192.0.2.10")),
     )
-    data = {CLIENT_MAC: client}
+    data = {
+        CLIENT_MAC: client,
+        # Kept from an earlier read
+        NODE_MAC: ARClient(mac=NODE_MAC, reported=False),
+    }
 
     assert TRACKER.source is ARClientsSourceUniversal
     assert TRACKER.entity_registry_enabled_default is False
@@ -244,6 +249,7 @@ def test_tracker() -> None:
     assert TRACKER.item_fn is not None
     assert TRACKER.unique_id_fn is not None
     assert set(TRACKER.keys_fn(data)) == {CLIENT_MAC}
+    assert TRACKER.new_key_fn is is_client_added
     assert TRACKER.item_fn(data, CLIENT_MAC) is client
     assert TRACKER.unique_id_fn(CLIENT_MAC) == "aa:bb:cc:dd:ee:10"
     assert TRACKER.value_fn(client) is True

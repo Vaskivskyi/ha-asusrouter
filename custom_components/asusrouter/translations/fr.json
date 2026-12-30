@@ -69,11 +69,31 @@
           "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
-            "name": "Nom"
+            "ports": "Ports physiques",
+            "name": "Nom",
+            "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
-            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
+            "another": "Enregistrer celui-ci et ouvrir un formulaire vide pour le suivant"
+          }
+        },
+        "another": {
+          "title": "Autre client surveillé",
+          "description": "Clients ajoutés : {count}. Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
+          "data": {
+            "macs": "Clients",
+            "ports": "Ports physiques",
+            "name": "Nom",
+            "another": "Ajouter un autre client"
+          },
+          "data_description": {
+            "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
+            "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
+            "another": "Décochez pour le dernier client. Pour terminer sans en ajouter, laissez aussi les clients vides"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Un appareil, avec toutes les adresses MAC avec lesquelles il se connecte",
           "data": {
             "macs": "Clients",
+            "ports": "Ports physiques",
             "name": "Nom"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
+            "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Ajoutez au moins une adresse MAC"
       },
       "abort": {
+        "clients_added": "Les clients surveillés ont été ajoutés",
         "reconfigure_successful": "Le client surveillé a été mis à jour"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Redirection de ports"
+    },
+    "speedtest": {
+      "name": "Test de débit"
     },
     "wireguard_server": {
       "name": "Serveur WireGuard"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "En cours"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Redémarrer le réseau sans fil"
+      },
+      "speedtest_run": {
+        "name": "Lancer"
+      },
+      "update_all": {
+        "name": "Mettre à jour le routeur et les nœuds"
       },
       "wan_reconnect": {
         "name": "Reconnecter le WAN"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Connexion",
         "state": {
+          "mlo": "MLO",
           "wired": "Filaire",
           "wireless_2g1": "Sans fil 2.4 GHz",
           "wireless_2g2": "Sans fil 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Autorisé",
           "block": "Bloqué",
           "schedule": "Planifié"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Débit de liaison",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Erreur"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "connected_since": {
             "name": "Connecté depuis"
+          },
+          "remote_address": {
+            "name": "Adresse distante"
           },
           "state_reason": {
             "name": "Raison de l'état"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Téléchargement"
+      },
+      "speedtest_jitter": {
+        "name": "Gigue"
+      },
+      "speedtest_last": {
+        "name": "Dernier test"
+      },
+      "speedtest_latency": {
+        "name": "Latence"
+      },
+      "speedtest_packet_loss": {
+        "name": "Perte de paquets"
+      },
+      "speedtest_quota": {
+        "name": "Tests restants"
+      },
+      "speedtest_quota_reset": {
+        "name": "Temps avant la réinitialisation du quota"
+      },
+      "speedtest_upload": {
+        "name": "Envoi"
       },
       "temperature_cpu": {
         "name": "Température CPU"
@@ -876,6 +950,9 @@
           "error": "Erreur"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "state_reason": {
             "name": "Raison de l'état"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "Adresse {name}"
+      },
+      "wireguard_peer_download": {
+        "name": "Téléchargement {name}"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "Dernier handshake {name}"
+      },
+      "wireguard_peer_upload": {
+        "name": "Envoi {name}"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Impossible de nettoyer les clients avant leur lecture"
     },
+    "firmware_installing": {
+      "message": "Un micrologiciel est déjà en cours d'installation"
+    },
+    "firmware_node_timeout": {
+      "message": "Le nœud n'a pas signalé à temps le nouveau micrologiciel"
+    },
+    "firmware_not_installed": {
+      "message": "Le routeur a redémarré avec l'ancien micrologiciel, la mise à jour n'a pas été installée"
+    },
+    "firmware_timeout": {
+      "message": "Le routeur n'est pas revenu à temps avec le nouveau micrologiciel"
+    },
     "monitored_client": {
       "message": "Supprimez d'abord le client surveillé de cet appareil"
+    },
+    "speedtest_failed": {
+      "message": "Le test de débit ne s'est pas terminé"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Aucun test de débit restant, attendez la réinitialisation du quota"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options supplémentaires",
+        "data": {
+          "offline_clients": "Ajouter les clients hors ligne",
+          "tracker_attributes": "Attributs des traqueurs de clients"
+        },
+        "data_description": {
+          "offline_clients": "Ajoute aussi les clients hors ligne. Si désactivé, un client est ajouté dès qu'il est en ligne\n\nLes clients déjà ajoutés restent. Pour supprimer ceux qui sont hors ligne, utilisez le bouton « Nettoyer les clients »",
+          "tracker_attributes": "Non recommandé. Entraîne des enregistrements supplémentaires dans la base de données. Les attributs sont ajoutés à tous les traqueurs de clients\n\nAlternative recommandée : utilisez les clients surveillés (« + Ajouter un client surveillé ») pour ajouter des capteurs optionnels aux appareils que vous souhaitez surveiller"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Connecté depuis",
+        "connection_type": "Type de connexion",
+        "guest": "Invité",
+        "internet": "Internet",
+        "internet_mode": "Mode Internet",
+        "ip_type": "Type d'IP",
+        "name": "Nom",
+        "node": "Nœud AiMesh",
+        "rssi": "Puissance du signal",
+        "rx_speed": "Débit de liaison RX",
+        "tx_speed": "Débit de liaison TX",
+        "vendor": "Fabricant"
+      }
     }
   }
 }
