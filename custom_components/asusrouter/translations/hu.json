@@ -69,11 +69,31 @@
           "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
-            "name": "Név"
+            "ports": "Fizikai portok",
+            "name": "Név",
+            "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
-            "name": "Hagyja üresen az eszköz által jelentett név használatához"
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
+            "name": "Hagyja üresen az eszköz által jelentett név használatához",
+            "another": "Ennek mentése és üres űrlap megnyitása a következőhöz"
+          }
+        },
+        "another": {
+          "title": "További figyelt kliens",
+          "description": "Hozzáadott kliensek: {count}. Egy eszköz az összes MAC-címével, amellyel csatlakozik",
+          "data": {
+            "macs": "Kliensek",
+            "ports": "Fizikai portok",
+            "name": "Név",
+            "another": "További kliens hozzáadása"
+          },
+          "data_description": {
+            "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
+            "name": "Hagyja üresen az eszköz által jelentett név használatához",
+            "another": "Az utolsó kliensnél törölje a jelölést. Ha hozzáadás nélkül fejezné be, a klienseket is hagyja üresen"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Egy eszköz az összes MAC-címével, amellyel csatlakozik",
           "data": {
             "macs": "Kliensek",
+            "ports": "Fizikai portok",
             "name": "Név"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
+            "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
             "name": "Hagyja üresen az eszköz által jelentett név használatához"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Adjon meg legalább egy MAC-címet"
       },
       "abort": {
+        "clients_added": "A figyelt kliensek hozzáadva",
         "reconfigure_successful": "A figyelt kliens frissítve"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Porttovábbítás"
+    },
+    "speedtest": {
+      "name": "Sebességteszt"
     },
     "wireguard_server": {
       "name": "WireGuard-szerver"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Folyamatban"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Vezeték nélküli hálózat újraindítása"
+      },
+      "speedtest_run": {
+        "name": "Indítás"
+      },
+      "update_all": {
+        "name": "Router és csomópontok frissítése"
       },
       "wan_reconnect": {
         "name": "WAN újracsatlakoztatása"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Kapcsolat",
         "state": {
+          "mlo": "MLO",
           "wired": "Vezetékes",
           "wireless_2g1": "Vezeték nélküli 2.4 GHz",
           "wireless_2g2": "Vezeték nélküli 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Engedélyezve",
           "block": "Tiltva",
           "schedule": "Ütemezés"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Kapcsolati sebesség",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Hiba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Cím"
+          },
           "connected_since": {
             "name": "Csatlakozás időpontja"
+          },
+          "remote_address": {
+            "name": "Távoli cím"
           },
           "state_reason": {
             "name": "Állapot oka"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Letöltés"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Utolsó teszt"
+      },
+      "speedtest_latency": {
+        "name": "Késleltetés"
+      },
+      "speedtest_packet_loss": {
+        "name": "Csomagvesztés"
+      },
+      "speedtest_quota": {
+        "name": "Hátralévő tesztek"
+      },
+      "speedtest_quota_reset": {
+        "name": "Idő a kvóta visszaállításáig"
+      },
+      "speedtest_upload": {
+        "name": "Feltöltés"
       },
       "temperature_cpu": {
         "name": "CPU-hőmérséklet"
@@ -876,6 +950,9 @@
           "error": "Hiba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Cím"
+          },
           "state_reason": {
             "name": "Állapot oka"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "{name} címe"
+      },
+      "wireguard_peer_download": {
+        "name": "{name} letöltés"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "{name} utolsó kézfogása"
+      },
+      "wireguard_peer_upload": {
+        "name": "{name} feltöltés"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "A kliensek nem tisztíthatók, amíg nincsenek beolvasva"
     },
+    "firmware_installing": {
+      "message": "Már folyamatban van egy firmware telepítése"
+    },
+    "firmware_node_timeout": {
+      "message": "A csomópont nem jelentette időben az új firmware-t"
+    },
+    "firmware_not_installed": {
+      "message": "A router a régi firmware-rel indult újra, a frissítés nem települt"
+    },
+    "firmware_timeout": {
+      "message": "A router nem tért vissza időben az új firmware-rel"
+    },
     "monitored_client": {
       "message": "Először távolítsa el az eszköz figyelt kliensét"
+    },
+    "speedtest_failed": {
+      "message": "A sebességteszt nem fejeződött be"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Nincs több sebességteszt, várja meg a kvóta visszaállítását"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "További beállítások",
+        "data": {
+          "offline_clients": "Offline kliensek hozzáadása",
+          "tracker_attributes": "A klienskövetők attribútumai"
+        },
+        "data_description": {
+          "offline_clients": "Az offline klienseket is hozzáadja. Kikapcsolva egy kliens akkor kerül hozzáadásra, amikor online lesz\n\nA már hozzáadott kliensek megmaradnak. Az offline kliensek eltávolításához használd a „Kliensek tisztítása” gombot",
+          "tracker_attributes": "Nem ajánlott. További bejegyzéseket okoz az adatbázisban. Az attribútumok minden klienskövetőhöz hozzáadódnak\n\nAjánlott alternatíva: használj figyelt klienseket („+ Figyelt kliens hozzáadása”), hogy opcionális érzékelőket adj hozzá a figyelni kívánt eszközökhöz"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Csatlakozás időpontja",
+        "connection_type": "Kapcsolat típusa",
+        "guest": "Vendég",
+        "internet": "Internet",
+        "internet_mode": "Internet mód",
+        "ip_type": "IP típusa",
+        "name": "Név",
+        "node": "AiMesh-csomópont",
+        "rssi": "Jelerősség",
+        "rx_speed": "Kapcsolati sebesség (RX)",
+        "tx_speed": "Kapcsolati sebesség (TX)",
+        "vendor": "Gyártó"
+      }
     }
   }
 }

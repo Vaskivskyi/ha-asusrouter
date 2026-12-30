@@ -69,11 +69,31 @@
           "description": "Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
-            "name": "Name"
+            "ports": "Physische Ports",
+            "name": "Name",
+            "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
-            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden"
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
+            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
+            "another": "Diesen speichern und ein leeres Formular für den nächsten öffnen"
+          }
+        },
+        "another": {
+          "title": "Weiterer überwachter Client",
+          "description": "Hinzugefügte Clients: {count}. Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
+          "data": {
+            "macs": "Clients",
+            "ports": "Physische Ports",
+            "name": "Name",
+            "another": "Weiteren Client hinzufügen"
+          },
+          "data_description": {
+            "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
+            "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
+            "another": "Beim letzten Client abwählen. Um ohne weiteren Client abzuschließen, auch die Clients leer lassen"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Ein Gerät mit allen MAC-Adressen, mit denen es sich verbindet",
           "data": {
             "macs": "Clients",
+            "ports": "Physische Ports",
             "name": "Name"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
+            "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Mindestens eine MAC-Adresse hinzufügen"
       },
       "abort": {
+        "clients_added": "Die überwachten Clients wurden hinzugefügt",
         "reconfigure_successful": "Der überwachte Client wurde aktualisiert"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Portweiterleitung"
+    },
+    "speedtest": {
+      "name": "Geschwindigkeitstest"
     },
     "wireguard_server": {
       "name": "WireGuard-Server"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Läuft"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Drahtlosnetzwerk neu starten"
+      },
+      "speedtest_run": {
+        "name": "Starten"
+      },
+      "update_all": {
+        "name": "Router und Knoten aktualisieren"
       },
       "wan_reconnect": {
         "name": "WAN neu verbinden"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Verbindung",
         "state": {
+          "mlo": "MLO",
           "wired": "Kabelgebunden",
           "wireless_2g1": "Drahtlos 2.4 GHz",
           "wireless_2g2": "Drahtlos 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Erlaubt",
           "block": "Gesperrt",
           "schedule": "Zeitplan"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Verbindungsrate",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Fehler"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "connected_since": {
             "name": "Verbunden seit"
+          },
+          "remote_address": {
+            "name": "Remote-Adresse"
           },
           "state_reason": {
             "name": "Statusgrund"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Letzter Test"
+      },
+      "speedtest_latency": {
+        "name": "Latenz"
+      },
+      "speedtest_packet_loss": {
+        "name": "Paketverlust"
+      },
+      "speedtest_quota": {
+        "name": "Verbleibende Tests"
+      },
+      "speedtest_quota_reset": {
+        "name": "Zeit bis zum Zurücksetzen des Kontingents"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
       },
       "temperature_cpu": {
         "name": "CPU-Temperatur"
@@ -876,6 +950,9 @@
           "error": "Fehler"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresse"
+          },
           "state_reason": {
             "name": "Statusgrund"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "{name} Adresse"
+      },
+      "wireguard_peer_download": {
+        "name": "{name} Download"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "{name} Letzter Handshake"
+      },
+      "wireguard_peer_upload": {
+        "name": "{name} Upload"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Clients können erst bereinigt werden, wenn sie gelesen wurden"
     },
+    "firmware_installing": {
+      "message": "Eine Firmware wird bereits installiert"
+    },
+    "firmware_node_timeout": {
+      "message": "Der Knoten hat die neue Firmware nicht rechtzeitig gemeldet"
+    },
+    "firmware_not_installed": {
+      "message": "Der Router ist mit der alten Firmware neu gestartet, das Update wurde nicht installiert"
+    },
+    "firmware_timeout": {
+      "message": "Der Router war nicht rechtzeitig mit der neuen Firmware zurück"
+    },
     "monitored_client": {
       "message": "Entfernen Sie zuerst den überwachten Client dieses Geräts"
+    },
+    "speedtest_failed": {
+      "message": "Der Geschwindigkeitstest wurde nicht abgeschlossen"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Keine Geschwindigkeitstests mehr übrig, warten Sie, bis das Kontingent zurückgesetzt wird"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zusätzliche Optionen",
+        "data": {
+          "offline_clients": "Offline-Clients hinzufügen",
+          "tracker_attributes": "Attribute der Client-Tracker"
+        },
+        "data_description": {
+          "offline_clients": "Fügt auch Clients hinzu, die offline sind. Wenn deaktiviert, wird ein Client hinzugefügt, sobald er online ist\n\nBereits hinzugefügte Clients bleiben erhalten. Mit der Schaltfläche „Clients bereinigen“ entfernst du die Offline-Clients",
+          "tracker_attributes": "Nicht empfohlen. Verursacht zusätzliche Einträge in der Datenbank. Die Attribute werden allen Client-Trackern hinzugefügt\n\nEmpfohlene Alternative: Verwende überwachte Clients („+ Überwachten Client hinzufügen“), um optionale Sensoren für die gewünschten Geräte hinzuzufügen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Verbunden seit",
+        "connection_type": "Verbindungstyp",
+        "guest": "Gast",
+        "internet": "Internet",
+        "internet_mode": "Internetmodus",
+        "ip_type": "IP-Typ",
+        "name": "Name",
+        "node": "AiMesh-Knoten",
+        "rssi": "Signalstärke",
+        "rx_speed": "Verbindungsrate RX",
+        "tx_speed": "Verbindungsrate TX",
+        "vendor": "Hersteller"
+      }
     }
   }
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import Mock
 
@@ -25,8 +26,8 @@ from asusrouter.tools.identifiers import (
     Username,
 )
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfInformation
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
 
@@ -61,9 +62,11 @@ FUSION_CLIENT: dict[ARVpnClientField, Any] = {
 }
 # A classic client, placed by its unit with its server host
 CLASSIC_CLIENT: dict[ARVpnClientField, Any] = {
+    ARVpnClientField.ADDRESS: IpAddress.from_value("10.8.0.6"),
     ARVpnClientField.ENABLED: False,
     ARVpnClientField.PASSWORD: "secret",
     ARVpnClientField.PROTOCOL: ARVpnProtocol.OPENVPN,
+    ARVpnClientField.REMOTE_ADDRESS: IpAddress.from_value("198.51.100.7"),
     ARVpnClientField.SERVER: "vpn.example.com",
     ARVpnClientField.STATE: ARVpnState.ERROR,
     ARVpnClientField.STATE_REASON: ARVpnError.SSL,
@@ -78,11 +81,15 @@ CLIENTS: dict[ARVpnProtocol, dict[int, dict[ARVpnClientField, Any]]] = {
     ARVpnProtocol.WIREGUARD: {5: FUSION_CLIENT},
 }
 
+HANDSHAKE = datetime(2026, 12, 23, 10, 0, tzinfo=UTC)
 PEER: dict[ARVpnPeerField, Any] = {
     ARVpnPeerField.ADDRESS: [IpInterface.from_value("10.6.0.2/32")],
+    ARVpnPeerField.DOWNLOAD: 2000,
     ARVpnPeerField.ENABLED: True,
+    ARVpnPeerField.LATEST_HANDSHAKE: HANDSHAKE,
     ARVpnPeerField.NAME: "Phone",
     ARVpnPeerField.STATE: ARVpnState.DISCONNECTED,
+    ARVpnPeerField.UPLOAD: 1000,
 }
 SERVER: dict[ARVpnServerField, Any] = {
     ARVpnServerField.ADDRESS: IpInterface.from_value("10.6.0.1/24"),
@@ -204,6 +211,9 @@ def test_descriptions() -> None:
         "wireguard_client_state",
         "wireguard_peer",
         "wireguard_peer_address",
+        "wireguard_peer_download",
+        "wireguard_peer_latest_handshake",
+        "wireguard_peer_upload",
         "wireguard_server",
     }
 
@@ -390,12 +400,22 @@ def test_state_unknown() -> None:
 @pytest.mark.parametrize(
     ("key", "data", "unit", "attributes"),
     [
-        ("wireguard_client_state", CLIENTS, 2, {"state_reason": None}),
+        (
+            "wireguard_client_state",
+            CLIENTS,
+            2,
+            {"address": "10.0.0.2/32", "state_reason": None},
+        ),
         (
             "openvpn_client_state",
             CLIENTS,
             3,
-            {"connected_since": None, "state_reason": "ssl"},
+            {
+                "address": "10.8.0.6",
+                "connected_since": None,
+                "remote_address": "198.51.100.7",
+                "state_reason": "ssl",
+            },
         ),
         ("openvpn_server_state", SERVERS, 2, {"errno": "ip_conflict"}),
     ],
@@ -416,6 +436,8 @@ def test_state_attributes(
     [
         (ARWanStopReason.PPP_AUTH_FAIL, "ppp_auth_fail"),
         (ARVpnError.UNKNOWN, None),
+        (IpAddress.from_value("192.0.2.5"), "192.0.2.5"),
+        (IpInterface.from_value("10.0.0.2/32"), "10.0.0.2/32"),
         (None, None),
     ],
 )
@@ -431,6 +453,9 @@ _PEER_KEYS = (
     "openvpn_peer_remote_address",
     "wireguard_peer",
     "wireguard_peer_address",
+    "wireguard_peer_download",
+    "wireguard_peer_latest_handshake",
+    "wireguard_peer_upload",
 )
 
 
@@ -453,6 +478,21 @@ _PEER_KEYS = (
             "wireguard_peer_address",
             "WireGuard Server Peer dave Address",
             EntityCategory.DIAGNOSTIC,
+        ),
+        (
+            "wireguard_peer_download",
+            "WireGuard Server Peer dave Download",
+            None,
+        ),
+        (
+            "wireguard_peer_latest_handshake",
+            "WireGuard Server Peer dave Latest handshake",
+            EntityCategory.DIAGNOSTIC,
+        ),
+        (
+            "wireguard_peer_upload",
+            "WireGuard Server Peer dave Upload",
+            None,
         ),
     ],
 )
@@ -561,6 +601,36 @@ def test_peer_sensor(key: str, peer_key: Any, value: str | None) -> None:
     assert DESCRIPTIONS[key].value_fn(item) == value
 
 
+def test_peer_latest_handshake() -> None:
+    """Test that a peer reports when its latest handshake happened."""
+
+    description = DESCRIPTIONS["wireguard_peer_latest_handshake"]
+
+    assert description.device_class is SensorDeviceClass.TIMESTAMP
+    assert description.value_fn(PEER) == HANDSHAKE
+    # A peer which never connected has none
+    assert description.value_fn({ARVpnPeerField.NAME: "Phone"}) is None
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("wireguard_peer_download", 2000),
+        ("wireguard_peer_upload", 1000),
+    ],
+)
+def test_peer_traffic(key: str, value: int) -> None:
+    """Test that the traffic sensors report the data of the peer."""
+
+    description = DESCRIPTIONS[key]
+
+    assert description.device_class is SensorDeviceClass.DATA_SIZE
+    assert description.state_class is SensorStateClass.TOTAL_INCREASING
+    assert description.native_unit_of_measurement is UnitOfInformation.BYTES
+    assert description.value_fn(PEER) == value
+    assert description.value_fn({ARVpnPeerField.NAME: "Phone"}) is None
+
+
 @pytest.mark.parametrize(
     ("protocol", "keys"),
     [
@@ -579,6 +649,9 @@ def test_peer_sensor(key: str, peer_key: Any, value: str | None) -> None:
             (
                 "wireguard_peer",
                 "wireguard_peer_address",
+                "wireguard_peer_download",
+                "wireguard_peer_latest_handshake",
+                "wireguard_peer_upload",
                 "wireguard_server",
             ),
         ),
@@ -606,3 +679,49 @@ def test_client_device() -> None:
 
     for key in ("openvpn_client", "wireguard_client_state"):
         assert DESCRIPTIONS[key].device_info_fn is None
+
+
+@pytest.mark.parametrize("state", [True, False])
+@pytest.mark.parametrize(
+    ("provider", "protocol"),
+    [
+        (ARVpnProtocol.CYBERGHOST, ARVpnProtocol.OPENVPN),
+        (ARVpnProtocol.NORDVPN, ARVpnProtocol.WIREGUARD),
+        (ARVpnProtocol.SURFSHARK, ARVpnProtocol.WIREGUARD),
+    ],
+)
+def test_provider_clients(
+    provider: ARVpnProtocol, protocol: ARVpnProtocol, state: bool
+) -> None:
+    """Test that a provider profile is a client of its base protocol."""
+
+    profiles = {
+        5: {
+            ARVpnClientField.PROTOCOL: provider,
+            ARVpnClientField.UNIT: 5,
+            ARVpnClientField.ENABLED: False,
+        },
+        6: {
+            ARVpnClientField.PROTOCOL: provider,
+            ARVpnClientField.UNIT: 4,
+            ARVpnClientField.ENABLED: True,
+            ARVpnClientField.STATE: ARVpnState.CONNECTED,
+        },
+    }
+    data = {**CLIENTS, provider: profiles}
+    switch = DESCRIPTIONS[f"{protocol.value}_client"]
+    sensor = DESCRIPTIONS[f"{protocol.value}_client_state"]
+    native = set(switch.keys_fn(CLIENTS))
+    assert native
+    assert set(switch.keys_fn(data)) == native | {4, 5}
+    assert set(sensor.keys_fn(data)) == native | {4, 5}
+    client = _get_item(switch.key, data, 4)
+    assert switch.value_fn(client) is True
+    assert sensor.value_fn(_get_item(sensor.key, data, 4)) == "connected"
+    action = switch.action_fn(state, client)
+    assert action.protocol is provider
+    assert action.unit == profiles[6][ARVpnClientField.UNIT]
+    assert action.state is state
+    for unit in native:
+        item = _get_item(switch.key, data, unit)
+        assert switch.action_fn(state, item).protocol is protocol

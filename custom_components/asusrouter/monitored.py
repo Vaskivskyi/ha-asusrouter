@@ -10,27 +10,44 @@ from asusrouter.modules.aimesh import ARAiMeshSourceUniversal, ARAiMeshTopology
 from asusrouter.modules.clients import (
     ARClient,
     ARClientGroupState,
+    ARClientLinkRate,
+    ARClientPort,
     ARClientsSourceUniversal,
+    read_link_rate,
     summarize_client_group,
 )
 from asusrouter.modules.parental_control import ARParentalControlField
+from asusrouter.modules.ports import (
+    ARPortCapability,
+    ARPortProperty,
+    ARPortsData,
+    ARPortsSourceUniversal,
+    ARPortType,
+)
 from asusrouter.tools.identifiers import MacAddress
-from homeassistant.config_entries import ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
     DeviceInfo,
 )
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.helpers.typing import Undefined
 
 from .clients import get_client_device_info, get_client_entries
-from .const import CONF_MACS, DATA_ADOPTED, SUBENTRY_CLIENT
+from .const import (
+    CONF_MACS,
+    CONF_PORTS,
+    DATA_ADOPTED,
+    SUBENTRY_CLIENT,
+    SUBENTRY_OTHER_CLIENTS,
+)
 from .helpers import (
     get_device_macs,
     get_monitored,
     get_other_subentry,
     get_subentry_device,
+    is_client_device,
     is_monitored_subentry,
     to_identifier,
     to_mac,
@@ -52,6 +69,92 @@ class ARMonitoredClient:
     name: str | None = None
     # Name of the AiMesh node the active MAC is connected to
     node: str | None = None
+    link_rate: ARClientLinkRate = ARClientLinkRate()
+
+
+# Port labels as printed on the device
+_PORT_LABELS = {"L": "LAN", "W": "WAN"}
+
+
+def _get_linked_ports(subentry: ConfigSubentry) -> list[ARClientPort]:
+    """Get the ports a monitored client is plugged into."""
+
+    return [_get_port(value) for value in subentry.data.get(CONF_PORTS, [])]
+
+
+def _get_port(value: str) -> ARClientPort:
+    """Get a port from its saved value."""
+
+    mac, _, name = value.partition("_")
+    return ARClientPort(node=MacAddress.from_value(mac), name=name)
+
+
+def get_port_label(name: str) -> str:
+    """Get the label of a port from its native name."""
+
+    label = _PORT_LABELS.get(name[:1])
+    if label is None or not (number := name[1:]).isdigit():
+        return name
+    # As the web panel shows it
+    return label if name == "W0" else f"{label} {number}"
+
+
+def _get_ports(config_entry: ARConfigEntry) -> dict[MacAddress, ARPortsData]:
+    """Get the ports of the last read, empty when it failed."""
+
+    coordinator = config_entry.runtime_data.coordinators.get(
+        ARPortsSourceUniversal
+    )
+    if coordinator is None or not coordinator.last_update_success:
+        return {}
+
+    ports: dict[MacAddress, ARPortsData] = coordinator.data or {}
+    return ports
+
+
+def _get_node_name(config_entry: ARConfigEntry, mac: MacAddress) -> str:
+    """Get the name of a node, its MAC when not known."""
+
+    runtime_data = config_entry.runtime_data
+    if (node := _get_topology(config_entry).get(mac)) is not None:
+        _, name = runtime_data.bridge.get_node_naming(node)
+        return name
+
+    # A device without AiMesh reports no nodes
+    if mac == runtime_data.bridge.identity.mac:
+        return config_entry.title
+    return to_mac(mac)
+
+
+def get_port_options(
+    config_entry: ARConfigEntry, saved: list[str]
+) -> dict[str, str]:
+    """Get the label of every port a client can be plugged into.
+
+    The saved ones stay, even when their node is not reported.
+    """
+
+    loaded = config_entry.state is ConfigEntryState.LOADED
+    reported = [
+        f"{to_mac(mac)}_{port[ARPortProperty.NATIVE_NAME]}"
+        for mac, data in (_get_ports(config_entry) if loaded else {}).items()
+        for port in data.ports
+        if port.get(ARPortProperty.KIND) is ARPortType.ETHERNET
+        # Inside of the device
+        and ARPortCapability.INTRAMODULE
+        not in port.get(ARPortProperty.CAPABILITIES, [])
+    ]
+
+    options: dict[str, str] = {}
+    for value in dict.fromkeys((*reported, *saved)):
+        port = _get_port(value)
+        node = (
+            _get_node_name(config_entry, port.node)
+            if loaded
+            else to_mac(port.node)
+        )
+        options[value] = f"{node} - {get_port_label(port.name)}"
+    return options
 
 
 def _get_topology(config_entry: ARConfigEntry) -> ARAiMeshTopology:
@@ -77,6 +180,9 @@ def get_monitored_client(
     )
     item = ARMonitoredClient(
         summarize_client_group(clients, macs), macs, subentry.title
+    )
+    item.link_rate = read_link_rate(
+        item.group, _get_linked_ports(subentry), _get_ports(config_entry)
     )
     client = item.group.client
     connection = None if client is None else client.connection
@@ -182,6 +288,27 @@ class _Sync:
             )
         return True
 
+    def collect(self) -> None:
+        """Move the clients not monitored to their subentry."""
+
+        if self._other_id is None:
+            return
+        for device in self.get_devices():
+            if device.config_subentry_id is not None or not is_client_device(
+                device
+            ):
+                continue
+            # The entities move first, else moving the device removes them
+            for entry in er.async_entries_for_device(
+                self._entities, device.id, include_disabled_entities=True
+            ):
+                self._entities.async_update_entity(
+                    entry.entity_id, config_subentry_id=self._other_id
+                )
+            self._devices.async_update_device(
+                device.id, new_config_subentry_id=self._other_id
+            )
+
     def gather(self, subentry: ConfigSubentry) -> None:
         """Gather the MACs of a monitored client on its device."""
 
@@ -235,7 +362,7 @@ class _Sync:
             device.id,
             new_connections=device.connections | connections,
             name=subentry.title,
-            manufacturer=UNDEFINED if vendor is None else vendor,
+            manufacturer=Undefined if vendor is None else vendor,
         )
 
 
@@ -252,6 +379,7 @@ def async_sync_monitored(
         hass, to_identifier(mac), config_entry_id=config_entry.entry_id
     )
 
+    _async_add_other_subentry(hass, config_entry)
     sync = _Sync(hass, config_entry, router_id)
     subentries = {
         subentry_id: subentry
@@ -275,6 +403,26 @@ def async_sync_monitored(
     for device in sync.get_devices():
         if device.id in waiting:
             sync.release(device, waiting[device.id])
+    sync.collect()
+
+
+@callback
+def _async_add_other_subentry(
+    hass: HomeAssistant, config_entry: ARConfigEntry
+) -> None:
+    """Add the subentry of the clients not monitored, once."""
+
+    if get_other_subentry(config_entry) is not None:
+        return
+    hass.config_entries.async_add_subentry(
+        config_entry,
+        ConfigSubentry(
+            data=MappingProxyType({}),
+            subentry_type=SUBENTRY_OTHER_CLIENTS,
+            title="Other clients",
+            unique_id=SUBENTRY_OTHER_CLIENTS,
+        ),
+    )
 
 
 @callback

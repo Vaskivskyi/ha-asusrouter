@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import Mock, patch
 
 from asusrouter.modules.firmware import (
     ARFirmware,
+    ARFirmwareCommand,
+    ARFirmwareNoteLine,
+    ARFirmwareNoteType,
     ARFirmwareSourceUniversal,
     ARFirmwareState,
     ARFirmwareWeb,
@@ -14,7 +18,7 @@ from homeassistant.components.update import UpdateDeviceClass
 import pytest
 
 from custom_components.asusrouter.entity import ARUpdateDescription
-from custom_components.asusrouter.modules.firmware import UPDATES
+from custom_components.asusrouter.modules.firmware import BUTTONS, UPDATES
 
 DESCRIPTIONS: dict[str, ARUpdateDescription] = {
     description.key: description for description in UPDATES
@@ -103,5 +107,51 @@ def test_release_notes() -> None:
     """Test that only the stable update reports the release notes."""
 
     assert STABLE.release_notes_fn is not None
-    assert STABLE.release_notes_fn(_get_state(release_note="Notes")) == "Notes"
+    assert STABLE.release_notes_fn(_get_state(release_note="Notes")) == (
+        ARFirmwareNoteLine(type=ARFirmwareNoteType.TEXT, text="Notes"),
+    )
     assert BETA.release_notes_fn is None
+
+
+@pytest.mark.parametrize("supported", [True, False])
+def test_install_supported(supported: bool) -> None:
+    """Test that the library decides what the device can install."""
+
+    bridge = Mock(serves_mesh=True)
+    module = "custom_components.asusrouter.modules.firmware"
+    button = BUTTONS[0]
+
+    with (
+        patch(
+            f"{module}.firmware_install_supported", return_value=supported
+        ) as install,
+        patch(
+            f"{module}.firmware_install_all_supported", return_value=supported
+        ) as install_all,
+    ):
+        assert STABLE.installable_fn is not None
+        assert STABLE.installable_fn(bridge) is supported
+        assert button.supported_fn is not None
+        assert button.supported_fn(bridge) is supported
+
+    install.assert_called_once_with(bridge.identity)
+    install_all.assert_called_once_with(bridge.identity)
+
+
+def test_install_all_node() -> None:
+    """Test that a node never updates the group."""
+
+    supported_fn = BUTTONS[0].supported_fn
+
+    assert supported_fn is not None
+    assert supported_fn(Mock(serves_mesh=False)) is False
+
+
+def test_install_commands() -> None:
+    """Test that only the button installs on the nodes, off by default."""
+
+    assert STABLE.install_command is ARFirmwareCommand.INSTALL
+    assert BETA.install_command is None
+    assert BETA.installable_fn is None
+    assert BUTTONS[0].install_command is ARFirmwareCommand.INSTALL_ALL
+    assert BUTTONS[0].entity_registry_enabled_default is False

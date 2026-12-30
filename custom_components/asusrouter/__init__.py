@@ -20,12 +20,12 @@ from asusrouter.modules.traffic import ARTrafficLink
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, Platform
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 
 from .bridge import ARBridge
-from .clients import can_remove_client
+from .clients import async_sync_clients, can_remove_client
 from .const import ENTRY_KEPT_SETTINGS, ENTRY_VERSION
 from .coordinator import (
     ARCoordinator,
@@ -44,6 +44,11 @@ from .topology import (
     async_sync_firmware,
     async_sync_topology,
     can_remove_device,
+)
+from .wired_total import (
+    ARWiredTotalStore,
+    async_load_wired_total,
+    async_remove_wired_total,
 )
 
 if TYPE_CHECKING:
@@ -69,6 +74,7 @@ class ARRuntimeData:
     """Runtime data of an AsusRouter config entry."""
 
     bridge: ARBridge
+    wired_total: ARWiredTotalStore
     coordinators: dict[ARDataSource, ARCoordinator[Any]] = field(
         default_factory=dict
     )
@@ -80,6 +86,8 @@ class ARRuntimeData:
     topology: ARAiMeshTopology = field(default_factory=ARAiMeshTopology)
     # Traffic links of the device's own interfaces at setup
     interfaces: frozenset[ARTrafficLink] = frozenset()
+    # Sources the device did not answer for at their last read
+    unreachable: set[ARDataSource] = field(default_factory=set)
     # Connection settings in use, a change needs a reload
     settings: dict[str, Any] = field(default_factory=dict)
 
@@ -166,7 +174,9 @@ async def async_setup_entry(
     _async_fill_unique_id(hass, config_entry, bridge)
 
     runtime_data = config_entry.runtime_data = ARRuntimeData(
-        bridge=bridge, settings=get_settings(config_entry)
+        bridge=bridge,
+        wired_total=await async_load_wired_total(hass, config_entry.entry_id),
+        settings=get_settings(config_entry),
     )
 
     topology = bridge.identity.aimesh
@@ -180,7 +190,9 @@ async def async_setup_entry(
     # Platforms cannot ask for new credentials and create only what the
     # device reports, so every read needed at setup runs here
     try:
-        runtime_data.interfaces = await bridge.async_get_interfaces()
+        runtime_data.interfaces = await bridge.async_get_interfaces(
+            runtime_data.wired_total.total
+        )
         runtime_data.coordinators = await async_setup_coordinators(
             hass, config_entry, get_supported(DESCRIPTIONS, bridge)
         )
@@ -206,6 +218,8 @@ async def async_setup_entry(
     config_entry.async_on_unload(
         config_entry.add_update_listener(_async_update_listener)
     )
+
+    _async_follow_clients(hass, config_entry, device.id)
 
     coordinator = runtime_data.coordinators.get(ARAiMeshSourceUniversal)
     if isinstance(coordinator, ARTopologyCoordinator):
@@ -234,6 +248,7 @@ async def async_setup_entry(
         """Close router connection on HA stop."""
 
         await bridge.async_close()
+        await runtime_data.wired_total.async_save()
 
     config_entry.async_on_unload(
         hass.bus.async_listen_once(
@@ -246,6 +261,23 @@ async def async_setup_entry(
     )
 
     return True
+
+
+@callback
+def _async_follow_clients(
+    hass: HomeAssistant, config_entry: ARConfigEntry, device_id: str
+) -> None:
+    """Keep the clients named and linked to the nodes they are on."""
+
+    runtime_data = config_entry.runtime_data
+    clients = runtime_data.coordinators.get(ARClientsSourceUniversal)
+    if clients is None:
+        return
+
+    sync = partial(async_sync_clients, hass, config_entry, clients, device_id)
+    # Before the platforms, the clients of a removed node have no link
+    sync()
+    config_entry.async_on_unload(clients.async_add_listener(sync))
 
 
 async def _async_update_listener(
@@ -278,6 +310,7 @@ async def async_unload_entry(
         return False
 
     await config_entry.runtime_data.bridge.async_close()
+    await config_entry.runtime_data.wired_total.async_save()
 
     return True
 
@@ -302,3 +335,4 @@ async def async_remove_entry(
     """Remove AsusRouter config entry."""
 
     async_hand_back(hass, config_entry)
+    await async_remove_wired_total(hass, config_entry.entry_id)

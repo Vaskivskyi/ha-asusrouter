@@ -69,11 +69,31 @@
           "description": "One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
-            "name": "Name"
+            "ports": "Physical ports",
+            "name": "Name",
+            "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
-            "name": "Leave empty to use the name the device reports"
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
+            "name": "Leave empty to use the name the device reports",
+            "another": "Save this one and open an empty form for the next"
+          }
+        },
+        "another": {
+          "title": "Another monitored client",
+          "description": "Clients added: {count}. One device, with every MAC it connects with",
+          "data": {
+            "macs": "Clients",
+            "ports": "Physical ports",
+            "name": "Name",
+            "another": "Add another client"
+          },
+          "data_description": {
+            "macs": "Pick reported clients or type MAC addresses",
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
+            "name": "Leave empty to use the name the device reports",
+            "another": "Untick for the last client. To finish without adding one, leave the clients empty as well"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "One device, with every MAC it connects with",
           "data": {
             "macs": "Clients",
+            "ports": "Physical ports",
             "name": "Name"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
+            "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
             "name": "Leave empty to use the name the device reports"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Add at least one MAC address"
       },
       "abort": {
+        "clients_added": "The monitored clients were added",
         "reconfigure_successful": "The monitored client was updated"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Port forwarding"
+    },
+    "speedtest": {
+      "name": "Speed test"
     },
     "wireguard_server": {
       "name": "WireGuard server"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Running"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Restart wireless"
+      },
+      "speedtest_run": {
+        "name": "Run"
+      },
+      "update_all": {
+        "name": "Update router and nodes"
       },
       "wan_reconnect": {
         "name": "Reconnect WAN"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Connection",
         "state": {
+          "mlo": "MLO",
           "wired": "Wired",
           "wireless_2g1": "Wireless 2.4 GHz",
           "wireless_2g2": "Wireless 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Allowed",
           "block": "Blocked",
           "schedule": "Schedule"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Link rate",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Error"
         },
         "state_attributes": {
+          "address": {
+            "name": "Address"
+          },
           "connected_since": {
             "name": "Connected since"
+          },
+          "remote_address": {
+            "name": "Remote address"
           },
           "state_reason": {
             "name": "State reason"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Download"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Last test"
+      },
+      "speedtest_latency": {
+        "name": "Latency"
+      },
+      "speedtest_packet_loss": {
+        "name": "Packet loss"
+      },
+      "speedtest_quota": {
+        "name": "Tests left"
+      },
+      "speedtest_quota_reset": {
+        "name": "Time until quota reset"
+      },
+      "speedtest_upload": {
+        "name": "Upload"
       },
       "temperature_cpu": {
         "name": "CPU temperature"
@@ -876,6 +950,9 @@
           "error": "Error"
         },
         "state_attributes": {
+          "address": {
+            "name": "Address"
+          },
           "state_reason": {
             "name": "State reason"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "{name} address"
+      },
+      "wireguard_peer_download": {
+        "name": "{name} download"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "{name} latest handshake"
+      },
+      "wireguard_peer_upload": {
+        "name": "{name} upload"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Cannot clean up clients before they are read"
     },
+    "firmware_installing": {
+      "message": "A firmware is already being installed"
+    },
+    "firmware_node_timeout": {
+      "message": "The node did not report the new firmware in time"
+    },
+    "firmware_not_installed": {
+      "message": "The router restarted with the old firmware, the update was not installed"
+    },
+    "firmware_timeout": {
+      "message": "The router did not come back with the new firmware in time"
+    },
     "monitored_client": {
       "message": "Remove the monitored client of this device first"
+    },
+    "speedtest_failed": {
+      "message": "The speed test did not finish"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "No speed tests left, wait for the quota to reset"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Additional options",
+        "data": {
+          "offline_clients": "Add offline clients",
+          "tracker_attributes": "Client tracker attributes"
+        },
+        "data_description": {
+          "offline_clients": "Also adds clients which are offline. When off, a client is added once it is online\n\nClients already added stay. To remove the offline ones, use the \"Clean up clients\" button",
+          "tracker_attributes": "Not recommended. Causes additional records in the database. The attributes are added to all client device trackers\n\nRecommended alternative: use monitored clients (\"+ Add monitored client\") to add optional sensors for the devices you would like to monitor"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Connected since",
+        "connection_type": "Connection type",
+        "guest": "Guest",
+        "internet": "Internet",
+        "internet_mode": "Internet mode",
+        "ip_type": "IP type",
+        "name": "Name",
+        "node": "AiMesh node",
+        "rssi": "Signal strength",
+        "rx_speed": "RX link rate",
+        "tx_speed": "TX link rate",
+        "vendor": "Vendor"
+      }
     }
   }
 }

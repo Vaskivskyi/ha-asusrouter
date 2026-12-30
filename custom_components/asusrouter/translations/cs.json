@@ -69,11 +69,31 @@
           "description": "Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
-            "name": "Název"
+            "ports": "Fyzické porty",
+            "name": "Název",
+            "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
-            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení"
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
+            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
+            "another": "Uložit tohoto a otevřít prázdný formulář pro dalšího"
+          }
+        },
+        "another": {
+          "title": "Další sledovaný klient",
+          "description": "Přidaní klienti: {count}. Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
+          "data": {
+            "macs": "Klienti",
+            "ports": "Fyzické porty",
+            "name": "Název",
+            "another": "Přidat dalšího klienta"
+          },
+          "data_description": {
+            "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
+            "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
+            "another": "U posledního klienta zrušte zaškrtnutí. Pro dokončení bez přidání nechte prázdné i klienty"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Jedno zařízení se všemi MAC adresami, se kterými se připojuje",
           "data": {
             "macs": "Klienti",
+            "ports": "Fyzické porty",
             "name": "Název"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
+            "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Přidejte alespoň jednu MAC adresu"
       },
       "abort": {
+        "clients_added": "Sledovaní klienti byli přidáni",
         "reconfigure_successful": "Sledovaný klient byl aktualizován"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Přesměrování portů"
+    },
+    "speedtest": {
+      "name": "Test rychlosti"
     },
     "wireguard_server": {
       "name": "Server WireGuard"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "Probíhá"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Restartovat bezdrátovou síť"
+      },
+      "speedtest_run": {
+        "name": "Spustit"
+      },
+      "update_all": {
+        "name": "Aktualizovat router a uzly"
       },
       "wan_reconnect": {
         "name": "Znovu připojit WAN"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Připojení",
         "state": {
+          "mlo": "MLO",
           "wired": "Kabelové",
           "wireless_2g1": "Bezdrátová síť 2.4 GHz",
           "wireless_2g2": "Bezdrátová síť 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Povoleno",
           "block": "Blokováno",
           "schedule": "Plán"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Rychlost spojení",
+        "state_attributes": {
+          "port": {
+            "name": "Port"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Chyba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresa"
+          },
           "connected_since": {
             "name": "Připojeno od"
+          },
+          "remote_address": {
+            "name": "Vzdálená adresa"
           },
           "state_reason": {
             "name": "Důvod stavu"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Stahování"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Poslední test"
+      },
+      "speedtest_latency": {
+        "name": "Latence"
+      },
+      "speedtest_packet_loss": {
+        "name": "Ztráta paketů"
+      },
+      "speedtest_quota": {
+        "name": "Zbývající testy"
+      },
+      "speedtest_quota_reset": {
+        "name": "Čas do obnovení kvóty"
+      },
+      "speedtest_upload": {
+        "name": "Odesílání"
       },
       "temperature_cpu": {
         "name": "Teplota CPU"
@@ -876,6 +950,9 @@
           "error": "Chyba"
         },
         "state_attributes": {
+          "address": {
+            "name": "Adresa"
+          },
           "state_reason": {
             "name": "Důvod stavu"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "Adresa {name}"
+      },
+      "wireguard_peer_download": {
+        "name": "Stahování {name}"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "Poslední handshake {name}"
+      },
+      "wireguard_peer_upload": {
+        "name": "Odesílání {name}"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "Klienty nelze vyčistit, dokud nejsou načteni"
     },
+    "firmware_installing": {
+      "message": "Firmware se již instaluje"
+    },
+    "firmware_node_timeout": {
+      "message": "Uzel včas neohlásil nový firmware"
+    },
+    "firmware_not_installed": {
+      "message": "Router se restartoval se starým firmwarem, aktualizace nebyla nainstalována"
+    },
+    "firmware_timeout": {
+      "message": "Router se včas nevrátil s novým firmwarem"
+    },
     "monitored_client": {
       "message": "Nejprve odeberte sledovaného klienta tohoto zařízení"
+    },
+    "speedtest_failed": {
+      "message": "Test rychlosti nebyl dokončen"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "Nezbývají žádné testy rychlosti, počkejte na obnovení kvóty"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Další možnosti",
+        "data": {
+          "offline_clients": "Přidávat offline klienty",
+          "tracker_attributes": "Atributy sledování klientů"
+        },
+        "data_description": {
+          "offline_clients": "Přidá také klienty, kteří jsou offline. Když je vypnuto, klient se přidá, jakmile bude online\n\nJiž přidaní klienti zůstanou. Offline klienty odstraníte tlačítkem „Vyčistit klienty“",
+          "tracker_attributes": "Nedoporučuje se. Způsobuje další záznamy v databázi. Atributy se přidají ke všem entitám sledování klientů\n\nDoporučená alternativa: použijte sledované klienty („+ Přidat sledovaného klienta“) a přidejte volitelné senzory pro zařízení, která chcete sledovat"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Připojeno od",
+        "connection_type": "Typ připojení",
+        "guest": "Síť pro hosty",
+        "internet": "Internet",
+        "internet_mode": "Režim internetu",
+        "ip_type": "Typ IP",
+        "name": "Název",
+        "node": "Uzel AiMesh",
+        "rssi": "Síla signálu",
+        "rx_speed": "Rychlost spojení RX",
+        "tx_speed": "Rychlost spojení TX",
+        "vendor": "Výrobce"
+      }
     }
   }
 }

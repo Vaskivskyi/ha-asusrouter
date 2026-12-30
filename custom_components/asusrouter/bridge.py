@@ -9,6 +9,7 @@ from typing import Any
 import aiohttp
 from asusrouter import AsusRouter, AsusRouterError
 from asusrouter.config import ARConfigKey
+from asusrouter.error import AsusRouterTimeoutError
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshRole,
@@ -18,7 +19,11 @@ from asusrouter.modules.common.device import AROperationMode
 from asusrouter.modules.device.identity import ARDeviceIdentity
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.support import ARSupportType, support_available
-from asusrouter.modules.traffic import ARTrafficInterfaceSource, ARTrafficLink
+from asusrouter.modules.traffic import (
+    ARTrafficInterfaceSource,
+    ARTrafficLink,
+    ARTrafficWiredTotal,
+)
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.const import (
     CONF_HOST,
@@ -62,6 +67,10 @@ class ARBridge:
         )
 
         self._api = self._get_api(configs, session)
+        # Set while the device installs a firmware and restarts
+        self.installing = False
+        # Set while the device runs a speed test
+        self.testing_speed = False
 
     # ---------------------------
     # Properties -->
@@ -168,25 +177,31 @@ class ARBridge:
     async def async_connect(self) -> None:
         """Connect to the device and read its identity."""
 
-        await self._api.async_connect()
+        if not await self._api.async_connect():
+            raise AsusRouterTimeoutError("The device did not answer in time")
 
     async def async_close(self) -> None:
         """Log out from the device and release the connection."""
 
         await self._api.async_close()
 
-    async def async_fetch(self, source: ARDataSource) -> Any:
+    async def async_fetch(self, source: ARDataSource, **kwargs: Any) -> Any:
         """Fetch the content of a source, None when nothing was read."""
 
-        data = await self._api.async_fetch_data(source)
+        data = await self._api.async_fetch_data(source, **kwargs)
         # The library returns nothing when no fresh data is available
         return (data or {}).get(source)
 
-    async def async_get_interfaces(self) -> frozenset[ARTrafficLink]:
+    async def async_get_interfaces(
+        self, wired_total: ARTrafficWiredTotal
+    ) -> frozenset[ARTrafficLink]:
         """Get the traffic links of the device's own interfaces."""
 
         try:
-            content = await self.async_fetch(ARTrafficInterfaceSource())
+            # The first read, the library keeps the wired total for the others
+            content = await self.async_fetch(
+                ARTrafficInterfaceSource(wired_total)
+            )
         except AsusRouterError as ex:
             # Its traffic entities appear on the next setup
             _LOGGER.warning("Cannot read the interfaces: %s", ex)

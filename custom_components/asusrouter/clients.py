@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-from asusrouter.modules.clients import ARClient, ARClientsSourceUniversal
+from asusrouter.modules.clients import (
+    ARClient,
+    ARClientsSourceUniversal,
+    summarize_client_group,
+)
 from asusrouter.tools.identifiers import MacAddress
+from homeassistant.components.device_tracker import (
+    DOMAIN as DEVICE_TRACKER_DOMAIN,
+)
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -14,11 +23,20 @@ from homeassistant.helpers.device_registry import (
     DeviceInfo,
 )
 
-from .const import DOMAIN
-from .helpers import get_monitored, is_monitored_subentry, to_mac
+from .const import CONF_OFFLINE_CLIENTS, DOMAIN
+from .helpers import (
+    get_device_macs,
+    get_monitored,
+    get_monitored_subentry,
+    is_client_device,
+    is_monitored_subentry,
+    to_identifier,
+    to_mac,
+)
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
+    from .coordinator import ARCoordinator
 
 
 def get_client_device_info(
@@ -34,21 +52,78 @@ def get_client_device_info(
     )
 
 
-def _get_reported(config_entry: ARConfigEntry) -> set[str] | None:
-    """Get the MACs of the reported clients, None when not read."""
+def get_client_link(
+    hass: HomeAssistant, config_entry: ARConfigEntry, mac: str
+) -> str | None:
+    """Get the device a known client is linked to."""
+
+    device = dr.async_get(hass).async_get_device_by_connection(
+        (CONNECTION_NETWORK_MAC, mac), config_entry.entry_id
+    )
+    return None if device is None else device.via_device_id
+
+
+def adds_offline_clients(config_entry: ConfigEntry) -> bool:
+    """Check whether the offline clients are added too, not by default."""
+
+    return bool(config_entry.options.get(CONF_OFFLINE_CLIENTS, False))
+
+
+def is_client_added(
+    coordinator: ARCoordinator[Any], device_mac: MacAddress, mac: MacAddress
+) -> bool:
+    """Check whether a client gets its tracker, an offline one only kept."""
+
+    config_entry = coordinator.config_entry
+    if (
+        coordinator.data[mac].online
+        or adds_offline_clients(config_entry)
+        or get_monitored_subentry(config_entry, mac) is not None
+    ):
+        return True
+
+    # Added before, else a restart drops the tracker of an offline client
+    return (
+        er.async_get(coordinator.hass).async_get_entity_id(
+            DEVICE_TRACKER_DOMAIN,
+            DOMAIN,
+            f"{to_mac(device_mac)}_{to_mac(mac)}",
+        )
+        is not None
+    )
+
+
+def _get_reported(config_entry: ARConfigEntry) -> dict[str, ARClient]:
+    """Get the reported clients by MAC, empty when not read."""
 
     coordinator = config_entry.runtime_data.coordinators.get(
         ARClientsSourceUniversal
     )
-    # An empty list is no proof that every client is gone
     if (
         coordinator is None
         or not coordinator.last_update_success
         or not coordinator.data
     ):
+        return {}
+
+    return {
+        to_mac(mac): client
+        for mac, client in coordinator.data.items()
+        if client.reported
+    }
+
+
+def _get_wanted(config_entry: ARConfigEntry) -> set[str] | None:
+    """Get the MACs of the clients to be added, None when not read."""
+
+    # An empty list is no proof that every client is gone
+    if not (reported := _get_reported(config_entry)):
         return None
 
-    return {to_mac(mac) for mac in coordinator.data}
+    offline = adds_offline_clients(config_entry)
+    return {
+        mac for mac, client in reported.items() if offline or client.online
+    }
 
 
 def _get_client_mac(unique_id: str, prefix: str) -> str | None:
@@ -85,45 +160,117 @@ def get_client_entries(
     return clients
 
 
+def _get_name(
+    clients: dict[MacAddress, ARClient], macs: Iterable[MacAddress]
+) -> str | None:
+    """Get the first name the device reports for the MACs of a client."""
+
+    return next(
+        (
+            client.name
+            for mac in macs
+            if (client := clients.get(mac)) is not None and client.name
+        ),
+        None,
+    )
+
+
+@callback
+def async_sync_clients(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+    coordinator: ARCoordinator[Any],
+    router_id: str,
+) -> None:
+    """Follow the names of the clients and the AiMesh nodes they are on."""
+
+    # Listeners are called on failures too, with nothing new to follow
+    if not coordinator.last_update_success or not coordinator.data:
+        return
+
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(
+        registry, config_entry.entry_id
+    ):
+        if not is_client_device(device):
+            continue
+
+        macs = [
+            MacAddress.from_value(mac)
+            for mac in sorted(get_device_macs(device))
+        ]
+        # A monitored client is named by its subentry
+        if not is_monitored_subentry(config_entry, device.config_subentry_id):
+            name = _get_name(coordinator.data, macs)
+            if name is not None and name != device.name:
+                registry.async_update_device(device.id, name=name)
+
+        client = summarize_client_group(coordinator.data, macs).client
+        connection = None if client is None else client.connection
+        node = None if connection is None else connection.node
+        # An offline client keeps its last node
+        if node is None and device.via_device_id is not None:
+            continue
+
+        node_device = (
+            None
+            if node is None
+            else registry.async_get_device_by_identifier(
+                to_identifier(node), config_entry.entry_id
+            )
+        )
+        via_device_id = router_id if node_device is None else node_device.id
+        if via_device_id != device.via_device_id:
+            registry.async_update_device(
+                device.id, via_device_id=via_device_id
+            )
+
+
 @callback
 def async_clean_up_clients(
     hass: HomeAssistant, config_entry: ARConfigEntry
 ) -> None:
-    """Remove the clients no longer reported, but those still in use."""
+    """Remove the clients no longer wanted, but the monitored ones."""
 
-    if (reported := _get_reported(config_entry)) is None:
+    if (wanted := _get_wanted(config_entry)) is None:
         raise HomeAssistantError(
             translation_domain=DOMAIN, translation_key="clients_unread"
         )
 
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
-    monitored = get_monitored(config_entry)
-    for client_mac, entries in get_client_entries(hass, config_entry).items():
-        # A client with an enabled entity is kept until it returns, a
-        # monitored one for good
-        if (
-            client_mac in reported
-            or client_mac in monitored
-            or any(entry.disabled_by is None for entry in entries)
-        ):
-            continue
+    clients = get_client_entries(hass, config_entry)
+    # A client away from home keeps a tracker the user enabled
+    enabled = {
+        client_mac
+        for client_mac in _get_reported(config_entry).keys() & clients.keys()
+        if any(entry.disabled_by is None for entry in clients[client_mac])
+    }
+    kept = wanted | enabled | get_monitored(config_entry).keys()
+    for client_mac, entries in clients.items():
+        if client_mac not in kept:
+            for entry in entries:
+                entity_registry.async_remove(entry.entity_id)
 
-        for entry in entries:
-            entity_registry.async_remove(entry.entity_id)
-        # A device shared with another integration stays for it
-        if device := device_registry.async_get_device(
-            connections={(CONNECTION_NETWORK_MAC, client_mac)}
-        ):
-            device_registry.async_update_device(
-                device.id, remove_config_entry_id=config_entry.entry_id
+    # A device can be left without any entity
+    for device in dr.async_entries_for_config_entry(
+        device_registry, config_entry.entry_id
+    ):
+        if (
+            is_client_device(device)
+            and not is_monitored_subentry(
+                config_entry, device.config_subentry_id
             )
+            and (macs := get_device_macs(device))
+            and macs.isdisjoint(kept)
+        ):
+            device_registry.async_remove_device(device.id)
 
 
 def can_remove_client(
     config_entry: ARConfigEntry, device: dr.DeviceEntry
 ) -> bool:
-    """Check whether a client device is no longer reported."""
+    """Check whether a client device is no longer wanted."""
 
     # Its subentry owns the device of a monitored client
     if is_monitored_subentry(config_entry, device.config_subentry_id):
@@ -131,12 +278,12 @@ def can_remove_client(
             translation_domain=DOMAIN, translation_key="monitored_client"
         )
 
-    reported = _get_reported(config_entry)
-    if reported is None:
+    wanted = _get_wanted(config_entry)
+    if wanted is None:
         return False
 
     return all(
-        connection[1] not in reported
+        connection[1] not in wanted
         for connection in device.connections
         if connection[0] == CONNECTION_NETWORK_MAC
     )

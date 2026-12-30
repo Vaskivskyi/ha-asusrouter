@@ -69,11 +69,31 @@
           "description": "Un dispositivo, con todas las direcciones MAC con las que se conecta",
           "data": {
             "macs": "Clientes",
-            "name": "Nombre"
+            "ports": "Puertos físicos",
+            "name": "Nombre",
+            "another": "Añadir otro cliente"
           },
           "data_description": {
             "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
-            "name": "Déjalo vacío para usar el nombre que indica el dispositivo"
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
+            "name": "Déjalo vacío para usar el nombre que indica el dispositivo",
+            "another": "Guardar este y abrir un formulario vacío para el siguiente"
+          }
+        },
+        "another": {
+          "title": "Otro cliente supervisado",
+          "description": "Clientes añadidos: {count}. Un dispositivo, con todas las direcciones MAC con las que se conecta",
+          "data": {
+            "macs": "Clientes",
+            "ports": "Puertos físicos",
+            "name": "Nombre",
+            "another": "Añadir otro cliente"
+          },
+          "data_description": {
+            "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
+            "name": "Déjalo vacío para usar el nombre que indica el dispositivo",
+            "another": "Desmárcalo para el último cliente. Para terminar sin añadir ninguno, deja también vacíos los clientes"
           }
         },
         "reconfigure": {
@@ -81,10 +101,12 @@
           "description": "Un dispositivo, con todas las direcciones MAC con las que se conecta",
           "data": {
             "macs": "Clientes",
+            "ports": "Puertos físicos",
             "name": "Nombre"
           },
           "data_description": {
             "macs": "Elige clientes indicados por el dispositivo o escribe direcciones MAC",
+            "ports": "Puertos a los que está conectado este cliente por cable, para su velocidad de enlace. Detrás de un switch, es la velocidad de enlace del switch",
             "name": "Déjalo vacío para usar el nombre que indica el dispositivo"
           }
         }
@@ -95,6 +117,7 @@
         "no_macs": "Añade al menos una dirección MAC"
       },
       "abort": {
+        "clients_added": "Se han añadido los clientes supervisados",
         "reconfigure_successful": "El cliente supervisado se actualizó"
       }
     }
@@ -105,6 +128,9 @@
     },
     "port_forwarding": {
       "name": "Reenvío de puertos"
+    },
+    "speedtest": {
+      "name": "Prueba de velocidad"
     },
     "wireguard_server": {
       "name": "Servidor WireGuard"
@@ -213,6 +239,9 @@
       "openvpn_peer": {
         "name": "{name}"
       },
+      "speedtest_running": {
+        "name": "En curso"
+      },
       "wan": {
         "name": "WAN",
         "state_attributes": {
@@ -298,6 +327,12 @@
       },
       "restart_wireless": {
         "name": "Reiniciar red inalámbrica"
+      },
+      "speedtest_run": {
+        "name": "Iniciar"
+      },
+      "update_all": {
+        "name": "Actualizar router y nodos"
       },
       "wan_reconnect": {
         "name": "Reconectar WAN"
@@ -611,6 +646,7 @@
       "monitored_connection": {
         "name": "Conexión",
         "state": {
+          "mlo": "MLO",
           "wired": "Cableada",
           "wireless_2g1": "Inalámbrica 2.4 GHz",
           "wireless_2g2": "Inalámbrica 2.4 GHz-2",
@@ -626,6 +662,14 @@
           "allow": "Permitido",
           "block": "Bloqueado",
           "schedule": "Programado"
+        }
+      },
+      "monitored_link_rate": {
+        "name": "Velocidad de enlace",
+        "state_attributes": {
+          "port": {
+            "name": "Puerto"
+          }
         }
       },
       "monitored_network": {
@@ -660,8 +704,14 @@
           "error": "Error"
         },
         "state_attributes": {
+          "address": {
+            "name": "Dirección"
+          },
           "connected_since": {
             "name": "Conectado desde"
+          },
+          "remote_address": {
+            "name": "Dirección remota"
           },
           "state_reason": {
             "name": "Motivo del estado"
@@ -717,6 +767,30 @@
       },
       "ram": {
         "name": "RAM"
+      },
+      "speedtest_download": {
+        "name": "Descarga"
+      },
+      "speedtest_jitter": {
+        "name": "Jitter"
+      },
+      "speedtest_last": {
+        "name": "Última prueba"
+      },
+      "speedtest_latency": {
+        "name": "Latencia"
+      },
+      "speedtest_packet_loss": {
+        "name": "Pérdida de paquetes"
+      },
+      "speedtest_quota": {
+        "name": "Pruebas restantes"
+      },
+      "speedtest_quota_reset": {
+        "name": "Tiempo hasta el restablecimiento de la cuota"
+      },
+      "speedtest_upload": {
+        "name": "Subida"
       },
       "temperature_cpu": {
         "name": "Temperatura de la CPU"
@@ -876,6 +950,9 @@
           "error": "Error"
         },
         "state_attributes": {
+          "address": {
+            "name": "Dirección"
+          },
           "state_reason": {
             "name": "Motivo del estado"
           }
@@ -883,6 +960,15 @@
       },
       "wireguard_peer_address": {
         "name": "Dirección {name}"
+      },
+      "wireguard_peer_download": {
+        "name": "Descarga {name}"
+      },
+      "wireguard_peer_latest_handshake": {
+        "name": "Último handshake {name}"
+      },
+      "wireguard_peer_upload": {
+        "name": "Subida {name}"
       }
     },
     "switch": {
@@ -1095,8 +1181,59 @@
     "clients_unread": {
       "message": "No se pueden limpiar los clientes antes de leerlos"
     },
+    "firmware_installing": {
+      "message": "Ya se está instalando un firmware"
+    },
+    "firmware_node_timeout": {
+      "message": "El nodo no informó a tiempo del nuevo firmware"
+    },
+    "firmware_not_installed": {
+      "message": "El router se reinició con el firmware antiguo, la actualización no se instaló"
+    },
+    "firmware_timeout": {
+      "message": "El router no volvió a tiempo con el nuevo firmware"
+    },
     "monitored_client": {
       "message": "Elimina primero el cliente supervisado de este dispositivo"
+    },
+    "speedtest_failed": {
+      "message": "La prueba de velocidad no terminó"
+    },
+    "speedtest_quota_exceeded": {
+      "message": "No quedan pruebas de velocidad, espera a que se restablezca la cuota"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones adicionales",
+        "data": {
+          "offline_clients": "Añadir clientes sin conexión",
+          "tracker_attributes": "Atributos de los rastreadores de clientes"
+        },
+        "data_description": {
+          "offline_clients": "Añade también los clientes sin conexión. Si está desactivado, un cliente se añade cuando se conecta\n\nLos clientes ya añadidos se mantienen. Para eliminar los que están sin conexión, usa el botón «Limpiar clientes»",
+          "tracker_attributes": "No recomendado. Genera registros adicionales en la base de datos. Los atributos se añaden a todos los rastreadores de clientes\n\nAlternativa recomendada: usa clientes supervisados («+ Añadir cliente supervisado») para añadir sensores opcionales a los dispositivos que quieras supervisar"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tracker_attributes": {
+      "options": {
+        "connected": "Conectado desde",
+        "connection_type": "Tipo de conexión",
+        "guest": "Invitado",
+        "internet": "Internet",
+        "internet_mode": "Modo de Internet",
+        "ip_type": "Tipo de IP",
+        "name": "Nombre",
+        "node": "Nodo AiMesh",
+        "rssi": "Intensidad de la señal",
+        "rx_speed": "Velocidad de enlace RX",
+        "tx_speed": "Velocidad de enlace TX",
+        "vendor": "Fabricante"
+      }
     }
   }
 }

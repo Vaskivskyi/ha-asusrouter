@@ -6,8 +6,15 @@ from collections.abc import Iterator
 from typing import Any
 from unittest.mock import Mock, call, patch
 
-from asusrouter.modules.aimesh import ARAiMeshNode, ARAiMeshTopology
+from asusrouter.modules.aimesh import (
+    ARAiMeshBackhaul,
+    ARAiMeshMedium,
+    ARAiMeshNode,
+    ARAiMeshRadio,
+    ARAiMeshTopology,
+)
 from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 import pytest
@@ -50,6 +57,8 @@ def _get_entry(mesh: Any = ()) -> Mock:
 
     entry = Mock(entry_id=ENTRY_ID)
     entry.runtime_data.mesh = frozenset(mesh)
+    entry.runtime_data.nodes = list(mesh)
+    entry.runtime_data.topology = ARAiMeshTopology()
     bridge = entry.runtime_data.bridge
     bridge.get_nodes = Mock(
         side_effect=lambda found: list(found.nodes.values())
@@ -196,6 +205,87 @@ def test_sync_topology_mesh_changed(macs: list[MacAddress]) -> None:
 
     hass.config_entries.async_schedule_reload.assert_called_once_with(ENTRY_ID)
     register.assert_not_called()
+
+
+def _get_linked_node(
+    *bands: ARWiFiBand, address: bool = True, backhaul: bool = False
+) -> ARAiMeshNode:
+    """Create an AiMesh node with the given radios."""
+
+    return ARAiMeshNode(
+        mac=NODE_MAC,
+        radios={
+            band: ARAiMeshRadio(
+                band=band, mac_ap=NODE_MAC if address else None
+            )
+            for band in bands
+        },
+        backhaul=(
+            ARAiMeshBackhaul(medium=ARAiMeshMedium.WIRED) if backhaul else None
+        ),
+    )
+
+
+OFFLINE = _get_linked_node()
+ONLINE = _get_linked_node(ARWiFiBand.BAND_2G1, backhaul=True)
+
+
+@pytest.mark.parametrize(
+    ("known", "node", "nodes", "expected"),
+    [
+        (OFFLINE, _get_linked_node(ARWiFiBand.BAND_2G1), [NODE_MAC], True),
+        (OFFLINE, _get_linked_node(backhaul=True), [NODE_MAC], True),
+        (ONLINE, ONLINE, [NODE_MAC], False),
+        (ONLINE, OFFLINE, [NODE_MAC], False),
+        # Without an address there is no traffic to read
+        (
+            OFFLINE,
+            _get_linked_node(ARWiFiBand.BAND_2G1, address=False),
+            [NODE_MAC],
+            False,
+        ),
+        # Served by its own entry
+        (OFFLINE, ONLINE, [], False),
+        # The setup did not read it
+        (None, ONLINE, [NODE_MAC], False),
+    ],
+    ids=[
+        "radio",
+        "backhaul",
+        "same",
+        "offline",
+        "no_address",
+        "owned",
+        "unknown",
+    ],
+)
+def test_sync_topology_new_links(
+    known: ARAiMeshNode | None,
+    node: ARAiMeshNode,
+    nodes: list[MacAddress],
+    expected: bool,
+) -> None:
+    """Test that a node with new links is set up again."""
+
+    hass = Mock()
+    entry = _get_entry(mesh=[NODE_MAC])
+    entry.runtime_data.nodes = nodes
+    entry.runtime_data.topology = ARAiMeshTopology(
+        nodes={} if known is None else {NODE_MAC: known}
+    )
+    coordinator = Mock(
+        data=ARAiMeshTopology(nodes={NODE_MAC: node}), last_update_success=True
+    )
+
+    with (
+        patch.object(topology, "async_register_devices") as register,
+        patch.object(topology, "get_owned_devices"),
+    ):
+        async_sync_topology(hass, entry, coordinator)
+
+    reload = hass.config_entries.async_schedule_reload
+    assert reload.called is expected
+    assert register.called is not expected
 
 
 def test_sync_topology_updates_devices() -> None:

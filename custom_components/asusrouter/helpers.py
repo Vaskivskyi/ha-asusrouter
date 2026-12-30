@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from enum import Enum, StrEnum
+from itertools import groupby
 import re
 from typing import Any
 
 from asusrouter.modules.common.connection import ARConnectionType
-from asusrouter.modules.firmware import ARFirmware
+from asusrouter.modules.firmware import (
+    ARFirmware,
+    ARFirmwareNoteLine,
+    ARFirmwareNoteType,
+)
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import MacAddress, Serial
 from homeassistant.config_entries import ConfigEntry
@@ -45,6 +50,9 @@ def get_wireless_option(band: ARWiFiBand) -> str:
 
     return f"{ARConnectionType.WIRELESS.value}_{band.value}"
 
+
+# Several bands at once, the fastest one keeps changing
+MLO_OPTION = "mlo"
 
 # Wireless options carry the band, so a band switch changes the state
 WIRELESS_OPTIONS = [
@@ -121,11 +129,11 @@ def mask_macs(value: Any) -> Any:
         return {key: mask_macs(item) for key, item in value.items()}
     if isinstance(value, list | tuple):
         return [mask_macs(item) for item in value]
-    if (
-        isinstance(value, str)
-        and (mac := MacAddress.from_value_safe(value)) is not None
-    ):
-        return str(mac.mask())
+    if isinstance(value, str):
+        # A port is saved with the MAC of its node first
+        text, separator, rest = value.partition("_")
+        if (mac := MacAddress.from_value_safe(text)) is not None:
+            return f"{mac.mask()}{separator}{rest}"
 
     return value
 
@@ -166,6 +174,32 @@ def get_settings(config_entry: ConfigEntry) -> dict[str, Any]:
         key: config_entry.data.get(key)
         for key in (CONF_HOST, *ENTRY_KEPT_SETTINGS)
     }
+
+
+def _escape_markdown(text: str) -> str:
+    """Escape a plain text which Markdown has to show unchanged."""
+
+    # Underscores inside a word are no emphasis, mostly parts of a link
+    text = re.sub(r"[\\`*\[\]<>~|]|(?<!\w)_|_(?!\w)", r"\\\g<0>", text)
+    # Headings, lists and rulers
+    return re.sub(r"^(\d*)([#+=.)-])", r"\1\\\2", text)
+
+
+def to_markdown(lines: Iterable[ARFirmwareNoteLine]) -> str | None:
+    """Convert a release note to Markdown."""
+
+    blocks: list[str] = []
+    for line_type, group in groupby(lines, key=lambda line: line.type):
+        texts = [_escape_markdown(line.text) for line in group]
+        if line_type is ARFirmwareNoteType.HEADING:
+            blocks.extend(f"**{text}**" for text in texts)
+        elif line_type is ARFirmwareNoteType.ITEM:
+            blocks.append("\n".join(f"- {text}" for text in texts))
+        else:
+            # Markdown joins the lines without a hard break
+            blocks.append("  \n".join(texts))
+
+    return "\n\n".join(blocks) or None
 
 
 def to_option(value: Any, enum: type[Enum]) -> str | None:
