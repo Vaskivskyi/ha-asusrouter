@@ -48,6 +48,8 @@ filterwarnings = [
   "error",
   # ignore that specific HA DeprecationWarning coming from http component
   "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning:homeassistant\\.components\\.http",
+  # ignore the DSA deprecation raised by the acme dependency of HA
+  "ignore:DSA is deprecated and support will be removed:cryptography.utils.CryptographyDeprecationWarning",
 ]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
