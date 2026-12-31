@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Remove the monitored client of this device first"
     },
+    "radio_in_use": {
+      "message": "{entity} stays on, an AiMesh node is connected over this radio"
+    },
     "speedtest_failed": {
       "message": "The speed test did not finish"
     },

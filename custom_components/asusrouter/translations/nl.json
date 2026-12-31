@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Verwijder eerst de gevolgde client van dit apparaat"
     },
+    "radio_in_use": {
+      "message": "{entity} blijft aan, een AiMesh-node is via deze radio verbonden"
+    },
     "speedtest_failed": {
       "message": "De snelheidstest is niet voltooid"
     },

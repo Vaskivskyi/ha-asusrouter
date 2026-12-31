@@ -19,6 +19,7 @@ from asusrouter.modules.firmware.action import (
     ARFirmwareAction,
     ARFirmwareNoteAction,
 )
+from asusrouter.modules.service import ARServiceError
 from asusrouter.modules.source import ARDataSource
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.binary_sensor import (
@@ -479,6 +480,12 @@ class AREntity(CoordinatorEntity[ARCoordinator[Any]]):
                 translation_key="action_failed",
                 translation_placeholders=placeholders,
             ) from ex
+        if getattr(result, "error", None) is ARServiceError.RADIO_IN_USE:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="radio_in_use",
+                translation_placeholders=placeholders,
+            )
         if not result:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

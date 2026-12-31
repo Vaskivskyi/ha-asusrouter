@@ -12,6 +12,8 @@ from asusrouter.modules.aimesh import (
     ARAiMeshFeature,
     ARAiMeshMedium,
     ARAiMeshNode,
+    ARAiMeshRadio,
+    ARAiMeshRadioAction,
     ARAiMeshRole,
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
@@ -37,6 +39,7 @@ from custom_components.asusrouter.modules.aimesh import (
     BUTTONS,
     EVENTS,
     SENSORS,
+    SWITCHES,
     UPDATES,
     _get_aimesh_attributes,
     _get_backhaul,
@@ -100,7 +103,7 @@ def _get_backhaul_node(
 @pytest.mark.parametrize("serves_mesh", [True, False])
 @pytest.mark.parametrize(
     "description",
-    [*BINARY_SENSORS, *BUTTONS, *EVENTS, *SENSORS, *UPDATES],
+    [*BINARY_SENSORS, *BUTTONS, *EVENTS, *SENSORS, *SWITCHES, *UPDATES],
     ids=lambda description: description.key,
 )
 def test_supported(description: Any, serves_mesh: bool) -> None:
@@ -628,3 +631,64 @@ def test_mesh_button(
         )
         is False
     )
+
+
+RADIO_FEATURE = frozenset({ARAiMeshFeature.WIFI_RADIO_0})
+
+
+def _get_radio_node(state: bool | None = True, **changes: Any) -> ARAiMeshNode:
+    """Create a node which can switch its 2.4 GHz radio."""
+
+    band = ARWiFiBand.BAND_2G1
+    fields: dict[str, Any] = {
+        "role": ARAiMeshRole.NODE,
+        "online": True,
+        "features": RADIO_FEATURE,
+        "radios": {band: ARAiMeshRadio(band=band, unit=0, state=state)},
+    }
+    return ARAiMeshNode(mac=NODE_MAC, **fields | changes)
+
+
+@pytest.mark.parametrize("state", [True, False])
+def test_radio_switch(state: bool) -> None:
+    """Test that a switch controls the radio of its own node."""
+
+    switch = next(item for item in SWITCHES if item.key == "node_wifi_2g1")
+    node = _get_radio_node(state)
+
+    assert switch.value_fn(node) is state
+    assert switch.action_fn(state, node) == ARAiMeshRadioAction(
+        node=NODE_MAC, band=ARWiFiBand.BAND_2G1, state=state
+    )
+    assert switch.on_device is False
+    assert switch.node_source is not None
+    assert switch.node_source(NODE_MAC) is ARAiMeshSourceUniversal
+    # A node with its own entry switches its radios there
+    assert switch.covers_mesh is False
+    assert switch.unique_id_name == "Wireless 2.4 GHz"
+
+
+@pytest.mark.parametrize(
+    ("node", "exists", "available"),
+    [
+        (_get_radio_node(), True, True),
+        # An offline node reports no radios, the switch waits for them
+        (_get_radio_node(online=False, radios={}), True, False),
+        (_get_radio_node(online=False), True, False),
+        (_get_radio_node(None), True, False),
+        (_get_radio_node(features=frozenset()), False, False),
+        (_get_radio_node(role=ARAiMeshRole.ROUTER), False, False),
+    ],
+    ids=["online", "no_radios", "offline", "no_state", "old", "router"],
+)
+def test_radio_switch_available(
+    node: ARAiMeshNode, exists: bool, available: bool
+) -> None:
+    """Test that a node able to switch its radio has the switch."""
+
+    switch = next(item for item in SWITCHES if item.key == "node_wifi_2g1")
+
+    assert switch.exists_fn is not None
+    assert switch.available_fn is not None
+    assert switch.exists_fn(node) is exists
+    assert switch.available_fn(node) is available

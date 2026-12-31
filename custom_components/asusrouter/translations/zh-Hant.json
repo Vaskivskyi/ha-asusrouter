@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "請先移除此裝置的受監控用戶端"
     },
+    "radio_in_use": {
+      "message": "{entity} 保持開啟，有 AiMesh 節點透過此無線電連線"
+    },
     "speedtest_failed": {
       "message": "網速測試未完成"
     },

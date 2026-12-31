@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Remova primeiro o cliente monitorado deste dispositivo"
     },
+    "radio_in_use": {
+      "message": "{entity} continua ligado, um nó AiMesh está conectado por este rádio"
+    },
     "speedtest_failed": {
       "message": "O teste de velocidade não terminou"
     },

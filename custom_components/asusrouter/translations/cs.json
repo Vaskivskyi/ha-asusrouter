@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Nejprve odeberte sledovaného klienta tohoto zařízení"
     },
+    "radio_in_use": {
+      "message": "{entity} zůstává zapnuto, přes toto rádio je připojen uzel AiMesh"
+    },
     "speedtest_failed": {
       "message": "Test rychlosti nebyl dokončen"
     },

@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Supprimez d'abord le client surveillé de cet appareil"
     },
+    "radio_in_use": {
+      "message": "{entity} reste activé, un nœud AiMesh est connecté par cette radio"
+    },
     "speedtest_failed": {
       "message": "Le test de débit ne s'est pas terminé"
     },

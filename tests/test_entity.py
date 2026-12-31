@@ -12,6 +12,7 @@ from asusrouter.modules.firmware import (
     ARFirmwareWeb,
 )
 from asusrouter.modules.firmware.action import ARFirmwareAction
+from asusrouter.modules.service import ARServiceError, ARServiceResult
 from asusrouter.modules.system_status import (
     ARSystemStatusSource,
     ARSystemStatusSourceUniversal,
@@ -451,7 +452,20 @@ async def test_run_action(refresh: bool) -> None:
     [
         (AsyncMock(side_effect=AsusRouterError()), "action_failed"),
         (AsyncMock(return_value=False), "action_not_applied"),
+        (
+            AsyncMock(return_value=ARServiceResult(success=False)),
+            "action_not_applied",
+        ),
+        (
+            AsyncMock(
+                return_value=ARServiceResult(
+                    success=False, error=ARServiceError.RADIO_IN_USE
+                )
+            ),
+            "radio_in_use",
+        ),
     ],
+    ids=["error", "false", "refused", "radio_in_use"],
 )
 async def test_run_action_failed(
     run_action: AsyncMock, translation_key: str

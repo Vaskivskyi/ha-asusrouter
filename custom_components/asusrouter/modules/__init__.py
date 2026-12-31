@@ -76,6 +76,7 @@ SENSORS: tuple[ARSensorDescription, ...] = (
     *wan.SENSORS,
 )
 SWITCHES: tuple[ARSwitchDescription, ...] = (
+    *aimesh.SWITCHES,
     *aura.SWITCHES,
     *firewall.SWITCHES,
     *network.SWITCHES,
