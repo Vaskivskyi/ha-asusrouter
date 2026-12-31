@@ -12,9 +12,11 @@ from asusrouter.modules.clients import (
     ARClientsCountSourceUniversal,
     ARClientsRescanAction,
     ARClientsSourceUniversal,
+    active_link,
     summarize_clients,
 )
 from asusrouter.modules.common.connection import ARConnectionType
+from asusrouter.modules.wifi import ARWiFiBand
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 
@@ -30,6 +32,7 @@ from ..entity import (
     ARTrackerDescription,
 )
 from ..helpers import (
+    MLO_OPTION,
     get_client_subentry,
     get_connected,
     get_disconnected,
@@ -39,6 +42,7 @@ from ..helpers import (
     to_mac,
     to_option,
     to_str,
+    to_value,
 )
 from ..tracker_attributes import get_tracker_attributes
 
@@ -48,6 +52,15 @@ def _get_ip(client: ARClient) -> str | None:
 
     connection = client.connection
     return None if connection is None else to_str(connection.ip)
+
+
+def _get_band(connection: ARClientConnection) -> str | None:
+    """Get the band of a connection, None when wired or not reported."""
+
+    if connection.mlo:
+        return MLO_OPTION
+    link = active_link(connection)
+    return None if link is None else to_value(link.band, ARWiFiBand)
 
 
 def _get_event_attributes(client: ARClient) -> dict[str, Any]:
@@ -62,6 +75,8 @@ def _get_event_attributes(client: ARClient) -> dict[str, Any]:
         "ip_address": to_str(connection.ip),
         "name": client.name,
         "connection_type": to_option(connection.type, ARConnectionType),
+        "band": _get_band(connection),
+        "ssid": to_str(connection.ssid),
         "node": None if connection.node is None else to_mac(connection.node),
         "guest": connection.guest,
         "connected_since": connection.connected_since,
