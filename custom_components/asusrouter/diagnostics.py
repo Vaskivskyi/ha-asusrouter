@@ -10,6 +10,7 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
 from . import ARConfigEntry
+from .const import CONF_VPN_PROFILES
 from .helpers import mask_macs
 
 # Entry data identifying the user or the device
@@ -17,6 +18,8 @@ TO_REDACT_ENTRY = {
     CONF_HOST,
     CONF_PASSWORD,
     CONF_USERNAME,
+    # Holds the usernames of OpenVPN
+    CONF_VPN_PROFILES,
     "title",
     "unique_id",
 }

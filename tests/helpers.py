@@ -42,7 +42,7 @@ def access_error(
 
 
 async def assert_setup_entry(
-    platform: ModuleType, descriptions: Any, entity_type: type
+    platform: ModuleType, descriptions: Any, entity_type: Any
 ) -> None:
     """Assert that a platform adds the entities of its descriptions."""
 

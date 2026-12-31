@@ -70,12 +70,14 @@
           "data": {
             "macs": "用戶端",
             "ports": "實體連接埠",
+            "vpn_profiles": "VPN 設定檔",
             "name": "名稱",
             "another": "再新增一個用戶端"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
             "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
+            "vpn_profiles": "此用戶端連線時使用的路由器 VPN 伺服器設定檔，用於在外出時追蹤。追蹤器仍顯示為外出",
             "name": "留空則使用裝置回報的名稱",
             "another": "儲存這一個，並開啟空白表單新增下一個"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "用戶端",
             "ports": "實體連接埠",
+            "vpn_profiles": "VPN 設定檔",
             "name": "名稱",
             "another": "再新增一個用戶端"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
             "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
+            "vpn_profiles": "此用戶端連線時使用的路由器 VPN 伺服器設定檔，用於在外出時追蹤。追蹤器仍顯示為外出",
             "name": "留空則使用裝置回報的名稱",
             "another": "最後一個用戶端請取消勾選。若要不新增就結束，也請將用戶端留空"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "用戶端",
             "ports": "實體連接埠",
+            "vpn_profiles": "VPN 設定檔",
             "name": "名稱"
           },
           "data_description": {
             "macs": "選取已回報的用戶端，或輸入 MAC 位址",
             "ports": "此用戶端所插入的連接埠，用於取得有線連線時的連結速率。若經由交換器連線，則為交換器的連結速率",
+            "vpn_profiles": "此用戶端連線時使用的路由器 VPN 伺服器設定檔，用於在外出時追蹤。追蹤器仍顯示為外出",
             "name": "留空則使用裝置回報的名稱"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "MAC 位址無效",
         "mac_monitored": "某個 MAC 位址已屬於另一個受監控的用戶端",
-        "no_macs": "請至少新增一個 MAC 位址"
+        "no_macs": "請至少新增一個 MAC 位址",
+        "vpn_monitored": "VPN 設定檔已屬於另一個受監控的用戶端"
       },
       "abort": {
         "clients_added": "受監控的用戶端已新增",
@@ -647,7 +654,9 @@
         "name": "連線",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "有線",
+          "wireguard": "WireGuard",
           "wireless_2g1": "無線 2.4 GHz",
           "wireless_2g2": "無線 2.4 GHz-2",
           "wireless_5g1": "無線 5 GHz",
@@ -663,6 +672,9 @@
           "block": "已封鎖",
           "schedule": "排程"
         }
+      },
+      "monitored_last_seen": {
+        "name": "上次出現"
       },
       "monitored_link_rate": {
         "name": "連結速率",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "節點"
+      },
+      "monitored_public_ip": {
+        "name": "公用 IP"
       },
       "monitored_rx_rate": {
         "name": "連結下載速率"

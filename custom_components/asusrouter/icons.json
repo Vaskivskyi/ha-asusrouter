@@ -221,7 +221,9 @@
       "monitored_connection": {
         "default": "mdi:wifi",
         "state": {
-          "wired": "mdi:ethernet"
+          "openvpn": "mdi:vpn",
+          "wired": "mdi:ethernet",
+          "wireguard": "mdi:vpn"
         }
       },
       "monitored_internet_access": {
@@ -231,6 +233,9 @@
           "schedule": "mdi:web-clock"
         }
       },
+      "monitored_last_seen": {
+        "default": "mdi:clock-end"
+      },
       "monitored_link_rate": {
         "default": "mdi:speedometer"
       },
@@ -239,6 +244,9 @@
       },
       "monitored_node": {
         "default": "mdi:router-wireless"
+      },
+      "monitored_public_ip": {
+        "default": "mdi:ip-network-outline"
       },
       "monitored_rx_rate": {
         "default": "mdi:download-network"

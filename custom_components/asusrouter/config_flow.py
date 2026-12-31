@@ -51,6 +51,7 @@ from .const import (
     CLIENT_RESULT_INVALID_MAC,
     CLIENT_RESULT_MAC_MONITORED,
     CLIENT_RESULT_NO_MACS,
+    CLIENT_RESULT_VPN_MONITORED,
     CLIENT_STEP_ANOTHER,
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
@@ -62,6 +63,7 @@ from .const import (
     CONF_OFFLINE_CLIENTS,
     CONF_PORTS,
     CONF_TRACKER_ATTRIBUTES,
+    CONF_VPN_PROFILES,
     DOMAIN,
     ENTRY_VERSION,
     OPTIONS_STEP_INIT,
@@ -78,9 +80,15 @@ from .const import (
     SUBENTRY_CLIENT,
 )
 from .errors import get_error_result
-from .helpers import get_entry_unique_id, get_monitored, to_mac
+from .helpers import (
+    get_entry_unique_id,
+    get_monitored,
+    get_monitored_profiles,
+    to_mac,
+)
 from .monitored import get_port_options, get_reported_clients
 from .tracker_attributes import TRACKER_ATTRIBUTES, get_enabled_attributes
+from .vpn import async_refresh_profiles, get_profile_options
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -239,6 +247,7 @@ def _create_form_reconfigure(
 def _create_form_client(
     options: list[SelectOptionDict],
     port_options: dict[str, str],
+    profile_options: dict[str, str],
     values: Mapping[str, Any],
     another: bool | None,
 ) -> probatio.Schema:
@@ -253,17 +262,22 @@ def _create_form_client(
             )
         ),
     }
-    # Not every device reports its ports
-    if port_options:
+    # Not every device reports its ports or has a VPN server
+    for key, picks in (
+        (CONF_PORTS, port_options),
+        (CONF_VPN_PROFILES, profile_options),
+    ):
+        if not picks:
+            continue
         schema[
             probatio.Optional(
-                CONF_PORTS, description={"suggested_value": values[CONF_PORTS]}
+                key, description={"suggested_value": values[key]}
             )
         ] = SelectSelector(
             SelectSelectorConfig(
                 options=[
                     SelectOptionDict(value=value, label=label)
-                    for value, label in port_options.items()
+                    for value, label in picks.items()
                 ],
                 multiple=True,
             )
@@ -532,6 +546,8 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         """Add a monitored client."""
 
+        if user_input is None:
+            await async_refresh_profiles(self._get_entry())
         return self._async_step_client(CLIENT_STEP_USER, user_input, None)
 
     async def async_step_another(
@@ -552,8 +568,10 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Change the MACs or the name of a monitored client."""
+        """Change the settings of a monitored client."""
 
+        if user_input is None:
+            await async_refresh_profiles(self._get_entry())
         return self._async_step_client(
             CLIENT_STEP_RECONFIGURE,
             user_input,
@@ -583,6 +601,10 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
             )
             if error is not None:
                 errors[CONF_MACS] = error
+            elif _has_taken_profile(
+                entry, subentry, user_input.get(CONF_VPN_PROFILES, [])
+            ):
+                errors[CONF_VPN_PROFILES] = CLIENT_RESULT_VPN_MONITORED
             else:
                 client = clients.get(macs[0])
                 title = (
@@ -593,6 +615,7 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
                 data = {
                     CONF_MACS: macs,
                     CONF_PORTS: user_input.get(CONF_PORTS, []),
+                    CONF_VPN_PROFILES: user_input.get(CONF_VPN_PROFILES, []),
                 }
                 if subentry is not None:
                     return self.async_update_and_abort(
@@ -627,15 +650,16 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
             key=lambda option: option["label"].lower(),
         )
         macs = [] if subentry is None else list(subentry.data[CONF_MACS])
-        saved = (
-            [] if subentry is None else list(subentry.data.get(CONF_PORTS, []))
-        )
-        ports = saved
+        saved = {
+            key: [] if subentry is None else list(subentry.data.get(key, []))
+            for key in (CONF_PORTS, CONF_VPN_PROFILES)
+        }
+        picked = saved
         name = "" if subentry is None else subentry.title
         another = None if subentry is not None else self._added > 0
         if user_input is not None:
             macs = list(user_input.get(CONF_MACS, macs))
-            ports = user_input.get(CONF_PORTS, [])
+            picked = {key: user_input.get(key, []) for key in saved}
             name = user_input.get(CONF_NAME, name)
             if another is not None:
                 another = user_input.get(CONF_ANOTHER, another)
@@ -644,13 +668,24 @@ class ARClientSubentryFlow(ConfigSubentryFlow):
             step_id=step_id,
             data_schema=_create_form_client(
                 options,
-                get_port_options(entry, saved),
-                {CONF_MACS: macs, CONF_PORTS: ports, CONF_NAME: name},
+                get_port_options(entry, saved[CONF_PORTS]),
+                get_profile_options(entry, saved[CONF_VPN_PROFILES], own),
+                {CONF_MACS: macs, **picked, CONF_NAME: name},
                 another,
             ),
             errors=errors,
             description_placeholders={"count": str(self._added)},
         )
+
+
+def _has_taken_profile(
+    entry: ConfigEntry, subentry: ConfigSubentry | None, values: list[str]
+) -> bool:
+    """Check whether a VPN profile belongs to another monitored client."""
+
+    own = None if subentry is None else subentry.subentry_id
+    monitored = get_monitored_profiles(entry)
+    return any(monitored.get(value, own) != own for value in values)
 
 
 def _check_macs(

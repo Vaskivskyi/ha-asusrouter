@@ -70,12 +70,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Ports physiques",
+            "vpn_profiles": "Profils VPN",
             "name": "Nom",
             "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
             "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
+            "vpn_profiles": "Profils du serveur VPN du routeur avec lesquels ce client se connecte, pour le suivre quand il est absent. Le traqueur reste absent",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
             "another": "Enregistrer celui-ci et ouvrir un formulaire vide pour le suivant"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Ports physiques",
+            "vpn_profiles": "Profils VPN",
             "name": "Nom",
             "another": "Ajouter un autre client"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
             "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
+            "vpn_profiles": "Profils du serveur VPN du routeur avec lesquels ce client se connecte, pour le suivre quand il est absent. Le traqueur reste absent",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil",
             "another": "Décochez pour le dernier client. Pour terminer sans en ajouter, laissez aussi les clients vides"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Clients",
             "ports": "Ports physiques",
+            "vpn_profiles": "Profils VPN",
             "name": "Nom"
           },
           "data_description": {
             "macs": "Choisissez des clients signalés ou saisissez des adresses MAC",
             "ports": "Ports auxquels ce client est branché, pour son débit de liaison filaire. Derrière un switch, c'est le débit de liaison du switch",
+            "vpn_profiles": "Profils du serveur VPN du routeur avec lesquels ce client se connecte, pour le suivre quand il est absent. Le traqueur reste absent",
             "name": "Laissez vide pour utiliser le nom indiqué par l'appareil"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Adresse MAC non valide",
         "mac_monitored": "Une adresse MAC appartient déjà à un autre client surveillé",
-        "no_macs": "Ajoutez au moins une adresse MAC"
+        "no_macs": "Ajoutez au moins une adresse MAC",
+        "vpn_monitored": "Un profil VPN appartient déjà à un autre client surveillé"
       },
       "abort": {
         "clients_added": "Les clients surveillés ont été ajoutés",
@@ -647,7 +654,9 @@
         "name": "Connexion",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Filaire",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Sans fil 2.4 GHz",
           "wireless_2g2": "Sans fil 2.4 GHz-2",
           "wireless_5g1": "Sans fil 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Bloqué",
           "schedule": "Planifié"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Vu pour la dernière fois"
       },
       "monitored_link_rate": {
         "name": "Débit de liaison",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Nœud"
+      },
+      "monitored_public_ip": {
+        "name": "IP publique"
       },
       "monitored_rx_rate": {
         "name": "Débit de liaison descendant"

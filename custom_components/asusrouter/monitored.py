@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
@@ -38,6 +39,7 @@ from .clients import get_client_device_info, get_client_entries
 from .const import (
     CONF_MACS,
     CONF_PORTS,
+    CONF_VPN_PROFILES,
     DATA_ADOPTED,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
@@ -52,6 +54,7 @@ from .helpers import (
     to_identifier,
     to_mac,
 )
+from .vpn import ARVpnConnection
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
@@ -70,6 +73,10 @@ class ARMonitoredClient:
     # Name of the AiMesh node the active MAC is connected to
     node: str | None = None
     link_rate: ARClientLinkRate = ARClientLinkRate()
+    # Only while away, the local connection comes first
+    vpn: ARVpnConnection | None = None
+    # The latest sign of the client on the VPN
+    vpn_seen: datetime | None = None
 
 
 # Port labels as printed on the device
@@ -184,6 +191,11 @@ def get_monitored_client(
     item.link_rate = read_link_rate(
         item.group, _get_linked_ports(subentry), _get_ports(config_entry)
     )
+    profiles = subentry.data.get(CONF_VPN_PROFILES, [])
+    if profiles and not item.group.online:
+        follower = config_entry.runtime_data.vpn
+        item.vpn = follower.get_connection(profiles)
+        item.vpn_seen = follower.get_seen(profiles)
     client = item.group.client
     connection = None if client is None else client.connection
     if connection is None or connection.node is None:

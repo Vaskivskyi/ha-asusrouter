@@ -70,12 +70,14 @@
           "data": {
             "macs": "Kliensek",
             "ports": "Fizikai portok",
+            "vpn_profiles": "VPN-profilok",
             "name": "Név",
             "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
             "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
+            "vpn_profiles": "A router VPN-szerverének profiljai, amelyekkel ez a kliens csatlakozik, hogy távollétében is követhető legyen. A követő távol marad",
             "name": "Hagyja üresen az eszköz által jelentett név használatához",
             "another": "Ennek mentése és üres űrlap megnyitása a következőhöz"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Kliensek",
             "ports": "Fizikai portok",
+            "vpn_profiles": "VPN-profilok",
             "name": "Név",
             "another": "További kliens hozzáadása"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
             "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
+            "vpn_profiles": "A router VPN-szerverének profiljai, amelyekkel ez a kliens csatlakozik, hogy távollétében is követhető legyen. A követő távol marad",
             "name": "Hagyja üresen az eszköz által jelentett név használatához",
             "another": "Az utolsó kliensnél törölje a jelölést. Ha hozzáadás nélkül fejezné be, a klienseket is hagyja üresen"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Kliensek",
             "ports": "Fizikai portok",
+            "vpn_profiles": "VPN-profilok",
             "name": "Név"
           },
           "data_description": {
             "macs": "Válasszon az eszköz által jelentett kliensek közül, vagy írjon be MAC-címeket",
             "ports": "Portok, amelyekhez a kliens kábellel csatlakozik, a kapcsolati sebességéhez. Switch mögött ez a switch kapcsolati sebessége",
+            "vpn_profiles": "A router VPN-szerverének profiljai, amelyekkel ez a kliens csatlakozik, hogy távollétében is követhető legyen. A követő távol marad",
             "name": "Hagyja üresen az eszköz által jelentett név használatához"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Érvénytelen MAC-cím",
         "mac_monitored": "Egy MAC-cím már egy másik figyelt klienshez tartozik",
-        "no_macs": "Adjon meg legalább egy MAC-címet"
+        "no_macs": "Adjon meg legalább egy MAC-címet",
+        "vpn_monitored": "Egy VPN-profil már egy másik figyelt klienshez tartozik"
       },
       "abort": {
         "clients_added": "A figyelt kliensek hozzáadva",
@@ -647,7 +654,9 @@
         "name": "Kapcsolat",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Vezetékes",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Vezeték nélküli 2.4 GHz",
           "wireless_2g2": "Vezeték nélküli 2.4 GHz-2",
           "wireless_5g1": "Vezeték nélküli 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Tiltva",
           "schedule": "Ütemezés"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Utoljára látva"
       },
       "monitored_link_rate": {
         "name": "Kapcsolati sebesség",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Csomópont"
+      },
+      "monitored_public_ip": {
+        "name": "Nyilvános IP"
       },
       "monitored_rx_rate": {
         "name": "Kapcsolati sebesség (letöltés)"

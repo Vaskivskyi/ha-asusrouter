@@ -21,6 +21,7 @@ import pytest
 from custom_components.asusrouter import helpers
 from custom_components.asusrouter.const import (
     CONF_MACS,
+    CONF_VPN_PROFILES,
     DOMAIN,
     SUBENTRY_CLIENT,
     SUBENTRY_OTHER_CLIENTS,
@@ -33,6 +34,7 @@ from custom_components.asusrouter.helpers import (
     get_filled,
     get_item,
     get_monitored,
+    get_monitored_profiles,
     get_monitored_subentry,
     get_new,
     get_other_subentry,
@@ -365,7 +367,14 @@ def _get_monitored_entry() -> Mock:
         subentries={
             "phone": Mock(
                 subentry_type=SUBENTRY_CLIENT,
-                data={CONF_MACS: ["aa:bb:cc:dd:ee:10", "aa:bb:cc:dd:ee:11"]},
+                data={
+                    CONF_MACS: ["aa:bb:cc:dd:ee:10", "aa:bb:cc:dd:ee:11"],
+                    CONF_VPN_PROFILES: ["wireguard_1"],
+                },
+            ),
+            # Saved before the profiles were added
+            "laptop": Mock(
+                subentry_type=SUBENTRY_CLIENT, data={CONF_MACS: []}
             ),
             "other": Mock(subentry_type="other", data={}),
             "others": Mock(subentry_type=SUBENTRY_OTHER_CLIENTS, data={}),
@@ -392,6 +401,14 @@ def test_get_monitored() -> None:
     assert get_monitored(_get_monitored_entry()) == {
         "aa:bb:cc:dd:ee:10": "phone",
         "aa:bb:cc:dd:ee:11": "phone",
+    }
+
+
+def test_get_monitored_profiles() -> None:
+    """Test that every VPN profile of a client maps to its subentry."""
+
+    assert get_monitored_profiles(_get_monitored_entry()) == {
+        "wireguard_1": "phone"
     }
 
 

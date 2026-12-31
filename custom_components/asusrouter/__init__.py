@@ -45,6 +45,7 @@ from .topology import (
     async_sync_topology,
     can_remove_device,
 )
+from .vpn import ARVpnFollower, async_refresh_profiles
 from .wired_total import (
     ARWiredTotalStore,
     async_load_wired_total,
@@ -90,6 +91,8 @@ class ARRuntimeData:
     unreachable: set[ARDataSource] = field(default_factory=set)
     # Connection settings in use, a change needs a reload
     settings: dict[str, Any] = field(default_factory=dict)
+    # VPN profiles of the monitored clients
+    vpn: ARVpnFollower = field(default_factory=ARVpnFollower, compare=False)
 
     def get_node_macs(
         self, description: AREntityDescription
@@ -215,6 +218,8 @@ async def async_setup_entry(
         adopt()
         config_entry.async_on_unload(rules.async_add_listener(adopt))
     async_sync_monitored(hass, config_entry)
+    runtime_data.vpn.async_follow(hass, config_entry)
+    config_entry.async_on_unload(runtime_data.vpn.async_stop)
     config_entry.async_on_unload(
         config_entry.add_update_listener(_async_update_listener)
     )
@@ -296,6 +301,9 @@ async def _async_update_listener(
     )
     if clients is not None:
         clients.async_update_listeners()
+    # The profiles were not polled before the first one was picked
+    if config_entry.runtime_data.vpn.async_follow(hass, config_entry):
+        await async_refresh_profiles(config_entry)
 
 
 async def async_unload_entry(
