@@ -352,6 +352,18 @@
       "client_connected": {
         "name": "Client connecté",
         "state_attributes": {
+          "band": {
+            "name": "Bande",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Connecté depuis"
           },
@@ -377,12 +389,27 @@
           },
           "node": {
             "name": "Nœud"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },
       "client_disconnected": {
         "name": "Client déconnecté",
         "state_attributes": {
+          "band": {
+            "name": "Bande",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Connecté depuis"
           },
@@ -408,12 +435,27 @@
           },
           "node": {
             "name": "Nœud"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },
       "new_client": {
         "name": "Nouveau client",
         "state_attributes": {
+          "band": {
+            "name": "Bande",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Connecté depuis"
           },
@@ -439,6 +481,9 @@
           },
           "node": {
             "name": "Nœud"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },

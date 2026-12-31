@@ -3,23 +3,28 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import json
+from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
 
 from asusrouter.modules.clients import (
     ARClient,
     ARClientConnection,
+    ARClientLink,
     ARClientsCount,
     ARClientsCountSourceUniversal,
     ARClientsRescanAction,
     ARClientsSourceUniversal,
 )
 from asusrouter.modules.common.connection import ARConnectionType
-from asusrouter.tools.identifiers import IpAddress, MacAddress
+from asusrouter.modules.wifi import ARWiFiBand
+from asusrouter.tools.identifiers import IpAddress, MacAddress, Ssid
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
 import pytest
 
+from custom_components.asusrouter import clients
 from custom_components.asusrouter.clients import (
     async_clean_up_clients,
     get_client_device_info,
@@ -308,8 +313,10 @@ def test_event_attributes(description: Any) -> None:
             type=ARConnectionType.WIRELESS,
             ip=IpAddress.from_value("192.0.2.10"),
             node=NODE_MAC,
+            ssid=Ssid.from_value("Home"),
             guest=True,
             connected_since=since,
+            links=[ARClientLink(band=ARWiFiBand.BAND_5G1)],
         ),
     )
 
@@ -318,6 +325,8 @@ def test_event_attributes(description: Any) -> None:
         "ip_address": "192.0.2.10",
         "name": "Phone",
         "connection_type": "wireless",
+        "band": "5g1",
+        "ssid": "Home",
         "node": "aa:bb:cc:dd:ee:02",
         "guest": True,
         "connected_since": since,
@@ -332,7 +341,47 @@ def test_event_attributes_offline() -> None:
         "ip_address": None,
         "name": None,
         "connection_type": None,
+        "band": None,
+        "ssid": None,
         "node": None,
         "guest": False,
         "connected_since": None,
     }
+
+
+@pytest.mark.parametrize(
+    ("connection", "expected"),
+    [
+        (ARClientConnection(type=ARConnectionType.WIRED), None),
+        (ARClientConnection(links=[ARClientLink()]), None),
+        (
+            ARClientConnection(links=[ARClientLink(band=ARWiFiBand.UNKNOWN)]),
+            None,
+        ),
+        (
+            ARClientConnection(
+                mlo=True, links=[ARClientLink(band=ARWiFiBand.BAND_6G1)]
+            ),
+            "mlo",
+        ),
+    ],
+    ids=["wired", "no_band", "unknown", "mlo"],
+)
+def test_event_band(connection: ARClientConnection, expected: Any) -> None:
+    """Test that only a wireless client with a known band reports one."""
+
+    client = ARClient(mac=CLIENT_MAC, online=True, connection=connection)
+
+    assert NEW.event_attributes_fn(client)["band"] == expected
+
+
+def test_event_band_strings() -> None:
+    """Test that every band an event can report has a name."""
+
+    path = Path(clients.__file__).parent / "strings.json"
+    events = json.loads(path.read_text(encoding="utf-8"))["entity"]["event"]
+    bands = {band.value for band in ARWiFiBand if band.name != "UNKNOWN"}
+
+    for description in EVENTS:
+        attributes = events[description.translation_key]["state_attributes"]
+        assert set(attributes["band"]["state"]) == {*bands, "mlo"}

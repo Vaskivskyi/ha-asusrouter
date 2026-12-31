@@ -352,6 +352,18 @@
       "client_connected": {
         "name": "Klient připojen",
         "state_attributes": {
+          "band": {
+            "name": "Pásmo",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Připojeno od"
           },
@@ -377,12 +389,27 @@
           },
           "node": {
             "name": "Uzel"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },
       "client_disconnected": {
         "name": "Klient odpojen",
         "state_attributes": {
+          "band": {
+            "name": "Pásmo",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Připojeno od"
           },
@@ -408,12 +435,27 @@
           },
           "node": {
             "name": "Uzel"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },
       "new_client": {
         "name": "Nový klient",
         "state_attributes": {
+          "band": {
+            "name": "Pásmo",
+            "state": {
+              "2g1": "2.4 GHz",
+              "2g2": "2.4 GHz-2",
+              "5g1": "5 GHz",
+              "5g2": "5 GHz-2",
+              "6g1": "6 GHz",
+              "6g2": "6 GHz-2",
+              "mlo": "MLO"
+            }
+          },
           "connected_since": {
             "name": "Připojeno od"
           },
@@ -439,6 +481,9 @@
           },
           "node": {
             "name": "Uzel"
+          },
+          "ssid": {
+            "name": "SSID"
           }
         }
       },
