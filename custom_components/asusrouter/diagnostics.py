@@ -26,6 +26,7 @@ TO_REDACT_ENTRY = {
 # Free text of the device data, which the library cannot mask
 TO_REDACT_DATA = {
     "name",
+    "names",
     "password",
     "private_key",
     "public_key",

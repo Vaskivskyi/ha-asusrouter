@@ -8,6 +8,7 @@ from ..entity import (
     AREntityDescription,
     AREventDescription,
     ARLightDescription,
+    ARNumberDescription,
     ARSelectDescription,
     ARSensorDescription,
     ARSwitchDescription,
@@ -19,6 +20,7 @@ from . import (
     aura,
     clients,
     clock,
+    csi,
     ddns,
     dsl,
     firewall,
@@ -42,6 +44,7 @@ from . import (
 
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     *aimesh.BINARY_SENSORS,
+    *csi.BINARY_SENSORS,
     *ddns.BINARY_SENSORS,
     *network.BINARY_SENSORS,
     *speedtest.BINARY_SENSORS,
@@ -58,11 +61,16 @@ BUTTONS: tuple[ARButtonDescription, ...] = (
 )
 EVENTS: tuple[AREventDescription, ...] = (*aimesh.EVENTS, *clients.EVENTS)
 LIGHTS: tuple[ARLightDescription, ...] = (*aura.LIGHTS, *led.LIGHTS)
-SELECTS: tuple[ARSelectDescription, ...] = (*monitored.SELECTS,)
+NUMBERS: tuple[ARNumberDescription, ...] = (*csi.NUMBERS,)
+SELECTS: tuple[ARSelectDescription, ...] = (
+    *csi.SELECTS,
+    *monitored.SELECTS,
+)
 SENSORS: tuple[ARSensorDescription, ...] = (
     *aimesh.SENSORS,
     *clients.SENSORS,
     *clock.SENSORS,
+    *csi.SENSORS,
     *dsl.SENSORS,
     *monitored.SENSORS,
     *port_forwarding.SENSORS,
@@ -101,6 +109,7 @@ DESCRIPTIONS: tuple[AREntityDescription, ...] = (
     *BUTTONS,
     *EVENTS,
     *LIGHTS,
+    *NUMBERS,
     *SELECTS,
     *SENSORS,
     *SWITCHES,

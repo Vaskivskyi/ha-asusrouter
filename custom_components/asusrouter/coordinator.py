@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import Iterable
+from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -15,6 +16,7 @@ from asusrouter.modules.aimesh import (
     ARAiMeshTopology,
 )
 from asusrouter.modules.clients import ARClientsCount, ARClientsCountSource
+from asusrouter.modules.csi import ARCsiSource, ARCsiState
 from asusrouter.modules.source import ARDataSource
 from asusrouter.modules.speedtest import ARSpeedTestResult, ARSpeedTestSource
 from asusrouter.modules.traffic import ARTrafficSource
@@ -35,6 +37,8 @@ if TYPE_CHECKING:
     from .entity import AREntityDescription
 
 _LOGGER = logging.getLogger(__name__)
+
+_SETUP_INTERVAL = timedelta(seconds=1)
 
 
 class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
@@ -161,6 +165,24 @@ class ARClientsCountCoordinator(ARCoordinator[ARClientsCount]):
         return self.data.nodes.get(mac)
 
 
+class ARCsiCoordinator(ARStateCoordinator):
+    """Coordinator of the CSI monitor, which it keeps running."""
+
+    async def _async_update_data(self) -> Any:
+        """Read the state of the monitor and get the data to show."""
+
+        content: Any = await super()._async_update_data()
+        state = content if isinstance(content, ARCsiState) else None
+        runtime_data = self.config_entry.runtime_data
+        # At setup the targets are not known yet, look again right after it
+        self.update_interval = (
+            UPDATE_INTERVAL if runtime_data.coordinators else _SETUP_INTERVAL
+        )
+        monitor = runtime_data.csi
+        await monitor.async_sync(state)
+        return monitor.get_data(state)
+
+
 class ARSpeedTestCoordinator(ARStateCoordinator):
     """Coordinator of the last speed test result."""
 
@@ -188,6 +210,7 @@ class ARTrafficCoordinator(ARStateCoordinator):
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
     ARAiMeshSource: ARTopologyCoordinator,
     ARClientsCountSource: ARClientsCountCoordinator,
+    ARCsiSource: ARCsiCoordinator,
     ARSpeedTestSource: ARSpeedTestCoordinator,
     ARTrafficSource: ARTrafficCoordinator,
 }

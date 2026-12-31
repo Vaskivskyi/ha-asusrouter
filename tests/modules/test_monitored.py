@@ -311,6 +311,7 @@ def test_parental_control_select(
     )
     item = ARMonitoredClient(ARClientGroupState(), macs, "Laptop")
 
+    assert parental_control.select_fn is not None
     assert parental_control.select_fn(option, item) == ARParentalControlAction(
         command=ARParentalControlCommand.MODE,
         rules=[

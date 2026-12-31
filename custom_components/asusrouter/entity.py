@@ -29,6 +29,7 @@ from homeassistant.components.button import ButtonEntityDescription
 from homeassistant.components.device_tracker import ScannerEntityDescription
 from homeassistant.components.event import EventEntityDescription
 from homeassistant.components.light import LightEntityDescription
+from homeassistant.components.number import NumberEntityDescription
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
@@ -191,11 +192,23 @@ class ARLightDescription(ARToggleDescription, LightEntityDescription):
 
 
 @dataclass(frozen=True, kw_only=True)
+class ARNumberDescription(AREntityDescription, NumberEntityDescription):
+    """AsusRouter number description."""
+
+    # Sets the value
+    set_fn: Callable[[ARCoordinator[Any], float], Awaitable[None]]
+
+
+@dataclass(frozen=True, kw_only=True)
 class ARSelectDescription(AREntityDescription, SelectEntityDescription):
     """AsusRouter select description, the value is the current option."""
 
     # Builds the action selecting an option from the data
-    select_fn: Callable[[str, Any], ARAction]
+    select_fn: Callable[[str, Any], ARAction] | None = None
+    # Reads the options which are not known before
+    options_fn: Callable[[Any], Iterable[str]] | None = None
+    # Selects an option without a single action
+    run_fn: Callable[[ARCoordinator[Any], str], Awaitable[None]] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
