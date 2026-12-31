@@ -13,6 +13,12 @@
           "on": "mdi:lan-connect"
         }
       },
+      "csi_motion": {
+        "default": "mdi:motion-sensor-off",
+        "state": {
+          "on": "mdi:motion-sensor"
+        }
+      },
       "ddns": {
         "default": "mdi:dns-outline"
       },
@@ -160,7 +166,21 @@
         }
       }
     },
+    "number": {
+      "csi_hold": {
+        "default": "mdi:timer-outline"
+      },
+      "csi_port": {
+        "default": "mdi:ethernet"
+      },
+      "csi_threshold": {
+        "default": "mdi:tune-vertical"
+      }
+    },
     "select": {
+      "csi_target": {
+        "default": "mdi:target"
+      },
       "monitored_parental_control": {
         "default": "mdi:web",
         "state": {
@@ -190,6 +210,12 @@
       },
       "cpu": {
         "default": "mdi:cpu-32-bit"
+      },
+      "csi_level": {
+        "default": "mdi:motion-sensor"
+      },
+      "csi_threshold_used": {
+        "default": "mdi:tune-vertical"
       },
       "dsl_datarate_down": {
         "default": "mdi:download-network-outline"

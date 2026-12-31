@@ -18,6 +18,7 @@ from asusrouter.modules.clients import (
     ARClientsCountSourceUniversal,
 )
 from asusrouter.modules.common.access import ARAccessError
+from asusrouter.modules.csi import ARCsiSourceUniversal, ARCsiState
 from asusrouter.modules.speedtest import (
     ARSpeedTestError,
     ARSpeedTestResult,
@@ -41,6 +42,7 @@ from custom_components.asusrouter.const import UPDATE_INTERVAL
 from custom_components.asusrouter.coordinator import (
     ARClientsCountCoordinator,
     ARCoordinator,
+    ARCsiCoordinator,
     ARSpeedTestCoordinator,
     ARStateCoordinator,
     ARTopologyCoordinator,
@@ -73,6 +75,7 @@ def _get_entry(
 
     entry = Mock()
     entry.runtime_data = ARRuntimeData(
+        csi=Mock(async_sync=AsyncMock()),
         wired_total=Mock(async_save_changes=AsyncMock()),
         bridge=bridge,
         mesh=mesh,
@@ -618,3 +621,31 @@ async def test_setup_coordinators_failed(
 # ---------------------------
 # <-- SETUP COORDINATORS
 # ---------------------------
+
+
+@pytest.mark.parametrize("content", [ARCsiState(enabled=True), None])
+async def test_csi_sync(content: ARCsiState | None) -> None:
+    """Test that the monitor is kept running and gives the data."""
+
+    entry = _get_entry(content)
+    csi = entry.runtime_data.csi
+    coordinator = ARCsiCoordinator(Mock(), entry, ARCsiSourceUniversal)
+
+    assert await coordinator._async_update_data() is csi.get_data.return_value
+    csi.async_sync.assert_awaited_once_with(content)
+    csi.get_data.assert_called_once_with(content)
+
+
+async def test_csi_reads_again_after_setup() -> None:
+    """Test that the targets are looked up right after the setup."""
+
+    entry = _get_entry(ARCsiState(enabled=False))
+    coordinator = ARCsiCoordinator(Mock(), entry, ARCsiSourceUniversal)
+
+    await coordinator._async_update_data()
+    assert coordinator.update_interval is not None
+    assert coordinator.update_interval < UPDATE_INTERVAL
+
+    entry.runtime_data.coordinators = {ARCsiSourceUniversal: coordinator}
+    await coordinator._async_update_data()
+    assert coordinator.update_interval == UPDATE_INTERVAL

@@ -32,6 +32,7 @@ from .coordinator import (
     ARTopologyCoordinator,
     async_setup_coordinators,
 )
+from .csi import ARCsiMonitor, async_load_csi, async_remove_csi
 from .entity import get_supported
 from .errors import is_auth_error
 from .helpers import get_entry_unique_id, get_settings, is_client_device
@@ -63,6 +64,7 @@ PLATFORMS: list[Platform] = [
     Platform.DEVICE_TRACKER,
     Platform.EVENT,
     Platform.LIGHT,
+    Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
@@ -76,6 +78,7 @@ class ARRuntimeData:
 
     bridge: ARBridge
     wired_total: ARWiredTotalStore
+    csi: ARCsiMonitor
     coordinators: dict[ARDataSource, ARCoordinator[Any]] = field(
         default_factory=dict
     )
@@ -179,6 +182,7 @@ async def async_setup_entry(
     runtime_data = config_entry.runtime_data = ARRuntimeData(
         bridge=bridge,
         wired_total=await async_load_wired_total(hass, config_entry.entry_id),
+        csi=await async_load_csi(hass, config_entry),
         settings=get_settings(config_entry),
     )
 
@@ -252,6 +256,7 @@ async def async_setup_entry(
     async def async_close_connection(event: Event) -> None:
         """Close router connection on HA stop."""
 
+        await runtime_data.csi.async_close()
         await bridge.async_close()
         await runtime_data.wired_total.async_save()
 
@@ -317,6 +322,7 @@ async def async_unload_entry(
     ):
         return False
 
+    await config_entry.runtime_data.csi.async_close()
     await config_entry.runtime_data.bridge.async_close()
     await config_entry.runtime_data.wired_total.async_save()
 
@@ -343,4 +349,5 @@ async def async_remove_entry(
     """Remove AsusRouter config entry."""
 
     async_hand_back(hass, config_entry)
+    await async_remove_csi(hass, config_entry.entry_id)
     await async_remove_wired_total(hass, config_entry.entry_id)

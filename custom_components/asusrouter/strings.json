@@ -139,6 +139,9 @@
     }
   },
   "device": {
+    "csi": {
+      "name": "Motion detection"
+    },
     "openvpn_server": {
       "name": "OpenVPN server"
     },
@@ -195,6 +198,9 @@
       },
       "connected": {
         "name": "Connected"
+      },
+      "csi_motion": {
+        "name": "Motion"
       },
       "ddns": {
         "name": "DDNS",
@@ -618,7 +624,24 @@
         "name": "LED"
       }
     },
+    "number": {
+      "csi_hold": {
+        "name": "Motion hold time"
+      },
+      "csi_port": {
+        "name": "UDP port"
+      },
+      "csi_threshold": {
+        "name": "Threshold"
+      }
+    },
     "select": {
+      "csi_target": {
+        "name": "Target",
+        "state": {
+          "off": "Off"
+        }
+      },
       "monitored_parental_control": {
         "name": "Parental control",
         "state": {
@@ -676,6 +699,12 @@
       },
       "cpu": {
         "name": "CPU"
+      },
+      "csi_level": {
+        "name": "Movement level"
+      },
+      "csi_threshold_used": {
+        "name": "Threshold in use"
       },
       "dsl_datarate_down": {
         "name": "DSL download rate"
@@ -1250,6 +1279,9 @@
     "clients_unread": {
       "message": "Cannot clean up clients before they are read"
     },
+    "csi_failed": {
+      "message": "Cannot start the motion detection"
+    },
     "firmware_installing": {
       "message": "A firmware is already being installed"
     },
@@ -1273,6 +1305,12 @@
     },
     "speedtest_quota_exceeded": {
       "message": "No speed tests left, wait for the quota to reset"
+    }
+  },
+  "issues": {
+    "csi_no_data": {
+      "title": "Motion detection receives no data",
+      "description": "The router was asked to send the data for motion detection to Home Assistant, but nothing arrives.\n\nThe data comes to UDP port {port}. If Home Assistant runs in a container without host networking, publish this port and set the internal URL in Settings > System > Network to the IP address of the host. Also check your firewall.\n\nIf you need another port, enable the entity \"UDP port\" of the device \"Motion detection\" and change it there."
     }
   },
   "options": {

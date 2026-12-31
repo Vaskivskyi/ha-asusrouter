@@ -12,6 +12,9 @@
   "connectivity": [
     "network"
   ],
+  "dependencies": [
+    "network"
+  ],
   "documentation": "https://asusrouter.vaskivskyi.com",
   "integration_type": "hub",
   "iot_class": "local_polling",
