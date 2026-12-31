@@ -19,6 +19,15 @@
           "ssl": "SSL-kapcsolat használata"
         }
       },
+      "clients": {
+        "title": "Kliensek",
+        "data": {
+          "automatic_clients": "Kliensek automatikus hozzáadása"
+        },
+        "data_description": {
+          "automatic_clients": "A hálózat minden kliensét eszközként adja hozzá, amint online lesz. Kikapcsolva csak azok a kliensek kerülnek hozzáadásra, amelyeket figyelni szeretnél\n\nEzt később a beállításokban módosíthatod"
+        }
+      },
       "reauth_confirm": {
         "title": "Újrahitelesítés",
         "description": "A(z) `{host}` eszköz elutasította a mentett hitelesítő adatokat",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "További beállítások",
         "data": {
+          "automatic_clients": "Kliensek automatikus hozzáadása",
           "offline_clients": "Offline kliensek hozzáadása",
           "tracker_attributes": "A klienskövetők attribútumai"
         },
         "data_description": {
+          "automatic_clients": "A hálózat minden kliensét eszközként adja hozzá. Kikapcsolva csak a figyelt kliensek kerülnek hozzáadásra\n\nA már hozzáadott kliensek megmaradnak. Eltávolításukhoz használd a „Kliensek tisztítása” gombot. Az engedélyezett követővel rendelkező kliensek megmaradnak",
           "offline_clients": "Az offline klienseket is hozzáadja. Kikapcsolva egy kliens akkor kerül hozzáadásra, amikor online lesz\n\nA már hozzáadott kliensek megmaradnak. Az offline kliensek eltávolításához használd a „Kliensek tisztítása” gombot",
           "tracker_attributes": "Nem ajánlott. További bejegyzéseket okoz az adatbázisban. Az attribútumok minden klienskövetőhöz hozzáadódnak\n\nAjánlott alternatíva: használj figyelt klienseket („+ Figyelt kliens hozzáadása”), hogy opcionális érzékelőket adj hozzá a figyelni kívánt eszközökhöz"
         }

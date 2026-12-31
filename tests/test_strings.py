@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from custom_components.asusrouter.const import (
+    CONF_AUTOMATIC_CLIENTS,
     CONF_OFFLINE_CLIENTS,
     CONF_TRACKER_ATTRIBUTES,
     OPTIONS_STEP_INIT,
@@ -161,6 +162,7 @@ def test_options_have_strings() -> None:
 
     step = strings["options"]["step"][OPTIONS_STEP_INIT]
     assert set(step["data"]) == {
+        CONF_AUTOMATIC_CLIENTS,
         CONF_OFFLINE_CLIENTS,
         CONF_TRACKER_ATTRIBUTES,
     }

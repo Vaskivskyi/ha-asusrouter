@@ -19,6 +19,15 @@
           "ssl": "Použít připojení SSL"
         }
       },
+      "clients": {
+        "title": "Klienti",
+        "data": {
+          "automatic_clients": "Přidávat klienty automaticky"
+        },
+        "data_description": {
+          "automatic_clients": "Přidá každého klienta vaší sítě jako zařízení, jakmile bude online. Když je vypnuto, přidají se jen klienti, které se rozhodnete sledovat\n\nToto lze později změnit v možnostech"
+        }
+      },
       "reauth_confirm": {
         "title": "Opětovné ověření",
         "description": "Zařízení `{host}` odmítlo uložené přihlašovací údaje",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Další možnosti",
         "data": {
+          "automatic_clients": "Přidávat klienty automaticky",
           "offline_clients": "Přidávat offline klienty",
           "tracker_attributes": "Atributy sledování klientů"
         },
         "data_description": {
+          "automatic_clients": "Přidá každého klienta vaší sítě jako zařízení. Když je vypnuto, přidají se jen sledovaní klienti\n\nJiž přidaní klienti zůstanou. Odstraníte je tlačítkem „Vyčistit klienty“. Klienti s povoleným trackerem zůstanou zachováni",
           "offline_clients": "Přidá také klienty, kteří jsou offline. Když je vypnuto, klient se přidá, jakmile bude online\n\nJiž přidaní klienti zůstanou. Offline klienty odstraníte tlačítkem „Vyčistit klienty“",
           "tracker_attributes": "Nedoporučuje se. Způsobuje další záznamy v databázi. Atributy se přidají ke všem entitám sledování klientů\n\nDoporučená alternativa: použijte sledované klienty („+ Přidat sledovaného klienta“) a přidejte volitelné senzory pro zařízení, která chcete sledovat"
         }

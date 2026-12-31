@@ -27,6 +27,7 @@ from custom_components.asusrouter.clients import (
     is_client_added,
 )
 from custom_components.asusrouter.const import (
+    CONF_AUTOMATIC_CLIENTS,
     CONF_MACS,
     CONF_OFFLINE_CLIENTS,
     DOMAIN,
@@ -49,6 +50,7 @@ def _get_entry(
     success: bool = True,
     mac: Any = ROUTER_MAC,
     offline: bool = False,
+    automatic: bool = True,
 ) -> Mock:
     """Create the entry of a router reporting its clients."""
 
@@ -60,7 +62,10 @@ def _get_entry(
     )
     entry = Mock(
         entry_id=ENTRY_ID,
-        options={CONF_OFFLINE_CLIENTS: offline},
+        options={
+            CONF_AUTOMATIC_CLIENTS: automatic,
+            CONF_OFFLINE_CLIENTS: offline,
+        },
         subentries={},
     )
     coordinator.config_entry = entry
@@ -520,6 +525,19 @@ def test_can_remove_client_offline(offline: bool) -> None:
     assert can_remove_client(entry, device) is not offline
 
 
+def test_can_remove_client_not_automatic() -> None:
+    """Test that an online client can be removed when none is added."""
+
+    device = Mock(
+        connections={(CONNECTION_NETWORK_MAC, REPORTED)},
+        config_subentry_id=None,
+    )
+    data = {MacAddress.from_value(REPORTED): Mock(online=True)}
+
+    entry = _get_entry(data, offline=True, automatic=False)
+    assert can_remove_client(entry, device) is True
+
+
 def test_can_remove_client_monitored() -> None:
     """Test that the device of a monitored client is never removed."""
 
@@ -600,3 +618,59 @@ def test_is_client_added(
     coordinator = entry.runtime_data.coordinators[ARClientsSourceUniversal]
 
     assert is_client_added(coordinator, ROUTER_MAC, mac) is expected
+
+
+@pytest.mark.parametrize("offline", [True, False])
+@pytest.mark.parametrize(
+    ("monitored", "registered", "expected"),
+    [(False, False, False), (True, False, True), (False, True, True)],
+    ids=["new", "monitored", "registered"],
+)
+def test_is_client_added_not_automatic(
+    registries: tuple[Mock, Mock, Mock],
+    monitored: bool,
+    registered: bool,
+    expected: bool,
+    offline: bool,
+) -> None:
+    """Test that only a monitored or known client is added when off."""
+
+    _, entity_registry, _ = registries
+    entity_registry.async_get_entity_id.return_value = (
+        "device_tracker.a" if registered else None
+    )
+    mac = MacAddress.from_value(REPORTED)
+    entry = _get_entry(
+        {mac: Mock(online=True)}, offline=offline, automatic=False
+    )
+    if monitored:
+        entry.subentries = {
+            "monitored": Mock(
+                subentry_type=SUBENTRY_CLIENT, data={CONF_MACS: [REPORTED]}
+            )
+        }
+    coordinator = entry.runtime_data.coordinators[ARClientsSourceUniversal]
+
+    assert is_client_added(coordinator, ROUTER_MAC, mac) is expected
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_clean_up_clients_not_automatic(
+    registries: tuple[Mock, Mock, Mock], enabled: bool
+) -> None:
+    """Test that online clients go when off, but one with a tracker on."""
+
+    er, entity_registry, device_registry = registries
+    dr: Any = clients.dr
+    er.async_entries_for_config_entry.return_value = [
+        _get_registry_entry(f"{ROUTER}_{REPORTED}", enabled=enabled)
+    ]
+    dr.async_entries_for_config_entry.return_value = [
+        _get_device("router", REPORTED)
+    ]
+    data = {MacAddress.from_value(REPORTED): Mock(online=True)}
+
+    async_clean_up_clients(Mock(), _get_entry(data, automatic=False))
+
+    assert entity_registry.async_remove.called is not enabled
+    assert device_registry.async_remove_device.called is not enabled
