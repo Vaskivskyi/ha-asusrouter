@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Entfernen Sie zuerst den überwachten Client dieses Geräts"
     },
+    "radio_in_use": {
+      "message": "{entity} bleibt an, ein AiMesh-Knoten ist über dieses Funkmodul verbunden"
+    },
     "speedtest_failed": {
       "message": "Der Geschwindigkeitstest wurde nicht abgeschlossen"
     },

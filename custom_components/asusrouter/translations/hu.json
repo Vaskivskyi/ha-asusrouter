@@ -1211,6 +1211,9 @@
     "monitored_client": {
       "message": "Először távolítsa el az eszköz figyelt kliensét"
     },
+    "radio_in_use": {
+      "message": "{entity} bekapcsolva marad, egy AiMesh csomópont ezen a rádión keresztül csatlakozik"
+    },
     "speedtest_failed": {
       "message": "A sebességteszt nem fejeződött be"
     },

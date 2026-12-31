@@ -12,6 +12,7 @@ from asusrouter.modules.aimesh import (
     ARAiMeshFeature,
     ARAiMeshMedium,
     ARAiMeshNode,
+    ARAiMeshRadioAction,
     ARAiMeshRole,
     ARAiMeshSourceUniversal,
     ARAiMeshTopology,
@@ -22,6 +23,7 @@ from asusrouter.modules.firmware.action import (
 )
 from asusrouter.modules.firmware.support import firmware_install_all_supported
 from asusrouter.modules.ports import ARPortSpeed
+from asusrouter.modules.wifi import ARWiFiBand
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.button import ButtonDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -37,9 +39,11 @@ from ..entity import (
     ARButtonDescription,
     AREventDescription,
     ARSensorDescription,
+    ARSwitchDescription,
     ARUpdateDescription,
 )
 from ..helpers import (
+    BAND_LABELS,
     WIRELESS_OPTIONS,
     get_connected,
     get_disconnected,
@@ -198,6 +202,34 @@ def _for_nodes(command: ARAiMeshCommand) -> Callable[[Any], ARAiMeshAction]:
     """Build the action running a command on every node able to."""
 
     return lambda _: ARAiMeshAction(command=command)
+
+
+def _get_radio_switch(band: ARWiFiBand, label: str) -> ARSwitchDescription:
+    """Get the description of the switch of a radio of a node."""
+
+    def _get_state(node: ARAiMeshNode) -> bool | None:
+        """Get the state of the radio, None while not reported."""
+
+        radio = node.get_switchable_radio(band)
+        return None if radio is None else radio.state
+
+    return ARSwitchDescription(
+        key=f"node_wifi_{band.value}",
+        translation_key=f"wifi_{band.value}",
+        # The same entity a node gets from its own entry
+        unique_id_name=f"Wireless {label}",
+        value_fn=_get_state,
+        action_fn=lambda state, node: ARAiMeshRadioAction(
+            node=node.mac, band=band, state=state
+        ),
+        exists_fn=lambda node: node.can_switch_radio(band),
+        available_fn=lambda node: node.online and _get_state(node) is not None,
+        # The router switches its own radios
+        on_device=False,
+        entity_category=EntityCategory.CONFIG,
+        **_MESH,
+        node_source=lambda _: ARAiMeshSourceUniversal,
+    )
 
 
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
@@ -364,6 +396,10 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         entity_registry_enabled_default=False,
         **_NODE,
     ),
+)
+
+SWITCHES: tuple[ARSwitchDescription, ...] = tuple(
+    _get_radio_switch(band, label) for band, label in BAND_LABELS.items()
 )
 
 UPDATES: tuple[ARUpdateDescription, ...] = (
