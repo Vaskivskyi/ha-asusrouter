@@ -47,6 +47,7 @@ from custom_components.asusrouter.const import (
     CLIENT_RESULT_INVALID_MAC,
     CLIENT_RESULT_MAC_MONITORED,
     CLIENT_RESULT_NO_MACS,
+    CLIENT_RESULT_VPN_MONITORED,
     CLIENT_STEP_ANOTHER,
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
@@ -55,6 +56,7 @@ from custom_components.asusrouter.const import (
     CONF_OFFLINE_CLIENTS,
     CONF_PORTS,
     CONF_TRACKER_ATTRIBUTES,
+    CONF_VPN_PROFILES,
     OPTIONS_STEP_INIT,
     RESULT_CANNOT_RESOLVE,
     RESULT_CONNECTION_ERROR,
@@ -631,14 +633,17 @@ def _get_client_subentry(
     subentry_id: str = "phone",
     title: str = "Phone",
     ports: list[str] | None = None,
+    profiles: list[str] | None = None,
 ) -> ConfigSubentry:
     """Create the subentry of a monitored client."""
 
     return ConfigSubentry(
         data=MappingProxyType(
-            {CONF_MACS: macs}
-            if ports is None
-            else {CONF_MACS: macs, CONF_PORTS: ports}
+            {
+                CONF_MACS: macs,
+                **({} if ports is None else {CONF_PORTS: ports}),
+                **({} if profiles is None else {CONF_VPN_PROFILES: profiles}),
+            }
         ),
         subentry_id=subentry_id,
         subentry_type=SUBENTRY_CLIENT,
@@ -853,7 +858,8 @@ async def test_client_step_user_create(
         await handler.async_step_user(user_input)
 
     mocks.create.assert_called_once_with(
-        title=title, data={CONF_MACS: macs, CONF_PORTS: []}
+        title=title,
+        data={CONF_MACS: macs, CONF_PORTS: [], CONF_VPN_PROFILES: []},
     )
 
 
@@ -896,7 +902,11 @@ async def test_client_step_another() -> None:
             (
                 "Phone",
                 SUBENTRY_CLIENT,
-                {CONF_MACS: [PHONE, PHONE_5G], CONF_PORTS: []},
+                {
+                    CONF_MACS: [PHONE, PHONE_5G],
+                    CONF_PORTS: [],
+                    CONF_VPN_PROFILES: [],
+                },
             )
         ]
         kwargs = mocks.form.call_args.kwargs
@@ -915,7 +925,8 @@ async def test_client_step_another() -> None:
 
     assert len(entry.subentries) == 1
     mocks.create.assert_called_once_with(
-        title="Laptop", data={CONF_MACS: [LAPTOP], CONF_PORTS: []}
+        title="Laptop",
+        data={CONF_MACS: [LAPTOP], CONF_PORTS: [], CONF_VPN_PROFILES: []},
     )
 
 
@@ -979,7 +990,11 @@ async def test_client_step_reconfigure_update() -> None:
         entry,
         subentry,
         title="Phone",
-        data={CONF_MACS: [PHONE, PHONE_5G], CONF_PORTS: []},
+        data={
+            CONF_MACS: [PHONE, PHONE_5G],
+            CONF_PORTS: [],
+            CONF_VPN_PROFILES: [],
+        },
     )
 
 
@@ -1071,7 +1086,74 @@ async def test_client_step_ports_update(
     assert mocks.update.call_args.kwargs["data"] == {
         CONF_MACS: [PHONE],
         CONF_PORTS: expected,
+        CONF_VPN_PROFILES: [],
     }
+
+
+VPN = "wireguard_1"
+OTHER_VPN = "wireguard_2"
+
+
+async def test_client_step_vpn_form() -> None:
+    """Test that the profiles are read and offered, the saved ones picked."""
+
+    subentry = _get_client_subentry([PHONE], profiles=[VPN])
+    labels = {VPN: "WireGuard Phone", OTHER_VPN: "WireGuard Laptop"}
+    with (
+        _client_flow(subentry, reconfigure=subentry) as (
+            handler,
+            entry,
+            mocks,
+        ),
+        patch.object(
+            config_flow, "async_refresh_profiles", AsyncMock()
+        ) as refresh,
+        patch.object(
+            config_flow, "get_profile_options", return_value=labels
+        ) as options,
+    ):
+        await handler.async_step_reconfigure()
+
+        refresh.assert_awaited_once_with(entry)
+        options.assert_called_once_with(entry, [VPN], "phone")
+        schema = mocks.form.call_args.kwargs["data_schema"].schema
+        fields = {str(key): key for key in schema}
+        assert fields[CONF_VPN_PROFILES].description == {
+            "suggested_value": [VPN]
+        }
+        assert schema[CONF_VPN_PROFILES].config["options"] == [
+            {"value": value, "label": label} for value, label in labels.items()
+        ]
+
+        # Only opening the form reads the device
+        await handler.async_step_reconfigure({CONF_MACS: []})
+        refresh.assert_awaited_once_with(entry)
+
+
+async def test_client_step_vpn_taken() -> None:
+    """Test that a profile belongs to a single monitored client."""
+
+    phone = _get_client_subentry([PHONE], profiles=[VPN])
+    laptop = _get_client_subentry([LAPTOP], "laptop", "Laptop")
+    with _client_flow(phone, laptop, reconfigure=laptop) as (
+        handler,
+        _,
+        mocks,
+    ):
+        await handler.async_step_reconfigure(
+            {CONF_MACS: [LAPTOP], CONF_VPN_PROFILES: [VPN]}
+        )
+        assert mocks.form.call_args.kwargs["errors"] == {
+            CONF_VPN_PROFILES: CLIENT_RESULT_VPN_MONITORED
+        }
+        mocks.update.assert_not_called()
+
+        await handler.async_step_reconfigure(
+            {CONF_MACS: [LAPTOP], CONF_VPN_PROFILES: [OTHER_VPN]}
+        )
+    assert mocks.update.call_args.kwargs["data"][CONF_VPN_PROFILES] == [
+        OTHER_VPN
+    ]
 
 
 # ---------------------------

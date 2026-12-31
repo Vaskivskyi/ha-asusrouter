@@ -27,6 +27,7 @@ from asusrouter.modules.ports import (
     ARPortsSourceUniversal,
     ARPortType,
 )
+from asusrouter.modules.vpn import ARVpnProtocol
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.helpers import entity_registry as er
@@ -38,6 +39,7 @@ from custom_components.asusrouter import monitored
 from custom_components.asusrouter.const import (
     CONF_MACS,
     CONF_PORTS,
+    CONF_VPN_PROFILES,
     DATA_ADOPTED,
     DOMAIN,
     SUBENTRY_CLIENT,
@@ -51,6 +53,7 @@ from custom_components.asusrouter.monitored import (
     get_port_options,
     get_reported_clients,
 )
+from custom_components.asusrouter.vpn import ARVpnConnection
 from tests.helpers import ENTRY_ID
 
 ROUTER_MAC = MacAddress.from_value("AA:BB:CC:DD:EE:01")
@@ -722,6 +725,39 @@ def test_get_monitored_client(
     assert result.group.online is (
         clients[MacAddress.from_value(PHONE)].online
     )
+
+
+@pytest.mark.parametrize("online", [True, False])
+def test_get_monitored_client_vpn(online: bool) -> None:
+    """Test that the VPN is used only while the client is not at home."""
+
+    connection = ARVpnConnection(
+        protocol=ARVpnProtocol.WIREGUARD, name="WireGuard Phone"
+    )
+    entry = _get_entry()
+    entry.runtime_data.topology = ARAiMeshTopology()
+    follower = entry.runtime_data.vpn
+    follower.get_connection.return_value = connection
+    subentry = ConfigSubentry(
+        data=MappingProxyType(
+            {CONF_MACS: [PHONE], CONF_VPN_PROFILES: ["wireguard_1"]}
+        ),
+        subentry_type=SUBENTRY_CLIENT,
+        title="Phone",
+        unique_id=None,
+    )
+
+    result = get_monitored_client(entry, _get_client(online), subentry)
+
+    # Never at home because of the VPN
+    assert result.group.online is online
+    if online:
+        assert result.vpn is None
+        assert result.vpn_seen is None
+    else:
+        assert result.vpn is connection
+        assert result.vpn_seen is follower.get_seen.return_value
+        follower.get_connection.assert_called_once_with(["wireguard_1"])
 
 
 ROUTER_PORT = "aa:bb:cc:dd:ee:01_L1"

@@ -70,12 +70,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Physische Ports",
+            "vpn_profiles": "VPN-Profile",
             "name": "Name",
             "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
             "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
+            "vpn_profiles": "Profile des VPN-Servers auf dem Router, mit denen sich dieser Client verbindet, um ihm unterwegs zu folgen. Der Tracker bleibt abwesend",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
             "another": "Diesen speichern und ein leeres Formular für den nächsten öffnen"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Physische Ports",
+            "vpn_profiles": "VPN-Profile",
             "name": "Name",
             "another": "Weiteren Client hinzufügen"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
             "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
+            "vpn_profiles": "Profile des VPN-Servers auf dem Router, mit denen sich dieser Client verbindet, um ihm unterwegs zu folgen. Der Tracker bleibt abwesend",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden",
             "another": "Beim letzten Client abwählen. Um ohne weiteren Client abzuschließen, auch die Clients leer lassen"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Clients",
             "ports": "Physische Ports",
+            "vpn_profiles": "VPN-Profile",
             "name": "Name"
           },
           "data_description": {
             "macs": "Gemeldete Clients auswählen oder MAC-Adressen eingeben",
             "ports": "Ports, an denen dieser Client per Kabel angeschlossen ist, für seine Verbindungsrate. Hinter einem Switch ist es die Verbindungsrate des Switches",
+            "vpn_profiles": "Profile des VPN-Servers auf dem Router, mit denen sich dieser Client verbindet, um ihm unterwegs zu folgen. Der Tracker bleibt abwesend",
             "name": "Leer lassen, um den vom Gerät gemeldeten Namen zu verwenden"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Keine gültige MAC-Adresse",
         "mac_monitored": "Eine MAC-Adresse gehört bereits zu einem anderen überwachten Client",
-        "no_macs": "Mindestens eine MAC-Adresse hinzufügen"
+        "no_macs": "Mindestens eine MAC-Adresse hinzufügen",
+        "vpn_monitored": "Ein VPN-Profil gehört bereits zu einem anderen überwachten Client"
       },
       "abort": {
         "clients_added": "Die überwachten Clients wurden hinzugefügt",
@@ -647,7 +654,9 @@
         "name": "Verbindung",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Kabelgebunden",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Drahtlos 2.4 GHz",
           "wireless_2g2": "Drahtlos 2.4 GHz-2",
           "wireless_5g1": "Drahtlos 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Gesperrt",
           "schedule": "Zeitplan"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Zuletzt gesehen"
       },
       "monitored_link_rate": {
         "name": "Verbindungsrate",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Knoten"
+      },
+      "monitored_public_ip": {
+        "name": "Öffentliche IP"
       },
       "monitored_rx_rate": {
         "name": "Verbindungsrate Download"

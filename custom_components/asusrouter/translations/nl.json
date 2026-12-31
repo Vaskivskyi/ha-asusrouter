@@ -70,12 +70,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Fysieke poorten",
+            "vpn_profiles": "VPN-profielen",
             "name": "Naam",
             "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
             "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
+            "vpn_profiles": "Profielen van de VPN-server op de router waarmee deze client verbindt, om hem te volgen als hij weg is. De tracker blijft afwezig",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
             "another": "Deze opslaan en een leeg formulier voor de volgende openen"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Fysieke poorten",
+            "vpn_profiles": "VPN-profielen",
             "name": "Naam",
             "another": "Nog een client toevoegen"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
             "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
+            "vpn_profiles": "Profielen van de VPN-server op de router waarmee deze client verbindt, om hem te volgen als hij weg is. De tracker blijft afwezig",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt",
             "another": "Uitvinken bij de laatste client. Laat ook de clients leeg om af te ronden zonder er een toe te voegen"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Clients",
             "ports": "Fysieke poorten",
+            "vpn_profiles": "VPN-profielen",
             "name": "Naam"
           },
           "data_description": {
             "macs": "Kies gemelde clients of typ MAC-adressen",
             "ports": "Poorten waarop deze client met een kabel is aangesloten, voor de verbindingssnelheid. Achter een switch is dit de verbindingssnelheid van de switch",
+            "vpn_profiles": "Profielen van de VPN-server op de router waarmee deze client verbindt, om hem te volgen als hij weg is. De tracker blijft afwezig",
             "name": "Laat leeg om de naam te gebruiken die het apparaat meldt"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Geen geldig MAC-adres",
         "mac_monitored": "Een MAC-adres hoort al bij een andere gevolgde client",
-        "no_macs": "Voeg minstens één MAC-adres toe"
+        "no_macs": "Voeg minstens één MAC-adres toe",
+        "vpn_monitored": "Een VPN-profiel hoort al bij een andere gevolgde client"
       },
       "abort": {
         "clients_added": "De gevolgde clients zijn toegevoegd",
@@ -647,7 +654,9 @@
         "name": "Verbinding",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Bekabeld",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Draadloos 2.4 GHz",
           "wireless_2g2": "Draadloos 2.4 GHz-2",
           "wireless_5g1": "Draadloos 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Geblokkeerd",
           "schedule": "Schema"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Laatst gezien"
       },
       "monitored_link_rate": {
         "name": "Verbindingssnelheid",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Node"
+      },
+      "monitored_public_ip": {
+        "name": "Openbaar IP"
       },
       "monitored_rx_rate": {
         "name": "Verbindingssnelheid download"

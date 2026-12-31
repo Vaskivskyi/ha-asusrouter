@@ -70,12 +70,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Physical ports",
+            "vpn_profiles": "VPN profiles",
             "name": "Name",
             "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
             "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
+            "vpn_profiles": "Profiles of the VPN server on the router this client connects with, to follow it while it is away. The tracker stays away",
             "name": "Leave empty to use the name the device reports",
             "another": "Save this one and open an empty form for the next"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Clients",
             "ports": "Physical ports",
+            "vpn_profiles": "VPN profiles",
             "name": "Name",
             "another": "Add another client"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
             "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
+            "vpn_profiles": "Profiles of the VPN server on the router this client connects with, to follow it while it is away. The tracker stays away",
             "name": "Leave empty to use the name the device reports",
             "another": "Untick for the last client. To finish without adding one, leave the clients empty as well"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Clients",
             "ports": "Physical ports",
+            "vpn_profiles": "VPN profiles",
             "name": "Name"
           },
           "data_description": {
             "macs": "Pick reported clients or type MAC addresses",
             "ports": "Ports this client is plugged into, for its link rate when wired. Behind a switch, it is the link rate of the switch",
+            "vpn_profiles": "Profiles of the VPN server on the router this client connects with, to follow it while it is away. The tracker stays away",
             "name": "Leave empty to use the name the device reports"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Not a valid MAC address",
         "mac_monitored": "A MAC already belongs to another monitored client",
-        "no_macs": "Add at least one MAC address"
+        "no_macs": "Add at least one MAC address",
+        "vpn_monitored": "A VPN profile already belongs to another monitored client"
       },
       "abort": {
         "clients_added": "The monitored clients were added",
@@ -647,7 +654,9 @@
         "name": "Connection",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Wired",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Wireless 2.4 GHz",
           "wireless_2g2": "Wireless 2.4 GHz-2",
           "wireless_5g1": "Wireless 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Blocked",
           "schedule": "Schedule"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Last seen"
       },
       "monitored_link_rate": {
         "name": "Link rate",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Node"
+      },
+      "monitored_public_ip": {
+        "name": "Public IP"
       },
       "monitored_rx_rate": {
         "name": "Link rate download"

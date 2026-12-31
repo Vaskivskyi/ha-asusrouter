@@ -11,7 +11,11 @@ from asusrouter.tools.identifiers import Password, Ssid
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 
-from custom_components.asusrouter.const import CONF_MACS, DATA_ADOPTED
+from custom_components.asusrouter.const import (
+    CONF_MACS,
+    CONF_VPN_PROFILES,
+    DATA_ADOPTED,
+)
 from custom_components.asusrouter.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -48,7 +52,15 @@ async def test_diagnostics() -> None:
             CONF_USERNAME: "admin",
             DATA_ADOPTED: [str(MAC)],
         },
-        "subentries": [{"data": {CONF_MACS: (str(MAC),)}, "title": "Example"}],
+        "subentries": [
+            {
+                "data": {
+                    CONF_MACS: (str(MAC),),
+                    CONF_VPN_PROFILES: ("openvpn_worker",),
+                },
+                "title": "Example",
+            }
+        ],
         "version": 6,
         "title": "Example",
         "unique_id": "example",
@@ -67,7 +79,13 @@ async def test_diagnostics() -> None:
                 DATA_ADOPTED: [str(MAC.mask())],
             },
             "subentries": [
-                {"data": {CONF_MACS: [str(MAC.mask())]}, "title": REDACTED}
+                {
+                    "data": {
+                        CONF_MACS: [str(MAC.mask())],
+                        CONF_VPN_PROFILES: REDACTED,
+                    },
+                    "title": REDACTED,
+                }
             ],
             "version": 6,
             "title": REDACTED,

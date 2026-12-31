@@ -23,6 +23,7 @@ from asusrouter.modules.parental_control import (
     ARParentalControlCommand,
     ARParentalControlField,
 )
+from asusrouter.modules.vpn import ARVpnProtocol
 from asusrouter.modules.wifi import ARWiFiBand
 from asusrouter.tools.identifiers import IpAddress, MacAddress, Ssid
 import pytest
@@ -39,6 +40,7 @@ from custom_components.asusrouter.monitored import (
     ARMonitoredClient,
     get_monitored_client,
 )
+from custom_components.asusrouter.vpn import ARVpnConnection
 
 DESCRIPTIONS = {
     description.key: description
@@ -113,6 +115,15 @@ UNLINKED = ARMonitoredClient(
     )
 )
 OFFLINE = ARMonitoredClient(ARClientGroupState())
+AWAY = ARMonitoredClient(
+    ARClientGroupState(),
+    vpn=ARVpnConnection(
+        protocol=ARVpnProtocol.WIREGUARD,
+        name="WireGuard Phone",
+        address="10.6.0.2",
+        remote_address="192.0.2.10",
+    ),
+)
 
 
 @pytest.mark.parametrize(
@@ -171,6 +182,20 @@ def test_unique_ids() -> None:
         ("monitored_rx_rate", WIRELESS, 866e6),
         ("monitored_tx_rate", WIRELESS, 650e6),
         ("monitored_rx_rate", WIRED, None),
+        ("monitored_public_ip", WIRED, None),
+        # Away, but on the VPN
+        ("monitored_client", AWAY, False),
+        ("monitored_connection", AWAY, "wireguard"),
+        ("monitored_ip_address", AWAY, "10.6.0.2"),
+        ("monitored_network", AWAY, "WireGuard Phone"),
+        ("monitored_public_ip", AWAY, "192.0.2.10"),
+        ("monitored_node", AWAY, None),
+        ("monitored_internet_access", AWAY, None),
+        ("monitored_connected_since", AWAY, None),
+        ("monitored_signal", AWAY, None),
+        ("monitored_link_rate", AWAY, None),
+        # Its sensor follows the client
+        ("monitored_last_seen", AWAY, None),
     ],
 )
 def test_values(key: str, item: ARMonitoredClient, expected: Any) -> None:
@@ -188,7 +213,13 @@ def test_connection_options() -> None:
         if description.key == "monitored_connection"
     )
 
-    assert connection.options == ["mlo", "wired", *WIRELESS_OPTIONS]
+    assert connection.options == [
+        "mlo",
+        "openvpn",
+        "wired",
+        "wireguard",
+        *WIRELESS_OPTIONS,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -216,7 +247,11 @@ def test_attributes(key: str, item: ARMonitoredClient, expected: Any) -> None:
 
 @pytest.mark.parametrize(
     ("item", "expected"),
-    [(WIRED, ("192.168.1.10", "Laptop")), (OFFLINE, (None, None))],
+    [
+        (WIRED, ("192.168.1.10", "Laptop")),
+        (OFFLINE, (None, None)),
+        (AWAY, (None, None)),
+    ],
 )
 def test_tracker(item: ARMonitoredClient, expected: Any) -> None:
     """Test that the tracker reports the active MAC."""

@@ -21,6 +21,7 @@ from asusrouter.modules.parental_control import (
     ARParentalControlField,
 )
 from asusrouter.modules.ports import ARPortsSourceUniversal
+from asusrouter.modules.vpn import ARVpnProtocol
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -30,6 +31,7 @@ from homeassistant.const import (
 
 from ..const import SUBENTRY_CLIENT
 from ..entity import (
+    ARLastSeenDescription,
     ARSelectDescription,
     ARSensorDescription,
     ARTrackerDescription,
@@ -95,6 +97,18 @@ def _get_ip(item: ARMonitoredClient) -> str | None:
     return None if connection is None else to_str(connection.ip)
 
 
+def _get_address(item: ARMonitoredClient) -> str | None:
+    """Get the IP address of the client, the one of its VPN while away."""
+
+    return _get_ip(item) if item.vpn is None else item.vpn.address
+
+
+def _get_public_ip(item: ARMonitoredClient) -> str | None:
+    """Get the address the client reaches the VPN server from."""
+
+    return None if item.vpn is None else item.vpn.remote_address
+
+
 def _get_tracker_attributes(item: ARMonitoredClient) -> dict[str, Any]:
     """Get the attributes of the tracker of a monitored client."""
 
@@ -105,6 +119,8 @@ def _get_tracker_attributes(item: ARMonitoredClient) -> dict[str, Any]:
 def _get_connection_type(item: ARMonitoredClient) -> str | None:
     """Get how the active client is connected, the band when wireless."""
 
+    if item.vpn is not None:
+        return item.vpn.protocol.value
     connection = _get_connection(item)
     if connection is None:
         return None
@@ -159,8 +175,10 @@ def _set_rule(option: str, item: ARMonitoredClient) -> ARParentalControlAction:
 
 
 def _get_network(item: ARMonitoredClient) -> str | None:
-    """Get the network the active client is connected to."""
+    """Get the network the client is connected to, its VPN while away."""
 
+    if item.vpn is not None:
+        return item.vpn.name
     connection = _get_connection(item)
     return None if connection is None else to_str(connection.ssid)
 
@@ -249,7 +267,9 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=[
             MLO_OPTION,
+            ARVpnProtocol.OPENVPN.value,
             ARConnectionType.WIRED.value,
+            ARVpnProtocol.WIREGUARD.value,
             *WIRELESS_OPTIONS,
         ],
         **_MONITORED,
@@ -275,9 +295,26 @@ SENSORS: tuple[ARSensorDescription, ...] = (
         key="monitored_ip_address",
         translation_key="ip_address",
         unique_id_fn=_unique_id("IP address"),
-        value_fn=_get_ip,
+        value_fn=_get_address,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
+        **_MONITORED,
+    ),
+    ARSensorDescription(
+        key="monitored_public_ip",
+        translation_key="monitored_public_ip",
+        unique_id_fn=_unique_id("Public IP"),
+        value_fn=_get_public_ip,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        **_MONITORED,
+    ),
+    ARLastSeenDescription(
+        key="monitored_last_seen",
+        translation_key="monitored_last_seen",
+        unique_id_fn=_unique_id("Last seen"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
         **_MONITORED,
     ),
     ARSensorDescription(

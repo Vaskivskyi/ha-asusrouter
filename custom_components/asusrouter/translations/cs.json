@@ -70,12 +70,14 @@
           "data": {
             "macs": "Klienti",
             "ports": "Fyzické porty",
+            "vpn_profiles": "Profily VPN",
             "name": "Název",
             "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
             "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
+            "vpn_profiles": "Profily VPN serveru na routeru, kterými se tento klient připojuje, pro sledování mimo domov. Sledovač zůstává ve stavu pryč",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
             "another": "Uložit tohoto a otevřít prázdný formulář pro dalšího"
           }
@@ -86,12 +88,14 @@
           "data": {
             "macs": "Klienti",
             "ports": "Fyzické porty",
+            "vpn_profiles": "Profily VPN",
             "name": "Název",
             "another": "Přidat dalšího klienta"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
             "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
+            "vpn_profiles": "Profily VPN serveru na routeru, kterými se tento klient připojuje, pro sledování mimo domov. Sledovač zůstává ve stavu pryč",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení",
             "another": "U posledního klienta zrušte zaškrtnutí. Pro dokončení bez přidání nechte prázdné i klienty"
           }
@@ -102,11 +106,13 @@
           "data": {
             "macs": "Klienti",
             "ports": "Fyzické porty",
+            "vpn_profiles": "Profily VPN",
             "name": "Název"
           },
           "data_description": {
             "macs": "Vyberte klienty hlášené zařízením nebo zadejte MAC adresy",
             "ports": "Porty, ke kterým je klient připojen kabelem, pro jeho rychlost spojení. Za switchem je to rychlost spojení switche",
+            "vpn_profiles": "Profily VPN serveru na routeru, kterými se tento klient připojuje, pro sledování mimo domov. Sledovač zůstává ve stavu pryč",
             "name": "Ponechte prázdné pro použití názvu, který hlásí zařízení"
           }
         }
@@ -114,7 +120,8 @@
       "error": {
         "invalid_mac": "Neplatná MAC adresa",
         "mac_monitored": "MAC adresa už patří jinému sledovanému klientovi",
-        "no_macs": "Přidejte alespoň jednu MAC adresu"
+        "no_macs": "Přidejte alespoň jednu MAC adresu",
+        "vpn_monitored": "Profil VPN již patří jinému sledovanému klientovi"
       },
       "abort": {
         "clients_added": "Sledovaní klienti byli přidáni",
@@ -647,7 +654,9 @@
         "name": "Připojení",
         "state": {
           "mlo": "MLO",
+          "openvpn": "OpenVPN",
           "wired": "Kabelové",
+          "wireguard": "WireGuard",
           "wireless_2g1": "Bezdrátová síť 2.4 GHz",
           "wireless_2g2": "Bezdrátová síť 2.4 GHz-2",
           "wireless_5g1": "Bezdrátová síť 5 GHz",
@@ -663,6 +672,9 @@
           "block": "Blokováno",
           "schedule": "Plán"
         }
+      },
+      "monitored_last_seen": {
+        "name": "Naposledy viděn"
       },
       "monitored_link_rate": {
         "name": "Rychlost spojení",
@@ -685,6 +697,9 @@
       },
       "monitored_node": {
         "name": "Uzel"
+      },
+      "monitored_public_ip": {
+        "name": "Veřejná IP"
       },
       "monitored_rx_rate": {
         "name": "Rychlost spojení (stahování)"

@@ -28,6 +28,7 @@ from homeassistant.helpers.device_registry import (
 
 from .const import (
     CONF_MACS,
+    CONF_VPN_PROFILES,
     DOMAIN,
     ENTRY_KEPT_SETTINGS,
     SUBENTRY_CLIENT,
@@ -291,6 +292,17 @@ def get_monitored(config_entry: ConfigEntry) -> dict[str, str]:
         for subentry_id, subentry in config_entry.subentries.items()
         if subentry.subentry_type == SUBENTRY_CLIENT
         for mac in subentry.data[CONF_MACS]
+    }
+
+
+def get_monitored_profiles(config_entry: ConfigEntry) -> dict[str, str]:
+    """Get the subentry of every VPN profile of a monitored client."""
+
+    return {
+        profile: subentry_id
+        for subentry_id, subentry in config_entry.subentries.items()
+        if subentry.subentry_type == SUBENTRY_CLIENT
+        for profile in subentry.data.get(CONF_VPN_PROFILES, [])
     }
 
 

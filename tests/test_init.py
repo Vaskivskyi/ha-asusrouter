@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from functools import partial
 from typing import Any
 from unittest.mock import AsyncMock, Mock, call, patch
 
@@ -173,6 +174,7 @@ def _get_entry() -> Mock:
         data=ENTRY_DATA,
         entry_id=ENTRY_ID,
         async_on_unload=Mock(),
+        subentries={},
     )
 
 
@@ -505,6 +507,33 @@ async def test_setup_entry_syncs_monitored(sync_monitored: Mock) -> None:
 
     entry.runtime_data.coordinators = {}
     await listener(hass, entry)
+
+
+@pytest.mark.parametrize("started", [False, True])
+async def test_setup_entry_follows_vpn(started: bool) -> None:
+    """Test that the VPN profiles are followed, read at once when new."""
+
+    follower = Mock(async_follow=Mock(return_value=started))
+    with (
+        patch(
+            "custom_components.asusrouter.ARRuntimeData",
+            side_effect=partial(ARRuntimeData, vpn=follower),
+        ),
+        patch(
+            "custom_components.asusrouter.async_refresh_profiles", AsyncMock()
+        ) as refresh,
+    ):
+        hass, entry, _ = await _async_setup()
+
+        follower.async_follow.assert_called_once_with(hass, entry)
+        entry.async_on_unload.assert_any_call(follower.async_stop)
+        # The first read of the setup is recent
+        refresh.assert_not_awaited()
+
+        await entry.add_update_listener.call_args.args[0](hass, entry)
+
+    assert follower.async_follow.call_args_list == [call(hass, entry)] * 2
+    assert refresh.await_args_list == [call(entry)] * started
 
 
 async def test_setup_entry_reloads_on_new_settings(

@@ -203,6 +203,14 @@ class ARSensorDescription(AREntityDescription, SensorEntityDescription):
 
 
 @dataclass(frozen=True, kw_only=True)
+class ARLastSeenDescription(ARSensorDescription):
+    """AsusRouter description of when a client was last seen."""
+
+    # The sensor follows the client itself
+    value_fn: Callable[[Any], Any] = lambda _: None
+
+
+@dataclass(frozen=True, kw_only=True)
 class ARSwitchDescription(ARToggleDescription, SwitchEntityDescription):
     """AsusRouter switch description."""
 
