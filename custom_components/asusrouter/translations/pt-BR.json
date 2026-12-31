@@ -19,6 +19,15 @@
           "ssl": "Usar conexão SSL"
         }
       },
+      "clients": {
+        "title": "Clientes",
+        "data": {
+          "automatic_clients": "Adicionar clientes automaticamente"
+        },
+        "data_description": {
+          "automatic_clients": "Adiciona cada cliente da sua rede como dispositivo quando ficar online. Se desativado, apenas os clientes que você escolher monitorar são adicionados\n\nVocê pode alterar isso depois nas opções"
+        }
+      },
       "reauth_confirm": {
         "title": "Reautenticação",
         "description": "O dispositivo `{host}` recusou as credenciais salvas",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Opções adicionais",
         "data": {
+          "automatic_clients": "Adicionar clientes automaticamente",
           "offline_clients": "Adicionar clientes offline",
           "tracker_attributes": "Atributos dos rastreadores de clientes"
         },
         "data_description": {
+          "automatic_clients": "Adiciona cada cliente da sua rede como dispositivo. Se desativado, apenas os clientes monitorados são adicionados\n\nOs clientes já adicionados são mantidos. Para removê-los, use o botão \"Limpar clientes\". Os clientes com um rastreador ativado são mantidos",
           "offline_clients": "Adiciona também os clientes que estão offline. Se desativado, um cliente é adicionado quando ficar online\n\nOs clientes já adicionados são mantidos. Para remover os que estão offline, use o botão \"Limpar clientes\"",
           "tracker_attributes": "Não recomendado. Causa registros adicionais no banco de dados. Os atributos são adicionados a todos os rastreadores de clientes\n\nAlternativa recomendada: use clientes monitorados (\"+ Adicionar cliente monitorado\") para adicionar sensores opcionais aos dispositivos que você deseja monitorar"
         }

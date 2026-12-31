@@ -44,7 +44,7 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from .bridge import ARBridge
-from .clients import adds_offline_clients
+from .clients import adds_clients, adds_offline_clients
 from .const import (
     BASE,
     CLIENT_RESULT_ADDED,
@@ -56,6 +56,7 @@ from .const import (
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
     CONF_ANOTHER,
+    CONF_AUTOMATIC_CLIENTS,
     CONF_DEFAULT_PORT,
     CONF_DEFAULT_SSL,
     CONF_DEFAULT_USERNAME,
@@ -73,6 +74,7 @@ from .const import (
     RESULT_NO_IDENTIFIER,
     RESULT_TIMEOUT,
     RESULT_UNKNOWN,
+    STEP_CLIENTS,
     STEP_CREDENTIALS,
     STEP_FIND,
     STEP_REAUTH_CONFIRM,
@@ -234,6 +236,18 @@ def _create_form_credentials(
     )
 
 
+def _create_form_clients() -> probatio.Schema:
+    """Create a form for the `clients` step."""
+
+    return probatio.Schema(
+        {
+            probatio.Required(
+                CONF_AUTOMATIC_CLIENTS, default=True
+            ): BooleanSelector(),
+        }
+    )
+
+
 def _create_form_reconfigure(
     user_input: Mapping[str, Any] | None = None,
 ) -> probatio.Schema:
@@ -298,6 +312,9 @@ def _create_form_options(config_entry: ConfigEntry) -> probatio.Schema:
 
     return probatio.Schema(
         {
+            probatio.Required(
+                CONF_AUTOMATIC_CLIENTS, default=adds_clients(config_entry)
+            ): BooleanSelector(),
             probatio.Required(
                 CONF_OFFLINE_CLIENTS,
                 default=adds_offline_clients(config_entry),
@@ -414,14 +431,30 @@ class ARFlowHandler(ConfigFlow, domain=DOMAIN):
                     reload_on_update=False,
                 )
 
-                return self.async_create_entry(
-                    title=configs[CONF_HOST], data=configs
-                )
+                self._configs = configs
+                return await self.async_step_clients()
 
         return self.async_show_form(
             step_id=STEP_CREDENTIALS,
             data_schema=_create_form_credentials(user_input),
             errors=errors,
+        )
+
+    async def async_step_clients(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Pick the clients to add, asked before the first ones are added."""
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._configs[CONF_HOST],
+                data=self._configs,
+                options=user_input,
+            )
+
+        return self.async_show_form(
+            step_id=STEP_CLIENTS, data_schema=_create_form_clients()
         )
 
     def _abort_if_other_device(self, entry: ConfigEntry) -> None:
@@ -523,6 +556,7 @@ class AROptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(
                 data={
+                    CONF_AUTOMATIC_CLIENTS: user_input[CONF_AUTOMATIC_CLIENTS],
                     CONF_OFFLINE_CLIENTS: user_input[CONF_OFFLINE_CLIENTS],
                     CONF_TRACKER_ATTRIBUTES: get_enabled_attributes(
                         user_input

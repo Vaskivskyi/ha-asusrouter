@@ -19,6 +19,15 @@
           "ssl": "SSL-Verbindung verwenden"
         }
       },
+      "clients": {
+        "title": "Clients",
+        "data": {
+          "automatic_clients": "Clients automatisch hinzufügen"
+        },
+        "data_description": {
+          "automatic_clients": "Fügt jeden Client deines Netzwerks als Gerät hinzu, sobald er online ist. Wenn deaktiviert, werden nur Clients hinzugefügt, die du überwachen möchtest\n\nDu kannst dies später in den Optionen ändern"
+        }
+      },
       "reauth_confirm": {
         "title": "Erneute Authentifizierung",
         "description": "Das Gerät `{host}` hat die gespeicherten Anmeldedaten abgelehnt",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Zusätzliche Optionen",
         "data": {
+          "automatic_clients": "Clients automatisch hinzufügen",
           "offline_clients": "Offline-Clients hinzufügen",
           "tracker_attributes": "Attribute der Client-Tracker"
         },
         "data_description": {
+          "automatic_clients": "Fügt jeden Client deines Netzwerks als Gerät hinzu. Wenn deaktiviert, werden nur überwachte Clients hinzugefügt\n\nBereits hinzugefügte Clients bleiben erhalten. Mit der Schaltfläche „Clients bereinigen“ entfernst du sie. Clients mit aktiviertem Tracker bleiben dabei erhalten",
           "offline_clients": "Fügt auch Clients hinzu, die offline sind. Wenn deaktiviert, wird ein Client hinzugefügt, sobald er online ist\n\nBereits hinzugefügte Clients bleiben erhalten. Mit der Schaltfläche „Clients bereinigen“ entfernst du die Offline-Clients",
           "tracker_attributes": "Nicht empfohlen. Verursacht zusätzliche Einträge in der Datenbank. Die Attribute werden allen Client-Trackern hinzugefügt\n\nEmpfohlene Alternative: Verwende überwachte Clients („+ Überwachten Client hinzufügen“), um optionale Sensoren für die gewünschten Geräte hinzuzufügen"
         }

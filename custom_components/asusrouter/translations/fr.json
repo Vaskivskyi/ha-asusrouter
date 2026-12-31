@@ -19,6 +19,15 @@
           "ssl": "Utiliser une connexion SSL"
         }
       },
+      "clients": {
+        "title": "Clients",
+        "data": {
+          "automatic_clients": "Ajouter les clients automatiquement"
+        },
+        "data_description": {
+          "automatic_clients": "Ajoute chaque client de votre réseau comme appareil dès qu'il est en ligne. Si désactivé, seuls les clients que vous choisissez de surveiller sont ajoutés\n\nVous pourrez modifier ce choix plus tard dans les options"
+        }
+      },
       "reauth_confirm": {
         "title": "Réauthentification",
         "description": "L'appareil `{host}` a refusé les identifiants enregistrés",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Options supplémentaires",
         "data": {
+          "automatic_clients": "Ajouter les clients automatiquement",
           "offline_clients": "Ajouter les clients hors ligne",
           "tracker_attributes": "Attributs des traqueurs de clients"
         },
         "data_description": {
+          "automatic_clients": "Ajoute chaque client de votre réseau comme appareil. Si désactivé, seuls les clients surveillés sont ajoutés\n\nLes clients déjà ajoutés restent. Pour les supprimer, utilisez le bouton « Nettoyer les clients ». Les clients dont le traqueur est activé sont conservés",
           "offline_clients": "Ajoute aussi les clients hors ligne. Si désactivé, un client est ajouté dès qu'il est en ligne\n\nLes clients déjà ajoutés restent. Pour supprimer ceux qui sont hors ligne, utilisez le bouton « Nettoyer les clients »",
           "tracker_attributes": "Non recommandé. Entraîne des enregistrements supplémentaires dans la base de données. Les attributs sont ajoutés à tous les traqueurs de clients\n\nAlternative recommandée : utilisez les clients surveillés (« + Ajouter un client surveillé ») pour ajouter des capteurs optionnels aux appareils que vous souhaitez surveiller"
         }

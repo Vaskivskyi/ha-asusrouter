@@ -19,6 +19,15 @@
           "ssl": "使用 SSL 連線"
         }
       },
+      "clients": {
+        "title": "用戶端",
+        "data": {
+          "automatic_clients": "自動新增用戶端"
+        },
+        "data_description": {
+          "automatic_clients": "在網路中的用戶端上線後，將其新增為裝置。關閉時，僅新增您選擇監控的用戶端\n\n您之後可以在選項中變更此設定"
+        }
+      },
       "reauth_confirm": {
         "title": "重新驗證",
         "description": "裝置 `{host}` 拒絕了已儲存的登入憑證",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "其他選項",
         "data": {
+          "automatic_clients": "自動新增用戶端",
           "offline_clients": "新增離線用戶端",
           "tracker_attributes": "用戶端追蹤器屬性"
         },
         "data_description": {
+          "automatic_clients": "將網路中的每個用戶端新增為裝置。關閉時，僅新增受監控的用戶端\n\n已新增的用戶端會保留。若要移除，請使用「清理用戶端」按鈕。追蹤器已啟用的用戶端會保留",
           "offline_clients": "同時新增離線的用戶端。關閉時，用戶端會在上線後新增\n\n已新增的用戶端會保留。若要移除離線的用戶端，請使用「清理用戶端」按鈕",
           "tracker_attributes": "不建議使用。會在資料庫中產生額外的記錄。這些屬性會新增至所有用戶端追蹤器\n\n建議的替代方式：使用受監控的用戶端（「+ 新增受監控的用戶端」），為您想監控的裝置新增選用的感測器"
         }

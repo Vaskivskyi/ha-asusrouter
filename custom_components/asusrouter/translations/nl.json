@@ -19,6 +19,15 @@
           "ssl": "SSL-verbinding gebruiken"
         }
       },
+      "clients": {
+        "title": "Clients",
+        "data": {
+          "automatic_clients": "Clients automatisch toevoegen"
+        },
+        "data_description": {
+          "automatic_clients": "Voegt elke client van je netwerk toe als apparaat zodra deze online is. Indien uitgeschakeld, worden alleen de clients toegevoegd die je wilt volgen\n\nJe kunt dit later wijzigen in de opties"
+        }
+      },
       "reauth_confirm": {
         "title": "Opnieuw authenticeren",
         "description": "Apparaat `{host}` heeft de opgeslagen inloggegevens geweigerd",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Extra opties",
         "data": {
+          "automatic_clients": "Clients automatisch toevoegen",
           "offline_clients": "Offline clients toevoegen",
           "tracker_attributes": "Attributen van clienttrackers"
         },
         "data_description": {
+          "automatic_clients": "Voegt elke client van je netwerk toe als apparaat. Indien uitgeschakeld, worden alleen gevolgde clients toegevoegd\n\nAl toegevoegde clients blijven behouden. Gebruik de knop \"Clients opschonen\" om ze te verwijderen. Clients met een ingeschakelde tracker blijven behouden",
           "offline_clients": "Voegt ook clients toe die offline zijn. Indien uitgeschakeld, wordt een client toegevoegd zodra deze online is\n\nAl toegevoegde clients blijven behouden. Gebruik de knop \"Clients opschonen\" om de offline clients te verwijderen",
           "tracker_attributes": "Niet aanbevolen. Veroorzaakt extra records in de database. De attributen worden aan alle clienttrackers toegevoegd\n\nAanbevolen alternatief: gebruik gevolgde clients (\"+ Gevolgde client toevoegen\") om optionele sensoren toe te voegen voor de apparaten die je wilt volgen"
         }

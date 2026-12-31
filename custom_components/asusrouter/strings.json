@@ -19,6 +19,15 @@
           "ssl": "Use SSL connection"
         }
       },
+      "clients": {
+        "title": "Clients",
+        "data": {
+          "automatic_clients": "Add clients automatically"
+        },
+        "data_description": {
+          "automatic_clients": "Adds every client of your network as a device once it is online. When off, only the clients you choose to monitor are added\n\nYou can change this later in the options"
+        }
+      },
       "reauth_confirm": {
         "title": "Re-authentication",
         "description": "Device `{host}` refused the saved credentials",
@@ -1271,10 +1280,12 @@
       "init": {
         "title": "Additional options",
         "data": {
+          "automatic_clients": "Add clients automatically",
           "offline_clients": "Add offline clients",
           "tracker_attributes": "Client tracker attributes"
         },
         "data_description": {
+          "automatic_clients": "Adds every client of your network as a device. When off, only monitored clients are added\n\nClients already added stay. To remove them, use the \"Clean up clients\" button. It keeps the clients with an enabled tracker",
           "offline_clients": "Also adds clients which are offline. When off, a client is added once it is online\n\nClients already added stay. To remove the offline ones, use the \"Clean up clients\" button",
           "tracker_attributes": "Not recommended. Causes additional records in the database. The attributes are added to all client device trackers\n\nRecommended alternative: use monitored clients (\"+ Add monitored client\") to add optional sensors for the devices you would like to monitor"
         }

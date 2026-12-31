@@ -52,6 +52,7 @@ from custom_components.asusrouter.const import (
     CLIENT_STEP_RECONFIGURE,
     CLIENT_STEP_USER,
     CONF_ANOTHER,
+    CONF_AUTOMATIC_CLIENTS,
     CONF_MACS,
     CONF_OFFLINE_CLIENTS,
     CONF_PORTS,
@@ -65,6 +66,7 @@ from custom_components.asusrouter.const import (
     RESULT_TIMEOUT,
     RESULT_UNKNOWN,
     RESULT_WRONG_CREDENTIALS,
+    STEP_CLIENTS,
     STEP_CREDENTIALS,
     STEP_FIND,
     STEP_REAUTH_CONFIRM,
@@ -380,7 +382,7 @@ async def test_flow_step_credentials_error(
 async def test_flow_step_credentials_success(
     flow: tuple[ARFlowHandler, FlowMocks],
 ) -> None:
-    """Test that a successful connection creates the entry."""
+    """Test that a successful connection moves to the clients step."""
 
     handler, mocks = flow
     handler._configs = HOST_DATA.copy()
@@ -392,7 +394,30 @@ async def test_flow_step_credentials_success(
     mocks.abort_configured.assert_called_once_with(
         updates={CONF_HOST: HOST}, reload_on_update=False
     )
-    mocks.entry.assert_called_once_with(title=HOST, data=ENTRY_DATA)
+    mocks.entry.assert_not_called()
+    form = mocks.form.call_args.kwargs
+    assert form["step_id"] == STEP_CLIENTS
+    (automatic,) = form["data_schema"].schema
+    assert automatic == CONF_AUTOMATIC_CLIENTS
+    assert automatic.default() is True
+
+
+@pytest.mark.parametrize("automatic", [True, False])
+async def test_flow_step_clients(
+    flow: tuple[ARFlowHandler, FlowMocks], automatic: bool
+) -> None:
+    """Test that the entry starts with the picked clients."""
+
+    handler, mocks = flow
+    handler._configs = ENTRY_DATA.copy()
+
+    await handler.async_step_clients({CONF_AUTOMATIC_CLIENTS: automatic})
+
+    mocks.entry.assert_called_once_with(
+        title=HOST,
+        data=ENTRY_DATA,
+        options={CONF_AUTOMATIC_CLIENTS: automatic},
+    )
 
 
 # ---------------------------
@@ -734,11 +759,16 @@ def _options_flow(options: dict[str, Any]) -> AROptionsFlow:
 
 
 @pytest.mark.parametrize(
-    ("options", "offline", "expected"),
+    ("options", "automatic", "offline", "expected"),
     [
-        ({}, False, []),
+        ({}, True, False, []),
         (
-            {CONF_OFFLINE_CLIENTS: True, CONF_TRACKER_ATTRIBUTES: ["rssi"]},
+            {
+                CONF_AUTOMATIC_CLIENTS: False,
+                CONF_OFFLINE_CLIENTS: True,
+                CONF_TRACKER_ATTRIBUTES: ["rssi"],
+            },
+            False,
             True,
             ["rssi"],
         ),
@@ -746,16 +776,21 @@ def _options_flow(options: dict[str, Any]) -> AROptionsFlow:
     ids=["default", "saved"],
 )
 async def test_options_step_init_form(
-    options: dict[str, Any], offline: bool, expected: list[str]
+    options: dict[str, Any],
+    automatic: bool,
+    offline: bool,
+    expected: list[str],
 ) -> None:
-    """Test that the form shows the saved options, nothing on at first."""
+    """Test that the form shows the saved options or the defaults."""
 
     result = await _options_flow(options).async_step_init()
 
     assert result["step_id"] == OPTIONS_STEP_INIT
     schema = result["data_schema"]
     assert schema is not None
-    offline_clients, field = schema.schema
+    automatic_clients, offline_clients, field = schema.schema
+    assert automatic_clients == CONF_AUTOMATIC_CLIENTS
+    assert automatic_clients.default() is automatic
     assert offline_clients == CONF_OFFLINE_CLIENTS
     assert offline_clients.default() is offline
     assert field == CONF_TRACKER_ATTRIBUTES
@@ -774,10 +809,15 @@ async def test_options_step_init_save(
 
     flow = _options_flow({CONF_TRACKER_ATTRIBUTES: ["node"]})
     result = await flow.async_step_init(
-        {CONF_OFFLINE_CLIENTS: True, **user_input}
+        {
+            CONF_AUTOMATIC_CLIENTS: False,
+            CONF_OFFLINE_CLIENTS: True,
+            **user_input,
+        }
     )
 
     assert result["data"] == {
+        CONF_AUTOMATIC_CLIENTS: False,
         CONF_OFFLINE_CLIENTS: True,
         CONF_TRACKER_ATTRIBUTES: expected,
     }

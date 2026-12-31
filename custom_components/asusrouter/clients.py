@@ -23,7 +23,7 @@ from homeassistant.helpers.device_registry import (
     DeviceInfo,
 )
 
-from .const import CONF_OFFLINE_CLIENTS, DOMAIN
+from .const import CONF_AUTOMATIC_CLIENTS, CONF_OFFLINE_CLIENTS, DOMAIN
 from .helpers import (
     get_device_macs,
     get_monitored,
@@ -63,26 +63,39 @@ def get_client_link(
     return None if device is None else device.via_device_id
 
 
+def adds_clients(config_entry: ConfigEntry) -> bool:
+    """Check whether clients are added without being monitored, by default."""
+
+    return bool(config_entry.options.get(CONF_AUTOMATIC_CLIENTS, True))
+
+
 def adds_offline_clients(config_entry: ConfigEntry) -> bool:
     """Check whether the offline clients are added too, not by default."""
 
     return bool(config_entry.options.get(CONF_OFFLINE_CLIENTS, False))
 
 
+def _is_wanted(config_entry: ConfigEntry, client: ARClient) -> bool:
+    """Check whether the options add a client which is not monitored."""
+
+    return adds_clients(config_entry) and (
+        client.online or adds_offline_clients(config_entry)
+    )
+
+
 def is_client_added(
     coordinator: ARCoordinator[Any], device_mac: MacAddress, mac: MacAddress
 ) -> bool:
-    """Check whether a client gets its tracker, an offline one only kept."""
+    """Check whether a client gets its tracker, a known one keeps it."""
 
     config_entry = coordinator.config_entry
     if (
-        coordinator.data[mac].online
-        or adds_offline_clients(config_entry)
+        _is_wanted(config_entry, coordinator.data[mac])
         or get_monitored_subentry(config_entry, mac) is not None
     ):
         return True
 
-    # Added before, else a restart drops the tracker of an offline client
+    # Added before, else a restart drops the tracker
     return (
         er.async_get(coordinator.hass).async_get_entity_id(
             DEVICE_TRACKER_DOMAIN,
@@ -120,9 +133,10 @@ def _get_wanted(config_entry: ARConfigEntry) -> set[str] | None:
     if not (reported := _get_reported(config_entry)):
         return None
 
-    offline = adds_offline_clients(config_entry)
     return {
-        mac for mac, client in reported.items() if offline or client.online
+        mac
+        for mac, client in reported.items()
+        if _is_wanted(config_entry, client)
     }
 
 

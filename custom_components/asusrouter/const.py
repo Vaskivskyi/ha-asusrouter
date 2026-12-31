@@ -61,12 +61,14 @@ RESULT_TIMEOUT = "timeout"
 RESULT_UNKNOWN = "unknown"
 RESULT_WRONG_CREDENTIALS = "wrong_credentials"
 
+STEP_CLIENTS = "clients"
 STEP_CREDENTIALS = "credentials"
 STEP_FIND = "find"
 STEP_REAUTH_CONFIRM = "reauth_confirm"
 STEP_RECONFIGURE = "reconfigure"
 
 # Options flow
+CONF_AUTOMATIC_CLIENTS = "automatic_clients"
 CONF_OFFLINE_CLIENTS = "offline_clients"
 CONF_TRACKER_ATTRIBUTES = "tracker_attributes"
 OPTIONS_STEP_INIT = "init"
