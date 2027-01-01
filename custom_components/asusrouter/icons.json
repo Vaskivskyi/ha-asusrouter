@@ -1,6 +1,9 @@
 {
   "entity": {
     "binary_sensor": {
+      "ai_app": {
+        "default": "mdi:application-outline"
+      },
       "backhaul_network": {
         "default": "mdi:access-point-network-off",
         "state": {
@@ -190,6 +193,9 @@
       }
     },
     "sensor": {
+      "ai_board_port": {
+        "default": "mdi:ethernet"
+      },
       "aimesh": {
         "default": "mdi:devices"
       },
@@ -551,6 +557,11 @@
       "firmware_beta": {
         "default": "mdi:update"
       }
+    }
+  },
+  "services": {
+    "ask_assistant": {
+      "service": "mdi:chat-question-outline"
     }
   }
 }

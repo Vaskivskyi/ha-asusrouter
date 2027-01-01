@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 import re
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from asusrouter import AsusRouterError
 from asusrouter.error import AsusRouterConnectionError, AsusRouterTimeoutError
+from asusrouter.modules.ai import (
+    ARAIBoardRefreshAction,
+    ARAIBoardSourceUniversal,
+    ARAIBoardState,
+)
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshSourceUniversal,
@@ -40,6 +46,7 @@ import pytest
 from custom_components.asusrouter import ARRuntimeData
 from custom_components.asusrouter.const import UPDATE_INTERVAL
 from custom_components.asusrouter.coordinator import (
+    ARAIBoardCoordinator,
     ARClientsCountCoordinator,
     ARCoordinator,
     ARCsiCoordinator,
@@ -649,3 +656,137 @@ async def test_csi_reads_again_after_setup() -> None:
     entry.runtime_data.coordinators = {ARCsiSourceUniversal: coordinator}
     await coordinator._async_update_data()
     assert coordinator.update_interval == UPDATE_INTERVAL
+
+
+def _get_ai_board(
+    content: Any,
+) -> tuple[ARAIBoardCoordinator, AsyncMock, Mock]:
+    """Create the coordinator of the AI board, its actions and the clock."""
+
+    entry = _get_entry(content)
+    run_action = AsyncMock()
+    entry.runtime_data.bridge.api.async_run_action = run_action
+    clock = Mock(return_value=0)
+    hass = Mock()
+    hass.loop.time = clock
+    coordinator = ARAIBoardCoordinator(hass, entry, ARAIBoardSourceUniversal)
+    return coordinator, run_action, clock
+
+
+@pytest.mark.parametrize("last", [True, False, None])
+async def test_ai_board_no_answer(last: bool | None) -> None:
+    """Test that only a third missing answer means offline."""
+
+    content = ARAIBoardState(online=None, firmware="1.0")
+    kept = ARAIBoardState(online=last, firmware="1.0")
+    coordinator, run_action, clock = _get_ai_board(content)
+    data: Any = kept
+    coordinator.data = data
+
+    # Time, online, number of the requests sent, whether read again soon
+    for now, online, asked, soon in (
+        # Never asked before
+        (0, last, 1, True),
+        # Too early for the answer
+        (2, last, 1, True),
+        # Can be a request of the web panel
+        (10, last, 1, True),
+        (20, last, 2, True),
+        (30, False, 3, False),
+        (60, False, 4, False),
+    ):
+        clock.return_value = now
+        result: Any = await coordinator._async_update_data()
+
+        assert result == ARAIBoardState(online=online, firmware="1.0")
+        assert run_action.await_count == asked
+        assert (coordinator.update_interval != UPDATE_INTERVAL) is soon
+    run_action.assert_awaited_with(ARAIBoardRefreshAction())
+
+
+async def test_ai_board_first_read() -> None:
+    """Test that the state stays unknown before the first answer."""
+
+    content = ARAIBoardState(online=None)
+    coordinator, run_action, _ = _get_ai_board(content)
+
+    assert await coordinator._async_update_data() == content
+    run_action.assert_awaited_once()
+
+
+async def test_ai_board_answer() -> None:
+    """Test that an answer ends the count of the missing ones."""
+
+    coordinator, run_action, clock = _get_ai_board(ARAIBoardState(online=True))
+    fetch: Any = coordinator.config_entry.runtime_data.bridge.async_fetch
+    data: Any = ARAIBoardState(online=True)
+    coordinator.data = data
+    results = []
+
+    for now, online in enumerate((True, None, None, True, None, None)):
+        clock.return_value = now * 10
+        fetch.return_value = ARAIBoardState(online=online)
+        result: Any = await coordinator._async_update_data()
+        results.append(result.online)
+
+    assert all(results)
+    # Not at the first missing answer of each row
+    assert run_action.await_count == 4  # noqa: PLR2004
+
+
+@pytest.mark.parametrize("last", [ARAIBoardState(online=True), None])
+async def test_ai_board_installing(last: ARAIBoardState | None) -> None:
+    """Test that the board is not asked while it installs something."""
+
+    content = ARAIBoardState(installing=True)
+    coordinator, run_action, clock = _get_ai_board(content)
+    data: Any = last
+    coordinator.data = data
+
+    for now in (0, 3599):
+        clock.return_value = now
+        result: Any = await coordinator._async_update_data()
+        assert result.online is (last.online if last else None)
+    assert coordinator.update_interval == timedelta(seconds=5)
+    run_action.assert_not_awaited()
+
+    # A stuck installation does not stop the refresh forever
+    clock.return_value = 3600
+    await coordinator._async_update_data()
+    assert coordinator.update_interval == UPDATE_INTERVAL
+    run_action.assert_awaited_once_with(ARAIBoardRefreshAction())
+
+
+async def test_ai_board_installed() -> None:
+    """Test that the web panel can read the result of an installation."""
+
+    coordinator, run_action, _ = _get_ai_board(ARAIBoardState(installing=True))
+    fetch: Any = coordinator.config_entry.runtime_data.bridge.async_fetch
+    await coordinator._async_update_data()
+
+    fetch.return_value = ARAIBoardState(online=True)
+    await coordinator._async_update_data()
+    assert coordinator.update_interval != UPDATE_INTERVAL
+    run_action.assert_not_awaited()
+
+    await coordinator._async_update_data()
+    run_action.assert_awaited_once_with(ARAIBoardRefreshAction())
+
+
+async def test_ai_board_refresh_failed() -> None:
+    """Test that a failed refresh keeps the data."""
+
+    content = ARAIBoardState(online=True)
+    coordinator, run_action, _ = _get_ai_board(content)
+    run_action.side_effect = AsusRouterError("Refused")
+
+    assert await coordinator._async_update_data() == content
+
+
+async def test_ai_board_no_data() -> None:
+    """Test that nothing is asked without a state."""
+
+    coordinator, run_action, _ = _get_ai_board(None)
+
+    assert await coordinator._async_update_data() == {}
+    run_action.assert_not_awaited()

@@ -5,11 +5,17 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
 from asusrouter import AsusRouterError
+from asusrouter.modules.ai import (
+    ARAIBoardRefreshAction,
+    ARAIBoardSource,
+    ARAIBoardState,
+)
 from asusrouter.modules.aimesh import (
     ARAiMeshNode,
     ARAiMeshSource,
@@ -39,6 +45,15 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 _SETUP_INTERVAL = timedelta(seconds=1)
+# The AI board answers a refresh in about 4 seconds
+_AI_BOARD_ANSWER = 8
+_AI_BOARD_INTERVAL = timedelta(seconds=10)
+# An answer can get lost or be cleared by the web panel, three mean offline
+_AI_BOARD_OFFLINE = 3
+# The web panel gives an installation on the AI board an hour as well
+_AI_BOARD_INSTALL = 3600
+# An installation takes minutes, its progress has to be followed
+_AI_BOARD_PROGRESS = timedelta(seconds=5)
 
 
 class ARCoordinator[DataT](DataUpdateCoordinator[DataT], ABC):
@@ -149,6 +164,82 @@ class ARTopologyCoordinator(ARCoordinator[ARAiMeshTopology]):
         return self.data.nodes.get(mac)
 
 
+class ARAIBoardCoordinator(ARStateCoordinator):
+    """Coordinator of the AI board, which has to be asked for its state."""
+
+    # When the state was asked for, None before the first time
+    _asked: float | None = None
+    # When the running installation was first seen
+    _install_seen: float | None = None
+    # Number of the reads in a row without an answer
+    _missed = 0
+
+    def _is_installing(self, content: ARAIBoardState, now: float) -> bool:
+        """Check whether an installation runs or has just ended."""
+
+        if not content.installing:
+            # The web panel still has to read the result
+            ended = self._install_seen is not None
+            self._install_seen = None
+            return ended
+        if self._install_seen is None:
+            self._install_seen = now
+        # A stuck installation ends by itself
+        return now - self._install_seen < _AI_BOARD_INSTALL
+
+    def _can_ask(self, content: ARAIBoardState, now: float) -> bool:
+        """Check whether a refresh disturbs no other request."""
+
+        if self._is_installing(content, now):
+            self._missed = 0
+            return False
+        if content.online is not None or self._asked is None:
+            self._missed = 0
+            return True
+        if now - self._asked < _AI_BOARD_ANSWER:
+            return False
+
+        # The first time it can be the request of the web panel that is open
+        self._missed = min(self._missed + 1, _AI_BOARD_OFFLINE)
+        return self._missed > 1
+
+    async def _async_update_data(self) -> Any:
+        """Read the last answer and ask for the next one."""
+
+        content: Any = await super()._async_update_data()
+        if not isinstance(content, ARAIBoardState):
+            return content
+
+        now = self.hass.loop.time()
+        first = self._asked is None
+        can_ask = self._can_ask(content, now)
+        last: Any = self.data
+        if content.online is None and last:
+            offline = self._missed == _AI_BOARD_OFFLINE
+            content = replace(content, online=not offline and last.online)
+
+        if content.installing:
+            self.update_interval = (
+                UPDATE_INTERVAL if can_ask else _AI_BOARD_PROGRESS
+            )
+        elif can_ask and not first and self._missed in (0, _AI_BOARD_OFFLINE):
+            self.update_interval = UPDATE_INTERVAL
+        else:
+            # Read again soon when there is no answer yet
+            self.update_interval = _AI_BOARD_INTERVAL
+        if not can_ask:
+            return content
+
+        self._asked = now
+        try:
+            await self.config_entry.runtime_data.bridge.api.async_run_action(
+                ARAIBoardRefreshAction()
+            )
+        except AsusRouterError as ex:
+            _LOGGER.debug("Cannot refresh the AI board: %s", ex)
+        return content
+
+
 class ARClientsCountCoordinator(ARCoordinator[ARClientsCount]):
     """Coordinator of the connected clients counts."""
 
@@ -208,6 +299,7 @@ class ARTrafficCoordinator(ARStateCoordinator):
 
 # Sources with a coordinator of their own
 _COORDINATORS: dict[type[ARDataSource], type[ARCoordinator[Any]]] = {
+    ARAIBoardSource: ARAIBoardCoordinator,
     ARAiMeshSource: ARTopologyCoordinator,
     ARClientsCountSource: ARClientsCountCoordinator,
     ARCsiSource: ARCsiCoordinator,

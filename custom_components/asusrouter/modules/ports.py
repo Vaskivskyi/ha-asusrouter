@@ -29,10 +29,12 @@ def _get_ports(
         port[ARPortProperty.NATIVE_NAME]: port
         for port in data.ports
         if port.get(ARPortProperty.KIND) is kind
+        # Belongs to the device of the AI board
+        and port.get(ARPortProperty.ROLE) is not ARPortType.AI
     }
 
 
-def _get_rate(
+def get_port_rate(
     port: dict[ARPortProperty, Any] | None, key: ARPortProperty
 ) -> int | None:
     """Get a rate of a port in Mbit/s."""
@@ -44,7 +46,7 @@ def _get_rate(
     return rate.value
 
 
-def _get_attributes(port: dict[ARPortProperty, Any]) -> dict[str, Any]:
+def get_port_attributes(port: dict[ARPortProperty, Any]) -> dict[str, Any]:
     """Get the attributes of a port."""
 
     return {
@@ -52,7 +54,7 @@ def _get_attributes(port: dict[ARPortProperty, Any]) -> dict[str, Any]:
             capability.name.lower()
             for capability in port.get(ARPortProperty.CAPABILITIES, [])
         ),
-        "max_rate": _get_rate(port, ARPortProperty.MAX_RATE),
+        "max_rate": get_port_rate(port, ARPortProperty.MAX_RATE),
         "role": to_value(port.get(ARPortProperty.ROLE), ARPortType),
     }
 
@@ -71,8 +73,8 @@ def _get_port_sensor(*, usb: bool) -> ARSensorDescription:
         unique_id_fn=lambda name: f"Port {name}",
         placeholders_fn=lambda name: {"port": name},
         # A port that is down reports 0
-        value_fn=lambda port: _get_rate(port, ARPortProperty.LINK_RATE),
-        attributes_fn=_get_attributes,
+        value_fn=lambda port: get_port_rate(port, ARPortProperty.LINK_RATE),
+        attributes_fn=get_port_attributes,
         device_class=SensorDeviceClass.DATA_RATE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,

@@ -9,7 +9,7 @@ from asusrouter.modules.firmware import ARFirmwareCommand
 
 from custom_components.asusrouter import button
 from custom_components.asusrouter.button import ARButton
-from custom_components.asusrouter.modules import BUTTONS
+from custom_components.asusrouter.modules import BUTTONS, aimesh
 from tests.helpers import MAC, assert_setup_entry
 
 
@@ -23,7 +23,9 @@ async def test_press() -> None:
     """Test that pressing runs the action without reading anything back."""
 
     action_fn = Mock()
-    description = replace(BUTTONS[0], action_fn=action_fn, press_fn=None)
+    description = replace(
+        aimesh.BUTTONS[0], action_fn=action_fn, press_fn=None
+    )
     entity = ARButton(Mock(), description, MAC)
     data = Mock()
 
@@ -45,7 +47,7 @@ async def test_press_fn() -> None:
     """Test that a button of Home Assistant runs there, not on the device."""
 
     press_fn = Mock()
-    description = replace(BUTTONS[0], action_fn=None, press_fn=press_fn)
+    description = replace(aimesh.BUTTONS[0], action_fn=None, press_fn=press_fn)
     coordinator = Mock()
     entity = ARButton(coordinator, description, MAC)
     entity.hass = Mock()
@@ -61,7 +63,7 @@ async def test_press_install() -> None:
     """Test that a button installing a firmware runs no action itself."""
 
     description = replace(
-        BUTTONS[0],
+        aimesh.BUTTONS[0],
         action_fn=None,
         press_fn=None,
         install_command=ARFirmwareCommand.INSTALL_ALL,
@@ -81,7 +83,7 @@ async def test_press_run() -> None:
 
     run_fn = AsyncMock()
     description = replace(
-        BUTTONS[0], action_fn=None, press_fn=None, run_fn=run_fn
+        aimesh.BUTTONS[0], action_fn=None, press_fn=None, run_fn=run_fn
     )
     coordinator = Mock()
     entity = ARButton(coordinator, description, MAC)
@@ -94,7 +96,7 @@ async def test_press_run() -> None:
 async def test_press_nothing() -> None:
     """Test that a button with neither runs nothing."""
 
-    description = replace(BUTTONS[0], action_fn=None, press_fn=None)
+    description = replace(aimesh.BUTTONS[0], action_fn=None, press_fn=None)
     entity = ARButton(Mock(), description, MAC)
 
     with patch.object(ARButton, "_async_run_action", AsyncMock()) as run:
@@ -106,4 +108,4 @@ async def test_press_nothing() -> None:
 def test_no_value() -> None:
     """Test that a button reads no value from its source."""
 
-    assert BUTTONS[0].value_fn({"key": "value"}) is None
+    assert aimesh.BUTTONS[0].value_fn({"key": "value"}) is None
