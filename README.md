@@ -14,7 +14,7 @@
 
 </div>
 
-[☕ Buy Me A Coffee](https://www.buymeacoffee.com/vaskivskyi) | [📖 Docs](https://asusrouter.vaskivskyi.com/integration/) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | ⭐️ Star: [Library](https://github.com/Vaskivskyi/asusrouter) & [Integration](https://github.com/Vaskivskyi/ha-asusrouter)
+[☕ Buy Me A Coffee](https://www.buymeacoffee.com/vaskivskyi) | [📖 Docs](https://asusrouter.vaskivskyi.com/integration/) | [📑 Changelog](https://asusrouter.vaskivskyi.com/changelog/integration/) | [💬 Discord](https://discord.gg/SepFHSj2nw) | ⭐️ Star: [Library](https://github.com/Vaskivskyi/asusrouter) & [Integration](https://github.com/Vaskivskyi/ha-asusrouter)
 
 ## AsusRouter
 
@@ -72,7 +72,7 @@ The setup asks for:
 - Port, `0` for the default one (`8443` with SSL, `80` without)
 - Whether to use an SSL connection (on by default)
 
-The integration has no options: every entity is created from what the device reports. Connection settings can be changed later with **Reconfigure** in the entry menu
+Entities are created from what the device reports. **Configure** in the entry menu has a few [additional options](https://asusrouter.vaskivskyi.com/integration/configuration/#additional-options) for clients. Connection settings can be changed later with **Reconfigure** in the entry menu
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -169,7 +169,7 @@ Planned features are on the [Roadmap](https://asusrouter.vaskivskyi.com/roadmap/
 
 ### Issues and pull requests
 
-If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
+If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). For quick help or a chat, join the [Discord server](https://discord.gg/SepFHSj2nw). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
