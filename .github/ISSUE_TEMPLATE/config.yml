@@ -6,3 +6,6 @@ contact_links:
   - name: Question
     url: https://github.com/Vaskivskyi/ha-asusrouter/discussions/new?category=q-a
     about: Ask how to use the integration in Discussions
+  - name: Discord
+    url: https://discord.gg/SepFHSj2nw
+    about: Get quick help with the integration or chat with other users

@@ -13,4 +13,4 @@ The setup asks for:
 - Port, `0` for the default one (`8443` with SSL, `80` without)
 - Whether to use an SSL connection (on by default)
 
-The integration has no options: every entity is created from what the device reports. Connection settings can be changed later with **Reconfigure** in the entry menu
+Entities are created from what the device reports. **Configure** in the entry menu has a few [additional options](https://asusrouter.vaskivskyi.com/integration/configuration/#additional-options) for clients. Connection settings can be changed later with **Reconfigure** in the entry menu

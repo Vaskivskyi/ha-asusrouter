@@ -2,7 +2,7 @@
 
 ### Issues and pull requests
 
-If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
+If you have found an issue, open an [issue](https://github.com/Vaskivskyi/ha-asusrouter/issues/new/choose). Feature ideas and questions are welcome in [Discussions](https://github.com/Vaskivskyi/ha-asusrouter/discussions). For quick help or a chat, join the [Discord server](https://discord.gg/SepFHSj2nw). [Pull requests](https://github.com/Vaskivskyi/ha-asusrouter/pulls) are welcome as well
 
 ### Other support
 
