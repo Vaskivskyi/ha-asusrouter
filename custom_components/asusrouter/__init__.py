@@ -22,11 +22,15 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+)
+from homeassistant.helpers.typing import ConfigType
 
 from .bridge import ARBridge
 from .clients import async_sync_clients, can_remove_client
-from .const import ENTRY_KEPT_SETTINGS, ENTRY_VERSION
+from .const import DOMAIN, ENTRY_KEPT_SETTINGS, ENTRY_VERSION
 from .coordinator import (
     ARCoordinator,
     ARTopologyCoordinator,
@@ -39,6 +43,7 @@ from .helpers import get_entry_unique_id, get_settings, is_client_device
 from .modules import DESCRIPTIONS
 from .monitored import async_adopt_rules, async_sync_monitored
 from .ownership import async_hand_back, async_take_over, get_owned_devices
+from .services import async_setup_services
 from .topology import (
     async_register_devices,
     async_remove_stale_devices,
@@ -57,6 +62,8 @@ if TYPE_CHECKING:
     from .entity import AREntityDescription
 
 _LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -106,6 +113,13 @@ class ARRuntimeData:
 
 
 type ARConfigEntry = ConfigEntry[ARRuntimeData]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up the actions, available without a loaded entry too."""
+
+    async_setup_services(hass)
+    return True
 
 
 async def async_migrate_entry(

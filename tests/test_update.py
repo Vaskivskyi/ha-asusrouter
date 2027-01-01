@@ -333,3 +333,85 @@ async def test_install_node_failed(
     assert error.value.translation_key == translation_key
     assert run_action.await_count == calls
     assert UpdateEntityFeature.INSTALL not in entity.supported_features
+
+
+@pytest.mark.usefixtures("_no_wait")
+async def test_install_progress() -> None:
+    """Test that the progress and the version are kept until the end."""
+
+    shown: list[tuple[Any, ...]] = []
+
+    def _read(_: Any) -> str:
+        """Take the next version, after the next data of the board."""
+
+        if not entity.in_progress:
+            return "1.0"
+        entity._handle_coordinator_update()
+        return next(versions)
+
+    versions = iter(["1.0", "1.0", "2.0"])
+    entity = _get_update(
+        value_fn=_read,
+        # No longer offered once it is written
+        latest_fn=Mock(side_effect=["2.0", "1.0"]),
+        install_action_fn=lambda mac: ARFirmwareNodeInstallAction(node=mac),
+        install_progress_fn=Mock(side_effect=[None, 19, None]),
+    )
+    bridge: Any = entity.coordinator.config_entry.runtime_data.bridge
+    bridge.installing = False
+    bridge.api.async_run_action = AsyncMock(return_value=True)
+    entity.entity_id = "update.test"
+
+    def _write() -> None:
+        """Remember what is shown."""
+
+        shown.append(
+            (
+                entity.in_progress,
+                entity.update_percentage,
+                entity.latest_version,
+            )
+        )
+
+    with (
+        patch.object(entity, "async_write_ha_state", _write),
+        patch.object(entity, "_update_name"),
+    ):
+        await entity.async_install(None, False)
+        assert entity.in_progress is False
+        # No installation, so the progress is not read again
+        entity._handle_coordinator_update()
+
+    assert shown[:-1] == [
+        (True, None, "2.0"),
+        (True, None, "2.0"),
+        (True, 19, "2.0"),
+        (True, 19, "2.0"),
+    ]
+    assert shown[-1][0] is False
+    assert UpdateEntityFeature.PROGRESS in entity.supported_features
+
+
+@pytest.mark.usefixtures("_no_wait")
+async def test_install_reported_failure() -> None:
+    """Test that a reported failure ends the installation at once."""
+
+    entity = _get_update(
+        value_fn=Mock(return_value="1.0"),
+        install_action_fn=lambda mac: ARFirmwareNodeInstallAction(node=mac),
+        install_failed_fn=Mock(side_effect=[False, True]),
+    )
+    entity.entity_id = "update.test"
+    bridge: Any = entity.coordinator.config_entry.runtime_data.bridge
+    bridge.installing = False
+    bridge.api.async_run_action = AsyncMock(return_value=True)
+    refresh = AsyncMock()
+
+    with (
+        patch.object(entity.coordinator, "async_refresh", refresh),
+        pytest.raises(HomeAssistantError) as error,
+    ):
+        await entity.async_install(None, False)
+
+    assert error.value.translation_key == "firmware_board_not_installed"
+    refresh.assert_awaited_once_with()

@@ -1,0 +1,11 @@
+ask_assistant:
+  fields:
+    question:
+      required: true
+      example: How do I change the WiFi password?
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: asusrouter

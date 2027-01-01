@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 
 from custom_components.asusrouter import sensor
-from custom_components.asusrouter.modules import SENSORS
+from custom_components.asusrouter.modules import SENSORS, aimesh
 from custom_components.asusrouter.sensor import (
     ARLastSeenSensor,
     ARSensor,
@@ -32,7 +32,7 @@ def test_native_value() -> None:
     """Test that the value is read from the device data."""
 
     value_fn = Mock(return_value=VALUE)
-    description = replace(SENSORS[0], value_fn=value_fn, data_fn=None)
+    description = replace(aimesh.SENSORS[0], value_fn=value_fn, data_fn=None)
     coordinator = Mock(get_device=Mock(return_value=DEVICE_DATA))
 
     entity = ARSensor(coordinator, description, MAC)
@@ -64,7 +64,7 @@ def test_get_sensor() -> None:
 
     coordinator = Mock(config_entry=Mock(subentries={}))
 
-    assert type(get_sensor(coordinator, SENSORS[0], MAC)) is ARSensor
+    assert type(get_sensor(coordinator, aimesh.SENSORS[0], MAC)) is ARSensor
     assert isinstance(
         get_sensor(coordinator, LAST_SEEN, MAC, "phone"), ARLastSeenSensor
     )

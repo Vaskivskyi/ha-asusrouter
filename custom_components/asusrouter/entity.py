@@ -261,6 +261,11 @@ class ARUpdateDescription(AREntityDescription, UpdateEntityDescription):
     install_command: ARFirmwareCommand | None = None
     # Installs the update of a node through the router
     install_action_fn: Callable[[MacAddress], ARAction] | None = None
+    # Progress of the installation in percent, not reported when None
+    install_progress_fn: Callable[[Any], int | None] | None = None
+    # Whether the installation on the AI board failed, None for a node which
+    # does not report it
+    install_failed_fn: Callable[[Any], bool] | None = None
     # Whether the device can install the update
     installable_fn: Callable[[ARBridge], bool] | None = None
     # Whether the current data lets the device install it, always when None

@@ -16,6 +16,7 @@ from ..entity import (
     ARUpdateDescription,
 )
 from . import (
+    ai,
     aimesh,
     aura,
     clients,
@@ -43,6 +44,7 @@ from . import (
 )
 
 BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
+    *ai.BINARY_SENSORS,
     *aimesh.BINARY_SENSORS,
     *csi.BINARY_SENSORS,
     *ddns.BINARY_SENSORS,
@@ -52,6 +54,7 @@ BINARY_SENSORS: tuple[ARBinarySensorDescription, ...] = (
     *wan.BINARY_SENSORS,
 )
 BUTTONS: tuple[ARButtonDescription, ...] = (
+    *ai.BUTTONS,
     *aimesh.BUTTONS,
     *clients.BUTTONS,
     *firmware.BUTTONS,
@@ -67,6 +70,7 @@ SELECTS: tuple[ARSelectDescription, ...] = (
     *monitored.SELECTS,
 )
 SENSORS: tuple[ARSensorDescription, ...] = (
+    *ai.SENSORS,
     *aimesh.SENSORS,
     *clients.SENSORS,
     *clock.SENSORS,
@@ -99,6 +103,7 @@ TRACKERS: tuple[ARTrackerDescription, ...] = (
     *monitored.TRACKERS,
 )
 UPDATES: tuple[ARUpdateDescription, ...] = (
+    *ai.UPDATES,
     *aimesh.UPDATES,
     *firmware.UPDATES,
 )

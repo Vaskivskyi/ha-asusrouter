@@ -139,6 +139,9 @@
     }
   },
   "device": {
+    "ai_board": {
+      "name": "AI board"
+    },
     "csi": {
       "name": "Motion detection"
     },
@@ -157,6 +160,20 @@
   },
   "entity": {
     "binary_sensor": {
+      "ai_app": {
+        "name": "{app}",
+        "state_attributes": {
+          "container": {
+            "name": "Container"
+          },
+          "image": {
+            "name": "Image"
+          },
+          "tag": {
+            "name": "Tag"
+          }
+        }
+      },
       "backhaul_network": {
         "name": "Backhaul network",
         "state_attributes": {
@@ -652,6 +669,9 @@
       }
     },
     "sensor": {
+      "ai_board_port": {
+        "name": "Link rate"
+      },
       "aimesh": {
         "name": "AiMesh",
         "state_attributes": {
@@ -1276,11 +1296,20 @@
     "action_not_applied": {
       "message": "{entity} did not apply the action"
     },
+    "assistant_no_answer": {
+      "message": "The router assistant did not answer. Check that it is running on the AI board. After a start of the board it needs about 3 minutes."
+    },
+    "assistant_not_supported": {
+      "message": "`{device}` has no router assistant."
+    },
     "clients_unread": {
       "message": "Cannot clean up clients before they are read"
     },
     "csi_failed": {
       "message": "Cannot start the motion detection"
+    },
+    "firmware_board_not_installed": {
+      "message": "The AI board did not install the new firmware"
     },
     "firmware_installing": {
       "message": "A firmware is already being installed"
@@ -1345,6 +1374,22 @@
         "rx_speed": "RX link rate",
         "tx_speed": "TX link rate",
         "vendor": "Vendor"
+      }
+    }
+  },
+  "services": {
+    "ask_assistant": {
+      "name": "Ask the router assistant",
+      "description": "Asks the assistant on the AI board of the router a question. The answer can contain suggested actions, which are never run.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Router",
+          "description": "The router to ask. Needed only with several routers."
+        },
+        "question": {
+          "name": "Question",
+          "description": "The question, in English."
+        }
       }
     }
   }

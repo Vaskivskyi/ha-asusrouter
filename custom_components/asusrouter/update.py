@@ -10,7 +10,7 @@ from asusrouter import AsusRouterError
 from asusrouter.modules.action import ARAction
 from asusrouter.modules.firmware.action import ARFirmwareNoteAction
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
@@ -49,8 +49,9 @@ class ARUpdate(AREntity, UpdateEntity):
         # The requested release notes and the version they are of
         self._requested_notes: tuple[str | None, str] | None = None
         self._request_lock = asyncio.Lock()
-        # Set while the router installs the update on this node
+        # Set while the router installs the update on this node or AI board
         self._installing_node = False
+        self._installing_version: str | None = None
 
     @property
     def _installable(self) -> bool:
@@ -73,6 +74,17 @@ class ARUpdate(AREntity, UpdateEntity):
             )
         )
 
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Follow the progress of the installation."""
+
+        # Kept while the board restarts, it reports none then
+        if self._installing_node and (
+            progress := self._read(self.entity_description.install_progress_fn)
+        ):
+            self._attr_update_percentage = progress
+        super()._handle_coordinator_update()
+
     @property
     def available(self) -> bool:
         """Return whether the device answers or installs the update."""
@@ -91,7 +103,10 @@ class ARUpdate(AREntity, UpdateEntity):
     def latest_version(self) -> str | None:
         """Return the latest version."""
 
-        return self._read(self.entity_description.latest_fn)
+        # No longer offered once installed, before the new version is reported
+        return self._installing_version or self._read(
+            self.entity_description.latest_fn
+        )
 
     @property
     def supported_features(self) -> UpdateEntityFeature:
@@ -103,6 +118,8 @@ class ARUpdate(AREntity, UpdateEntity):
             or self.entity_description.release_notes_action_fn is not None
         ):
             features |= UpdateEntityFeature.RELEASE_NOTES
+        if self.entity_description.install_progress_fn is not None:
+            features |= UpdateEntityFeature.PROGRESS
         if self._installable:
             # Without a percentage to report, `PROGRESS` would only show
             # the update as being prepared
@@ -123,7 +140,7 @@ class ARUpdate(AREntity, UpdateEntity):
             )
 
     async def _async_install_node(self, action: ARAction) -> None:
-        """Install the update of the node and wait for its new version."""
+        """Install the update through the router and wait for its version."""
 
         if self.coordinator.config_entry.runtime_data.bridge.installing:
             raise HomeAssistantError(
@@ -131,10 +148,19 @@ class ARUpdate(AREntity, UpdateEntity):
                 translation_key="firmware_installing",
             )
 
+        description = self.entity_description
+        failed_fn = description.install_failed_fn
         version = self.installed_version
+        self._installing_version = self.latest_version
         self._installing_node = True
+        self._attr_in_progress = True
+        self._attr_update_percentage = None
+        if description.install_progress_fn is not None:
+            # Shown at once, the router takes seconds to start
+            self.async_write_ha_state()
         try:
-            await self._async_run_action(action, refresh=False)
+            # The data can have the failure of an earlier installation
+            await self._async_run_action(action, refresh=failed_fn is not None)
 
             loop = asyncio.get_running_loop()
             deadline = loop.time() + INSTALL_TIMEOUT.total_seconds()
@@ -146,9 +172,18 @@ class ARUpdate(AREntity, UpdateEntity):
                     version,
                 ):
                     return
+                if failed_fn is not None and self._read(failed_fn):
+                    break
         finally:
             self._installing_node = False
+            self._installing_version = None
+            self._attr_in_progress = False
 
+        if failed_fn is not None:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_board_not_installed",
+            )
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="firmware_node_timeout",
