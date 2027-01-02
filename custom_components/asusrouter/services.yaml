@@ -9,3 +9,12 @@ ask_assistant:
       selector:
         config_entry:
           integration: asusrouter
+remove_client:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: asusrouter

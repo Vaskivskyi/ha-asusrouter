@@ -11,7 +11,7 @@ from asusrouter.modules.ai import (
     ARAISuggestion,
     ai_assistant_supported,
 )
-from homeassistant.const import ATTR_CONFIG_ENTRY_ID
+from homeassistant.const import ATTR_CONFIG_ENTRY_ID, ATTR_DEVICE_ID
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -20,16 +20,23 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import config_validation as cv, service
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    service,
+)
 import probatio
 
+from .clients import async_remove_clients
 from .const import DOMAIN
+from .helpers import is_client_device, is_monitored_subentry
 
 if TYPE_CHECKING:
     from . import ARConfigEntry
 
 ATTR_QUESTION = "question"
 SERVICE_ASK_ASSISTANT = "ask_assistant"
+SERVICE_REMOVE_CLIENT = "remove_client"
 
 # It is sent in the URL, the limit of the device is not known
 _QUESTION_MAX = 500
@@ -122,6 +129,56 @@ async def _async_ask_assistant(call: ServiceCall) -> ServiceResponse:
     }
 
 
+def _get_client_device(hass: HomeAssistant, device_id: str) -> dr.DeviceEntry:
+    """Get the device of a client which can be removed."""
+
+    device = dr.async_get(hass).async_get(
+        device_id, include_child_devices=False, include_composite_devices=False
+    )
+    config_entry = (
+        None
+        if device is None
+        else hass.config_entries.async_get_entry(device.config_entry_id)
+    )
+    if (
+        device is None
+        or config_entry is None
+        or config_entry.domain != DOMAIN
+        or not is_client_device(device)
+    ):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="not_a_client",
+            translation_placeholders={
+                "device": device_id
+                if device is None
+                else device.name_by_user or device.name or device_id
+            },
+        )
+    # Its subentry owns the device of a monitored client
+    if is_monitored_subentry(config_entry, device.config_subentry_id):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="monitored_client"
+        )
+    return device
+
+
+async def _async_remove_client(call: ServiceCall) -> None:
+    """Remove offline clients, checking all of them before the first."""
+
+    clients: dict[str, list[dr.DeviceEntry]] = {}
+    for device_id in dict.fromkeys(call.data[ATTR_DEVICE_ID]):
+        device = _get_client_device(call.hass, device_id)
+        clients.setdefault(device.config_entry_id, []).append(device)
+
+    entries: dict[str, ARConfigEntry] = {
+        entry_id: service.async_get_config_entry(call.hass, DOMAIN, entry_id)
+        for entry_id in clients
+    }
+    for entry_id, devices in clients.items():
+        await async_remove_clients(call.hass, entries[entry_id], devices)
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Set up the actions of the integration."""
@@ -141,4 +198,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
             }
         ),
         supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REMOVE_CLIENT,
+        _async_remove_client,
+        schema=probatio.Schema(
+            {
+                probatio.Required(ATTR_DEVICE_ID): probatio.All(
+                    cv.ensure_list, [cv.string], probatio.Length(min=1)
+                ),
+            }
+        ),
     )

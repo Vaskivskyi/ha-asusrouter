@@ -1302,6 +1302,12 @@
     "assistant_not_supported": {
       "message": "`{device}` has no router assistant."
     },
+    "client_not_removed": {
+      "message": "The router did not remove `{device}`"
+    },
+    "client_online": {
+      "message": "`{device}` is online, only offline clients can be removed"
+    },
     "clients_unread": {
       "message": "Cannot clean up clients before they are read"
     },
@@ -1325,6 +1331,9 @@
     },
     "monitored_client": {
       "message": "Remove the monitored client of this device first"
+    },
+    "not_a_client": {
+      "message": "`{device}` is not a client device of AsusRouter"
     },
     "radio_in_use": {
       "message": "{entity} stays on, an AiMesh node is connected over this radio"
@@ -1389,6 +1398,16 @@
         "question": {
           "name": "Question",
           "description": "The question, in English."
+        }
+      }
+    },
+    "remove_client": {
+      "name": "Remove offline client",
+      "description": "Removes offline clients from the router and from Home Assistant. This cannot be undone: the router also forgets their custom names. A removed client is added again when it connects.",
+      "fields": {
+        "device_id": {
+          "name": "Clients",
+          "description": "The client devices to remove. Monitored clients cannot be removed."
         }
       }
     }

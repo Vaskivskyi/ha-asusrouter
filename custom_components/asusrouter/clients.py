@@ -5,18 +5,21 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
+from asusrouter import AsusRouterError
 from asusrouter.modules.clients import (
     ARClient,
+    ARClientRemoveAction,
     ARClientsSourceUniversal,
     summarize_client_group,
 )
+from asusrouter.modules.service.action import ARServiceError, ARServiceResult
 from asusrouter.tools.identifiers import MacAddress
 from homeassistant.components.device_tracker import (
     DOMAIN as DEVICE_TRACKER_DOMAIN,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
@@ -301,3 +304,60 @@ def can_remove_client(
         for connection in device.connections
         if connection[0] == CONNECTION_NETWORK_MAC
     )
+
+
+async def async_remove_clients(
+    hass: HomeAssistant,
+    config_entry: ARConfigEntry,
+    devices: Iterable[dr.DeviceEntry],
+) -> None:
+    """Remove offline clients from the router, then from Home Assistant."""
+
+    removed: list[str] = []
+    try:
+        # The router takes one client at a time
+        for device in devices:
+            await _async_remove_from_router(config_entry, device)
+            removed.append(device.id)
+    finally:
+        if removed:
+            # A list still holding the clients would add them again
+            coordinator = config_entry.runtime_data.coordinators.get(
+                ARClientsSourceUniversal
+            )
+            if coordinator is not None:
+                await coordinator.async_refresh()
+            registry = dr.async_get(hass)
+            for device_id in removed:
+                registry.async_remove_device(device_id)
+
+
+async def _async_remove_from_router(
+    config_entry: ARConfigEntry, device: dr.DeviceEntry
+) -> None:
+    """Remove every MAC of an offline client from the router."""
+
+    api = config_entry.runtime_data.bridge.api
+    placeholders = {"device": device.name_by_user or device.name or device.id}
+
+    for mac in sorted(get_device_macs(device)):
+        error: AsusRouterError | None = None
+        result = ARServiceResult(success=False)
+        try:
+            result = await api.async_run_action(
+                ARClientRemoveAction(mac=MacAddress.from_value(mac))
+            )
+        except AsusRouterError as ex:
+            error = ex
+        if result.error is ARServiceError.CLIENT_ONLINE:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="client_online",
+                translation_placeholders=placeholders,
+            )
+        if not result:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="client_not_removed",
+                translation_placeholders=placeholders,
+            ) from error
