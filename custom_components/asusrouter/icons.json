@@ -562,6 +562,9 @@
   "services": {
     "ask_assistant": {
       "service": "mdi:chat-question-outline"
+    },
+    "remove_client": {
+      "service": "mdi:lan-disconnect"
     }
   }
 }
